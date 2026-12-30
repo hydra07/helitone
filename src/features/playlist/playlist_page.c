@@ -112,8 +112,8 @@ static void show_lists(SDL_Surface* screen, bool plays) {
 	rows->empty_title = "No playlists saved";
 	rows->empty_subtitle = "Press A to create a playlist";
 	rows->empty_btn_pairs = (char*[]){"B", "BACK", "A", "NEW", NULL};
-	rows->hint_pairs = !rows->count ? NULL : plays ? (char*[]){"B", "BACK", "X", "NOW PLAYING", "A", "SELECT", NULL}
-												   : (char*[]){"B", "BACK", "A", "SELECT", NULL};
+	rows->hint_pairs = !rows->count ? NULL : plays ? (char*[]){"B", "BACK", "X", "NOW PLAYING", "A", "OPEN", NULL}
+												   : (char*[]){"B", "BACK", "A", "OPEN", NULL};
 	rows->max_width_override = 0;
 	if (rows->count) {
 		const Playlist* list = &at.lists[rows->selected];

@@ -8,6 +8,7 @@
 #include "covers.h"
 #include "folder.h"
 #include "lyrics.h"
+#include "news.h"
 #include "page.h"
 #include "online.h"
 #include "online_song.h"
@@ -37,6 +38,7 @@ static struct {
 	/* What was heard before, in that order: with shuffle on, back leads there. */
 	char heard[HEARD_MOST][512];
 	int heard_count;
+	unsigned stops; /* so often somebody wanted silence */
 } play;
 
 static struct {
@@ -79,6 +81,11 @@ static void changed(void) {
 	__atomic_add_fetch(&play.revision, 1, __ATOMIC_RELEASE);
 }
 
+/* Somebody wants silence: a song that is being opened just then does not begin any more, and whoever has stopped it says so. */
+static unsigned stops(void) {
+	return __atomic_load_n(&play.stops, __ATOMIC_ACQUIRE);
+}
+
 static void set_grows(bool grows) {
 	__atomic_store_n(&play.grows, grows, __ATOMIC_RELEASE);
 }
@@ -106,16 +113,25 @@ static void remember_heard(const char* path) {
 
 /* Opens it here and now, and plays it. With several skips in a row each one moves the place in the queue, but only the
  * last one is opened, and one that has been replaced already makes no sound. Nothing for the eye belongs in here: this
- * happens in the dark as well. */
-static bool open_song(const char* path, int position_ms, bool goes_back) {
+ * happens in the dark as well.
+ *
+ * The lock, held once, is let go while the player opens the song: from the net that takes a second, and whoever paints a
+ * page asks for the queue in every pass. It may be another queue afterwards. */
+static bool open_song(const char* of_the_queue, int position_ms, bool goes_back) {
 	PlaybackService* service = PlaybackService_global();
+	const unsigned before = stops();
+	char path[512];
 	if (PlaybackService_replacementQueued(service))
 		return true;
+	snprintf(path, sizeof(path), "%s", of_the_queue);
+	unlock();
 	Player_setPlaybackProfile(PLAYER_PROFILE_MUSIC); /* before there is a decoder */
-	if (Player_loadAt(path, position_ms) != 0)
-		return false;
-	if (PlaybackService_replacementQueued(service))
+	const bool there = Player_loadAt(path, position_ms) == 0;
+	lock();
+	if (stops() != before || PlaybackService_replacementQueued(service))
 		return true;
+	if (!there)
+		return false;
 	if (play.path[0] && !goes_back && strcmp(play.path, path) != 0)
 		remember_heard(play.path);
 	snprintf(play.path, sizeof(play.path), "%s", path);
@@ -293,8 +309,12 @@ static Outcome go(int step, bool shuffle) {
 		const int index = Queue_go(&play.queue, step, shuffle);
 		if (index < 0)
 			return i ? FAILED : NONE_THERE;
-		if (open_song(play.queue.songs[index].path, 0, false))
+		char path[512];
+		snprintf(path, sizeof(path), "%s", play.queue.songs[index].path);
+		if (open_song(path, 0, false))
 			return STARTED;
+		if (!OnlineSong_is(path)) /* it is passed over: that is not to look as if it had never been there */
+			News_tell(N_("Cannot be played: %s"), Folder_nameOf(path));
 	}
 	return FAILED;
 }
@@ -321,9 +341,11 @@ static bool go_on(void) {
 }
 
 /* Tells the service what became of what it was to do. One that is replaced already stays open: the command behind it
- * goes on from there. */
-static void tell(Outcome outcome) {
+ * goes on from there. `before`: stops(), before it was done. */
+static void tell(Outcome outcome, unsigned before) {
 	PlaybackService* service = PlaybackService_global();
+	if (stops() != before)
+		return;
 	if (outcome == NONE_THERE)
 		PlaybackService_cancelTransition(service, PLAYBACK_SOURCE_LOCAL);
 	else if (outcome == FAILED)
@@ -334,12 +356,13 @@ static void tell(Outcome outcome) {
 
 void LocalPlay_command(const PlaybackCommand* command) {
 	PlaybackSnapshot now;
+	const unsigned before = stops();
 	switch (command->type) {
 	case PLAYBACK_CMD_LOAD:
 		lock();
 		const bool opened = open_song(command->data.item.uri, command->data.item.position_ms, false);
 		unlock();
-		tell(opened ? STARTED : FAILED);
+		tell(opened ? STARTED : FAILED, before);
 		break;
 	case PLAYBACK_CMD_NEXT:
 	case PLAYBACK_CMD_PREVIOUS:
@@ -350,7 +373,7 @@ void LocalPlay_command(const PlaybackCommand* command) {
 			(void)go_on();
 		const Outcome outcome = command->type == PLAYBACK_CMD_NEXT ? go(1, play.shuffle) : go_back();
 		unlock();
-		tell(outcome);
+		tell(outcome, before);
 		break;
 	case PLAYBACK_CMD_SEEK_ABSOLUTE:
 	case PLAYBACK_CMD_SEEK_RELATIVE: /* the service has worked out where that is */
@@ -433,8 +456,9 @@ void LocalPlay_stop(void) {
 	lock();
 	if (song_now(&now) && (now.state == PLAYBACK_STATE_PLAYING || now.state == PLAYBACK_STATE_PAUSED))
 		Resume_moved(now.position_ms);
-	Player_stop();
+	__atomic_add_fetch(&play.stops, 1, __ATOMIC_ACQ_REL);
 	unlock();
+	Player_stop(); /* this may have to wait for one that is being opened */
 }
 
 /* ------------------------------------------------------------- the queue */
@@ -652,6 +676,7 @@ static void look_ahead(const PlaybackSnapshot* now) {
 
 static void end_song(void) {
 	PlaybackService* service = PlaybackService_global();
+	const unsigned before = stops();
 	/* one that follows by itself is there already: nothing to show between the two */
 	const bool shown = !Player_follows() && PlaybackService_beginTransition(service, PLAYBACK_SOURCE_LOCAL, PLAYBACK_CMD_NEXT);
 	lock();
@@ -659,7 +684,7 @@ static void end_song(void) {
 	unlock();
 	if (goes_on) {
 		if (shown)
-			tell(STARTED);
+			tell(STARTED, before);
 		return;
 	}
 	if (shown)

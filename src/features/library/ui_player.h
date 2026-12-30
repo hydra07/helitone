@@ -77,6 +77,8 @@ typedef enum {
 void PlayerUI_pressed(PlayerButton button);
 /* A line at the foot of the page for a moment. */
 void PlayerUI_showNotice(const char* text);
+/* The same for longer, from outside: false, and nothing is shown, unless a player's page is open. */
+bool PlayerUI_tell(const char* text);
 void PlayerUI_showSeekFeedback(int delta_ms, int target_ms);
 /* L2: the next shape of the timeline, and its name. */
 void PlayerUI_nextVisualizer(void);

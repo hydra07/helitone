@@ -14,6 +14,7 @@
 int Player_init(void); /* 0: there is sound */
 void Player_quit(void);
 void Player_update(void);				   /* now and then: whether the song is over */
+void Player_share(void);				   /* somebody else is about to open the device too: what plays goes on through the mixer */
 void Player_processAudioRouteEvents(void); /* headphones and speakers that came or went; the service's thread */
 void Player_release(void);				   /* stops, and returns when another program can have the sound device */
 

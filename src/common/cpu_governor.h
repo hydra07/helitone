@@ -30,7 +30,7 @@ typedef enum {
 } NxCpuTier;
 
 #define NXCPU_IDLE_MS 3000u
-#define NXCPU_FRAME_WORK_MS 14u		/* of the 16.7 ms slot; the rest is vsync wait */
+#define NXCPU_FRAME_WORK_MS 14u		/* of the 16.7 ms slot; the wait for the display does not count */
 #define NXCPU_OVERRUN_FRAMES 3		/* of the last 8 */
 #define NXCPU_FRAME_HOLD_MS 5000u	/* re-probe the lower tier after this */
 #define NXCPU_STARVE_HOLD_MS 30000u /* audio is never re-risked quickly */

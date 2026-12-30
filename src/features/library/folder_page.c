@@ -196,11 +196,13 @@ static void show(SDL_Surface* screen) {
 	list->list_id = at.folder.entries;
 	list->empty_title = "No music files found";
 	list->empty_subtitle = "Add music to /Music on your SD card";
-	list->hint_pairs = plays ? (char*[]){"B", "BACK", "X", "NOW PLAYING", "Y", "SEARCH", "A", "SELECT", NULL} : (char*[]){"B", "BACK", "Y", "SEARCH", "A", "SELECT", NULL};
 	list->max_width_override = 0; /* what an empty folder says has the whole page */
 	if (list->count) {
 		if (list->selected >= list->count)
 			list->selected = list->count - 1;
+		const FolderEntry* entry = entry_of(list->selected);
+		char* what = kind_of(list->selected) == ROW_ABOVE || (entry && entry->is_folder) ? "OPEN" : "PLAY";
+		list->hint_pairs = plays ? (char*[]){"B", "BACK", "X", "NOW PLAYING", "Y", "SEARCH", "A", what, NULL} : (char*[]){"B", "BACK", "Y", "SEARCH", "A", what, NULL};
 		list->max_width_override = UICoverPanel_listWidth(screen);
 		show_panel(screen);
 	}

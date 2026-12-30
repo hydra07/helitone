@@ -263,7 +263,10 @@ static bool list_running(SDL_Surface* text, SDL_Rect at, float strength, uint32_
 	const int round = text->w + DP(30), over = text->w > at.w;
 	const uint32_t since = now - run_from;
 	const float run = since > RUN_WAIT_MS ? (float)(since - RUN_WAIT_MS) * RUN_SPEED * (float)DP(1) : 0.0f;
-	const bool runs = over && !UIHost_reducedMotion() && run < (float)(round * RUN_ROUNDS);
+	const bool waits = over && !UIHost_reducedMotion() && since <= RUN_WAIT_MS; /* no frames for that */
+	const bool runs = over && !UIHost_reducedMotion() && !waits && run < (float)(round * RUN_ROUNDS);
+	if (waits)
+		UISprites_againAt(run_from + RUN_WAIT_MS + 1);
 	const int from = runs ? (int)run % round : 0;
 	for (int x = -from; x < at.w; x += round) {
 		const int left = x < 0 ? -x : 0, w = text->w - left < at.w - (x + left) ? text->w - left : at.w - (x + left);
@@ -327,12 +330,15 @@ static bool list_headings(float v, uint32_t now) {
 static UIPicture top_strip, controls;
 static UIPicture around[2]; /* the names before and after this one */
 
-/* 48000 -> "48", 44100 -> "44.1" */
-static void format_khz(int rate, char* out, size_t size) {
-	if (rate % 1000 == 0)
-		snprintf(out, size, "%dkHz", rate / 1000);
+/* What is in the file: "24/96kHz", and of one that has left something out "44.1kHz". How the device makes it heard is
+ * another thing: a DAC's page says both. */
+static void say_quality(AudioFormat format, char* out, size_t size) {
+	const bool known = playing.source_sample_rate > 0;
+	const double khz = (known ? playing.source_sample_rate : playing.output_sample_rate) / 1000.0;
+	if (known && AudioFormat_isLossless(format) && playing.source_bits_per_sample > 0)
+		snprintf(out, size, "%d/%.4gkHz", playing.source_bits_per_sample, khz);
 	else
-		snprintf(out, size, "%.1fkHz", rate / 1000.0);
+		snprintf(out, size, "%.4gkHz", khz);
 }
 
 /* While the sleep timer is on: a moon and what is left, beside the device's own signs. */
@@ -382,8 +388,9 @@ static void paint_top(StatusSign show_setting, const PlayerPage* page) {
 	if (!s)
 		return;
 	const bool online = OnlineSong_is(playing.uri);
+	const AudioFormat kind = page->kind || online ? AUDIO_FORMAT_UNKNOWN : Player_detectFormat(playing.uri[0] ? playing.uri : playing.stable_id);
 	const char* format = page->kind ? T(page->kind) : online ? (NetFile_waits() ? T("LOADING") : T("STREAMING"))
-															 : get_format_name(Player_detectFormat(playing.uri[0] ? playing.uri : playing.stable_id));
+															 : get_format_name(kind);
 	char of[32] = "", phone[96], both[160];
 	if (page->count > 0)
 		snprintf(of, sizeof(of), "%02d / %02d", page->number, page->count);
@@ -408,7 +415,7 @@ static void paint_top(StatusSign show_setting, const PlayerPage* page) {
 		else if (page->live)
 			snprintf(second, sizeof(second), "%s", playing.state == PLAYBACK_STATE_PLAYING ? T("LIVE") : "");
 		else if (!page->kind && playing.output_sample_rate > 0)
-			format_khz(playing.output_sample_rate, second, sizeof(second));
+			say_quality(kind, second, sizeof(second));
 		if (second[0])
 			x += DP(4) + UIKit_drawBadge(s, second, x + DP(4), y);
 		if (of[0])
@@ -679,7 +686,8 @@ static void list_timeline(void) {
 /* ------------------------------------------------------------- a word about a button */
 
 #define HUD_MS 650u
-#define NOTICE_MS 1300u
+#define NOTICE_MS 1300u /* about a button that was just pressed; */
+#define NEWS_MS 3000u	/* and about anything else */
 #define NOTE_FADE_MS 140u
 
 static UIPicture hud, notice;
@@ -687,6 +695,8 @@ static PlayerButton hud_button;
 static UIGlyph hud_glyph;
 static uint32_t hud_since, notice_since;
 static char notice_text[96];
+static uint32_t notice_ms;
+static bool page_open;
 static int browsed = -1;	   /* line of the lyrics */
 static PlayerButton last_skip; /* for the way the record turns */
 static uint32_t last_skip_at;
@@ -709,14 +719,25 @@ void PlayerUI_pressed(PlayerButton button) {
 	}
 }
 
-void PlayerUI_showNotice(const char* text) {
+static void show_notice(const char* text, uint32_t ms) {
 	if (!text || !text[0])
 		return;
 	/* one that is there already only says something else */
 	const uint32_t now = SDL_GetTicks();
-	const bool there = notice_text[0] && now - notice_since < NOTICE_MS - NOTE_FADE_MS;
+	const bool there = notice_text[0] && now - notice_since < notice_ms - NOTE_FADE_MS;
 	snprintf(notice_text, sizeof(notice_text), "%s", T(text));
 	notice_since = there ? now - NOTE_FADE_MS : now;
+	notice_ms = ms;
+}
+
+void PlayerUI_showNotice(const char* text) {
+	show_notice(text, NOTICE_MS);
+}
+
+bool PlayerUI_tell(const char* text) {
+	if (page_open)
+		show_notice(text, NEWS_MS);
+	return page_open;
 }
 
 void PlayerUI_showSeekFeedback(int delta_ms, int target_ms) {
@@ -778,8 +799,8 @@ static bool list_notice(uint32_t now) {
 	float strength = 0.0f;
 	LyricLine line;
 	if (notice_text[0]) {
-		strength = note_strength(now - notice_since, NOTICE_MS);
-		if (now - notice_since >= NOTICE_MS)
+		strength = note_strength(now - notice_since, notice_ms);
+		if (now - notice_since >= notice_ms)
 			notice_text[0] = '\0';
 		snprintf(text, sizeof(text), "%s", notice_text);
 	}
@@ -888,7 +909,6 @@ static void list_message(float strength) {
 
 /* ------------------------------------------------------------- the page */
 
-static bool page_open;
 static char song_shown[PLAYBACK_URI_MAX];
 static UIMotionTween flight;
 static SDL_Rect flight_from;

@@ -84,7 +84,7 @@ void RadioUI_stations(SDL_Surface* screen, StatusSign sign, int selected, int* f
 		return;
 	}
 	StationRows rows = {stations, on_air_url()};
-	const UIMediaList list = {.id = stations, .count = count, .selected = selected, .first = first, .row = station_row, .ctx = &rows, .hints = rows.on_air[0] ? (char*[]){"B", "BACK", "Y", "ADD", "X", "NOW PLAYING", "A", "PLAY", NULL} : (char*[]){"B", "BACK", "Y", "ADD", "A", "PLAY", NULL}};
+	const UIMediaList list = {.id = stations, .count = count, .selected = selected, .first = first, .row = station_row, .ctx = &rows, .hints = rows.on_air[0] ? (char*[]){"B", "BACK", "X", "NOW PLAYING", "Y", "ADD", "A", "PLAY", NULL} : (char*[]){"B", "BACK", "Y", "ADD", "A", "PLAY", NULL}};
 	UIApp_renderMediaList(screen, &list);
 }
 
@@ -202,7 +202,7 @@ void RadioUI_countries(SDL_Surface* screen, StatusSign sign) {
 	v->empty_title = "The list of countries could not be loaded";
 	v->empty_subtitle = "Check the Wi-Fi and try again";
 	v->empty_btn_pairs = (char*[]){"B", "BACK", "A", "TRY AGAIN", NULL};
-	v->hint_pairs = (char*[]){"B", "BACK", "L1/R1", "BY LETTER", "A", "SELECT", NULL};
+	v->hint_pairs = (char*[]){"B", "BACK", "L1/R1", "BY LETTER", "A", "OPEN", NULL};
 	UIApp_renderListView(v, screen);
 }
 

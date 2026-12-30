@@ -21,7 +21,7 @@ static const struct {
 	[SET_WORDS] = {"lyrics_view", 0, 2, {0, 1}, {N_("Off"), N_("On")}},
 	[SET_BASS_FILTER] = {"bass_filter_hz", 3, 6, {0, 80, 100, 120, 150, 200}, {N_("Off"), "80 Hz", "100 Hz", "120 Hz", "150 Hz", "200 Hz"}},
 	[SET_LIMITER] = {"soft_limiter", 2, 4, {0, 1, 2, 3}, {N_("Off"), N_("Mild"), N_("Medium"), N_("Strong")}},
-	[SET_SOURCE_RATE] = {"sample_rate_follow", 0, 2, {0, 1}, {N_("Device default"), N_("Follow source")}},
+	[SET_SOURCE_RATE] = {"sample_rate_follow", 1, 2, {0, 1}, {N_("Device default"), N_("Follow source")}},
 	[SET_RESAMPLER] = {"resampler_quality", 0, 3, {0, 1, 2}, {N_("Fast"), N_("Medium"), N_("Best")}},
 	[SET_JOIN] = {"song_join", 0, 3, {JOIN_NONE, JOIN_FADE, JOIN_BEAT}, {N_("No gap"), N_("Crossfade"), N_("Beat match")}},
 	[SET_BUFFER] = {"buffer_frames", 1, 3, {1024, 2048, 4096}, {"1024", "2048", "4096"}},

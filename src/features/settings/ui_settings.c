@@ -186,7 +186,7 @@ void render_settings_menu(SDL_Surface* screen, StatusSign show_setting, int menu
 								"Sound"},
 		[SETTINGS_ITEM_BASS_FILTER] = {"Bass Filter", Settings_label(SET_BASS_FILTER), "Takes out the deepest bass, which only makes a small speaker rattle"},
 		[SETTINGS_ITEM_SOFT_LIMITER] = {"Soft Limiter", Settings_label(SET_LIMITER), "Softens the loudest peaks, so that loud songs do not crackle"},
-		[SETTINGS_ITEM_SAMPLE_RATE] = {"Sample Rate", Settings_label(SET_SOURCE_RATE), "Follow source: a USB DAC gets each song as it was recorded, if it can"},
+		[SETTINGS_ITEM_SAMPLE_RATE] = {"Sample Rate", Settings_label(SET_SOURCE_RATE), "Follow source: each song is played as it was recorded, if the device can"},
 		[SETTINGS_ITEM_RESAMPLER] = {"Resampler Quality", Settings_label(SET_RESAMPLER), "How finely the sound is converted; finer uses more battery. From the next song on"},
 		[SETTINGS_ITEM_BUFFER] = {"Audio Buffer", Settings_label(SET_BUFFER), "More when the sound breaks up. From the next song on"},
 		[SETTINGS_ITEM_USB_PORT] = {"Bottom USB-C port", Settings_label(SET_PORT_DAC), describe_port()},
@@ -200,8 +200,7 @@ void render_settings_menu(SDL_Surface* screen, StatusSign show_setting, int menu
 	const int rows = UISettings_rows();
 	for (int row = 0; row < rows; row++)
 		options[row] = options[UISettings_itemOfRow(row)];
-	// Left/Right leads when shown: the d-pad sits on the device's left side
-	static char* change[] = {"LEFT/RIGHT", "CHANGE", "B", "BACK", NULL};
+	static char* change[] = {"B", "BACK", "LEFT/RIGHT", "CHANGE", NULL}; // B comes first on every page
 	static char* open[] = {"B", "BACK", "A", "OPEN", NULL};
 	static int first;
 	UIApp_renderOptions(screen, options, rows, menu_selected, &first,

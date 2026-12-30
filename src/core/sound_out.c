@@ -14,10 +14,29 @@
 
 /* ------------------------------------------------------------- the device */
 
+/* The device's own chip, past the system's mixer, which would make 48 kHz and 16 bits of every song: when each song is to be
+ * played as it is, nobody else is heard, and nothing is done for the small speaker, which only the way through the mixer has. */
+static bool shares; /* from now on somebody else wants to be heard as well */
+
+void SoundOut_share(void) {
+	shares = true;
+}
+
+static bool has_chip(const AudioEngine* engine) {
+	return AudioEngine_hasDevice(engine) && AudioEngine_isDirectUsb(engine) && !Output_isUsb();
+}
+
+static int own_chip(const SystemState* system) {
+	const bool for_speaker = system->output == OUTPUT_SPEAKER && (Settings_get(SET_BASS_FILTER) > 0 || Settings_limiterThreshold() > 0);
+	return Settings_get(SET_SOURCE_RATE) && !shares && !system->is_taken && !for_speaker ? system->chip : -1;
+}
+
 void SoundOut_choose(AudioEngine* engine, int bits, bool of_file) {
 	const SystemState system = System_now();
 	AudioEngine_setRoute(system.route);
-	AudioEngine_setUsbOutput(engine, of_file && Output_isUsb() ? system.card : -1, bits, Output_rateFor(USUAL_RATE));
+	AudioEngine_setUsbOutput(engine, !of_file ? -1 : Output_isUsb() ? system.card
+																	: own_chip(&system),
+							 bits, Output_rateFor(USUAL_RATE));
 }
 
 int SoundOut_rate(AudioEngine* engine, int source_rate) {
@@ -31,13 +50,19 @@ bool SoundOut_open(AudioEngine* engine, int rate) {
 	const int buffer = Settings_get(SET_BUFFER);
 	if (AudioEngine_configurationMatches(engine, rate, buffer))
 		return true;
-	return AudioEngine_reopen(engine, rate, buffer, false, false) == 0 ||
-		   AudioEngine_reopen(engine, SoundOut_rate(engine, 0), buffer, false, false) == 0;
+	const bool quiet = has_chip(engine); /* it goes from one rate to another: that is not to be heard */
+	if (quiet)
+		Volume_mute();
+	const bool fine = AudioEngine_reopen(engine, rate, buffer, false, false) == 0 ||
+					  AudioEngine_reopen(engine, SoundOut_rate(engine, 0), buffer, false, false) == 0;
+	if (quiet)
+		Volume_apply();
+	return fine;
 }
 
 bool SoundOut_reopen(AudioEngine* engine, int rate) {
 	/* The speaker's amplifier pops while one goes and the other comes. Not when the system plays something itself. */
-	const bool quiet = !AudioEngine_hasDevice(engine) && !Output_isTaken();
+	const bool quiet = (!AudioEngine_hasDevice(engine) && !Output_isTaken()) || has_chip(engine);
 	if (quiet)
 		Volume_mute();
 	const bool fine = AudioEngine_reopen(engine, rate, Settings_get(SET_BUFFER), true, true) == 0;

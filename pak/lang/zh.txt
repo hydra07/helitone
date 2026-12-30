@@ -55,8 +55,6 @@ A DAC on the bottom port needs the app
 	底部接口的 DAC 需要应用保持打开
 
 # buttons
-SELECT
-	选择
 EXIT
 	退出
 PLAY
@@ -423,6 +421,8 @@ It could not be saved on the SD card
 	无法保存到 SD 卡
 This episode is not there any more
 	这一集已不存在
+Cannot be played: %s
+	无法播放：%s
 This file cannot be played
 	无法播放这个文件
 The podcast does not answer
@@ -643,8 +643,8 @@ Device default
 	设备默认
 Follow source
 	跟随音源
-Follow source: a USB DAC gets each song as it was recorded, if it can
-	跟随音源：USB DAC 支持时，按歌曲原始采样率输出
+Follow source: each song is played as it was recorded, if the device can
+	跟随音源：设备支持时，按每首歌的原始规格播放
 Between Songs
 	歌曲衔接
 No gap

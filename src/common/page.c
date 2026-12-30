@@ -11,6 +11,7 @@
 #include "sleep_timer.h"
 #include "timer_panel.h"
 #include "typing_page.h"
+#include "ui_player.h"
 #include "youtube_podcast.h"
 #include "nxnet/wifi_power.h"
 #include "nxui/app/ui_kit.h"
@@ -29,6 +30,12 @@ void Page_leaveAll(void) {
 
 bool Page_isToLeave(void) {
 	return to_leave;
+}
+
+/* On a player's page its own line says it, where nothing lies under it. */
+static void tell(SDL_Surface* screen, const char* text) {
+	if (!PlayerUI_tell(text))
+		UIKit_notice(screen, text);
 }
 
 // ------------------------------------------------------------------ what the buttons do, over a page
@@ -156,7 +163,7 @@ static void run_timer_panel(SDL_Surface* screen, PageInput* in) {
 	const char* says = NULL;
 	TimerPanel_handleInput(&says);
 	if (says) {
-		UIKit_notice(screen, says);
+		tell(screen, says);
 		in->dirty = true;
 	}
 }
@@ -179,7 +186,7 @@ PageInput Page_input(SDL_Surface* screen, StatusSign* sign, HelpPage help, const
 			return in;
 		}
 		if (Awake_note(text, sizeof(text)))
-			UIKit_notice(screen, text);
+			tell(screen, text);
 		if (Keys_anyDown())
 			Pace_button();
 		YTP_update(); /* films are saved on whatever page is open */
@@ -199,7 +206,7 @@ PageInput Page_input(SDL_Surface* screen, StatusSign* sign, HelpPage help, const
 		if (Keys_anyDown())
 			Dark_touched();
 		if (News_take(SDL_GetTicks(), text, sizeof(text)))
-			UIKit_notice(screen, text);
+			tell(screen, text);
 	}
 
 	/* also while something lies over the page: or the press that closed it would open the menu */

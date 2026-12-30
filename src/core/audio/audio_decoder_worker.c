@@ -15,14 +15,13 @@
 bool AudioDecoderWorker_wide(const AudioEngine* engine, const AudioDecoderInfo* decoder) {
 	if (stream_decoder_isFloat(decoder))
 		return AudioEngine_isDirectUsb(engine) && AudioEngine_sampleBits(engine) == 32;
-	return decoder->source_bits_per_sample > 16 &&
-		   (decoder->format == AUDIO_FORMAT_WAV || decoder->format == AUDIO_FORMAT_FLAC);
+	return decoder->source_bits_per_sample > 16 && AudioFormat_isLossless(decoder->format);
 }
 
 /* Whether the PCM of `next` can follow that of `now` as if they were one file. */
 static bool worker_fits(const AudioDecoderWorkerContext* ctx, const AudioDecoderInfo* now,
 						const AudioDecoderInfo* next) {
-	if ((next->format == AUDIO_FORMAT_WAV || next->format == AUDIO_FORMAT_FLAC) &&
+	if (AudioFormat_isLossless(next->format) &&
 		(next->source_channels < 1 || next->source_channels > AUDIO_DECODER_WORKER_CHANNELS))
 		return false;
 	return next->source_sample_rate == now->source_sample_rate &&

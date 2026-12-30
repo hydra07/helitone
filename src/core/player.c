@@ -355,8 +355,7 @@ static bool open_song(const char* path) {
 	AudioDecoderInfo* d = song.decoder;
 	if (stream_decoder_open(d, path) != 0)
 		return false;
-	const bool raw = d->format == AUDIO_FORMAT_WAV || d->format == AUDIO_FORMAT_FLAC;
-	if (d->source_sample_rate > 0 && (!raw || d->source_channels == 1 || d->source_channels == 2))
+	if (d->source_sample_rate > 0 && (!AudioFormat_isLossless(d->format) || d->source_channels == 1 || d->source_channels == 2))
 		return true;
 	stream_decoder_close(d);
 	return false;
@@ -768,6 +767,14 @@ static void on_way_changed(int kind) {
 		tell(); /* and the clock counts at the new rate before the callback does */
 	}
 	AudioEngine_endQuiescence(engine, owner);
+}
+
+void Player_share(void) {
+	pthread_mutex_lock(&turn);
+	SoundOut_share();
+	if (AudioEngine_hasDevice(engine) && AudioEngine_isDirectUsb(engine) && !Output_isUsb())
+		on_way_changed(Output_kind());
+	pthread_mutex_unlock(&turn);
 }
 
 void Player_processAudioRouteEvents(void) {

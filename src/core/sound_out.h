@@ -11,6 +11,8 @@
 /* What a file goes out with. `of_file`: nobody but the player has the device, so a DAC may get the file as it is. */
 void SoundOut_choose(AudioEngine* engine, int bits, bool of_file);
 int SoundOut_rate(AudioEngine* engine, int source_rate); /* 0: nothing in particular */
+/* From now on through the system's mixer, whatever the device could do: somebody else opens it as well. */
+void SoundOut_share(void);
 /* The device at this rate, or at the usual one when it does not open. False: neither does. It is not touched when it is
  * open already as it is wanted. */
 bool SoundOut_open(AudioEngine* engine, int rate);

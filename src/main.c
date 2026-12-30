@@ -281,7 +281,10 @@ static bool hand_over(BackgroundPlay* after) {
 	after->station = after->url[0] != '\0';
 	after->song = !after->station && Resume_place(&after->place);
 	LocalPlay_modes(&after->shuffle, &after->repeat);
-	return (after->song || after->station) && Background_prepare(after);
+	if (!after->song && !after->station)
+		return false;
+	Player_share(); /* it opens the device when it gets ready, and that lets only one in */
+	return Background_prepare(after);
 }
 
 /* The service's thread comes first: it may be in the middle of a song that is stopped here. */

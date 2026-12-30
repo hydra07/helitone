@@ -77,6 +77,8 @@ const char* get_format_name(AudioFormat format) {
 		return "OGG";
 	case AUDIO_FORMAT_WAV:
 		return "WAV";
+	case AUDIO_FORMAT_AIFF:
+		return "AIFF";
 	case AUDIO_FORMAT_MOD:
 		return "MOD";
 	case AUDIO_FORMAT_M4A:

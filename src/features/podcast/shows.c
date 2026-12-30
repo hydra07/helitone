@@ -724,6 +724,7 @@ static void read_begun(void) {
 		take_word(&at, number, sizeof(number));
 		e->seconds = atoi(number);
 		take_word(&at, e->address, sizeof(e->address));
+		at += at ? strspn(at, " ") : 0; /* some that were brought over begin so */
 		take_word(&at, e->title, sizeof(e->title));
 		take_word(&at, e->show_title, sizeof(e->show_title));
 		if (e->show[0] && e->id[0] && Shows_find(e->kind, e->show) >= 0)

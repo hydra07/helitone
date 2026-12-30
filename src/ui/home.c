@@ -336,7 +336,8 @@ static SDL_Surface* glyph_of(Entry* e, bool light) {
 	return light ? e->dark : e->light;
 }
 
-/* The picture of a section, four covers as one or a single one, kept as long as it is made of the same. */
+/* The picture of a section, four covers as one or a single one, kept as long as it is made of the same: also while another
+ * page is open, or the way back to this one would begin with a tenth of a second of making them. */
 typedef struct {
 	SDL_Surface* picture;
 	uint64_t made_of; /* 0: nobody has looked yet */
@@ -512,7 +513,8 @@ static int short_width(void) {
 
 static SDL_Rect next_place(int i) {
 	const int x = short_width() + DP(15), side = next_side(), top = TTF_FontHeight(font.tiny) + DP(6);
-	return (SDL_Rect){x, top + (home.stage.h - top - side) * i / (NEXT_MOST - 1), home.stage.w - x, side};
+	const int words = TTF_FontHeight(font.small) + TTF_FontHeight(font.tiny), below = words > side ? (words - side + 1) / 2 : 0; /* they are taller than the cover */
+	return (SDL_Rect){x, top + (home.stage.h - top - side - below) * i / (NEXT_MOST - 1), home.stage.w - x, side};
 }
 
 static void paint_next(SDL_Surface* picture) {
@@ -829,10 +831,6 @@ static void home_drop(void) {
 	UISprites_dropPicture(&home.times);
 	for (int i = 0; i < SECTIONS + 1; i++)
 		UIPicture_drop(&stage.pictures[i]);
-	for (int i = 0; i < SECTIONS; i++) {
-		SDL_FreeSurface(squares[i].picture);
-		squares[i] = (Square){0};
-	}
 	UISprites_dropPicture(&stage.was);
 	forget_next();
 	stage.open = stage.leaves = false;

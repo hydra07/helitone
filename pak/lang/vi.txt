@@ -55,8 +55,6 @@ A DAC on the bottom port needs the app
 	DAC cắm cổng dưới cần app đang mở
 
 # buttons
-SELECT
-	CHỌN
 EXIT
 	THOÁT
 PLAY
@@ -258,7 +256,7 @@ Previous or next song
 10 s back or on, held for more
 	Tua 10 giây, giữ để tua nhanh
 15 s back or 30 s on, held for more
-	Lùi 15 giây, tới 30 giây, giữ để tua nhanh
+	Lùi 15, tới 30 giây, giữ để tua
 Other song, or line of lyrics
 	Đổi bài, hoặc chọn dòng lời
 Cover or lyrics
@@ -423,6 +421,8 @@ It could not be saved on the SD card
 	Không lưu được vào thẻ nhớ
 This episode is not there any more
 	Tập này không còn nữa
+Cannot be played: %s
+	Không phát được: %s
 This file cannot be played
 	Không phát được file này
 The podcast does not answer
@@ -643,8 +643,8 @@ Device default
 	Theo máy
 Follow source
 	Theo bài hát
-Follow source: a USB DAC gets each song as it was recorded, if it can
-	Theo bài hát: DAC USB nhận đúng chất lượng gốc của bài, nếu được
+Follow source: each song is played as it was recorded, if the device can
+	Theo bài hát: phát đúng chất lượng gốc của từng bài, nếu máy chạy được
 Between Songs
 	Nối bài
 No gap

@@ -1,6 +1,7 @@
 #include "covers.h"
 
 #include <dirent.h>
+#include <dlfcn.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -167,6 +168,25 @@ static SDL_Surface* without_bars(SDL_Surface* s) {
 	return cut;
 }
 
+/* Some shows hand out pictures of 3000 pixels, which take more than a second to read, every time the app is opened. Those in
+ * its own folders are kept in a size that is enough; a picture that is the user's stays as it is. */
+#define KEPT_MOST 1200
+#define KEPT_SIDE 800
+
+static SDL_Surface* keep_smaller(const char* path, SDL_Surface* s) {
+	int (*save)(SDL_Surface*, const char*, int); /* not every system's SDL_image has it; all can write the other kind */
+	char other[sizeof(((Picture*)0)->path) + 8];
+	const bool ours = strncmp(path, APP_DATA "/", sizeof(APP_DATA)) == 0 || strncmp(path, CARD_PATH "/.cache/", sizeof(CARD_PATH "/.cache/") - 1) == 0;
+	if (!s || !ours || (s->w <= KEPT_MOST && s->h <= KEPT_MOST))
+		return s;
+	s = UICover_downscaleMax(s, KEPT_SIDE);
+	*(void**)&save = dlsym(RTLD_DEFAULT, "IMG_SaveJPG");
+	snprintf(other, sizeof(other), "%s.new", path);
+	if ((save ? save(s, other, 90) : IMG_SavePNG(s, other)) != 0 || !Picture_isTooLarge(other, 1) || rename(other, path) != 0)
+		(void)unlink(other);
+	return s;
+}
+
 static SDL_Surface* decode(const Picture* picture) {
 	int w = 0, h = 0;
 	FILE* f = fmemopen(picture->bytes, picture->size, "rb");
@@ -179,7 +199,7 @@ static SDL_Surface* decode(const Picture* picture) {
 	if (picture->path[0] && picture->size > 12 && !memcmp(picture->bytes + 8, "WEBP", 4))
 		return without_bars(Picture_load(picture->path));
 	SDL_RWops* rw = SDL_RWFromConstMem(picture->bytes, (int)picture->size);
-	return rw ? without_bars(IMG_Load_RW(rw, 1)) : NULL;
+	return rw ? keep_smaller(picture->path, without_bars(IMG_Load_RW(rw, 1))) : NULL;
 }
 
 /* 0 is the best name for a folder's image, -1 is not an image. */

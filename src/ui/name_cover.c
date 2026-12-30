@@ -2,6 +2,7 @@
 
 #include <math.h>
 #include <stdbool.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "platform/platform.h"
@@ -172,13 +173,31 @@ static SDL_Surface* make(const char* name, SDL_Surface* glyph, int side, int rad
 	return s;
 }
 
+/* How wide the longest word is: one that does not fit into a line would be cut in the middle. */
+static int longest_word(TTF_Font* f, const char* name) {
+	int most = 0;
+	for (char word[128]; *name;) {
+		const size_t length = strcspn(name, " ");
+		int w = 0;
+		snprintf(word, sizeof(word), "%.*s", (int)length, name);
+		Text_measure(f, word, &w, NULL);
+		most = w > most ? w : most;
+		name += length + strspn(name + length, " ");
+	}
+	return most;
+}
+
 SDL_Surface* NameCover_named(const char* name, int side) {
 	SDL_Surface* s = side < 8 || side > 1024 ? NULL : SDL_CreateRGBSurfaceWithFormat(0, side, side, 32, SDL_PIXELFORMAT_ARGB8888);
 	if (!s)
 		return NULL;
 	paint_ground(s, NameCover_id(name));
-	TTF_Font* f = side > DP(100) ? font.large : font.small;
+	TTF_Font* const fonts[] = {font.large, font.medium, font.small, font.tiny};
 	const int pad = side / 11, room = side - pad * 2;
+	int size = side > DP(100) ? 0 : 2;
+	while (size < 3 && longest_word(fonts[size], name) > room)
+		size++;
+	TTF_Font* f = fonts[size];
 	int w = 0;
 	Text_measure(f, name, &w, NULL);
 	const int lines = w <= room ? 1 : w <= room * 17 / 10 ? 2

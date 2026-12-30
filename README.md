@@ -54,7 +54,7 @@ Turn on **Beat match** and one song rolls into the next like in a DJ set. Or lea
 - **Easy on your SD card.** A song you only stream is never saved to it.
 - **No account. No ads. No tracking.**
 
-Plays MP3, FLAC, WAV, OGG, Opus, M4A and AAC. Speaks English, Tiếng Việt and 简体中文, and shows titles and lyrics in
+Plays MP3, FLAC, WAV, AIFF, OGG, Opus, M4A and AAC. Speaks English, Tiếng Việt and 简体中文, and shows titles and lyrics in
 Japanese and Korean, too.
 
 ## Get it

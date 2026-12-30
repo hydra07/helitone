@@ -719,6 +719,7 @@ void LyricsStage_render(int position_ms, bool playing) {
 	}
 	shown = still ? 1.0f : fminf(1.0f, shown + dt / 0.28f);
 	moving = shown < 1.0f;
+	bool glides = moving; /* lines change places: that is over in a moment. The light over the words goes on while somebody sings */
 
 	/* The lines are painted from the middle outwards, two a frame: they come in one
 	 * after the other, and no frame has to make all of them. */
@@ -742,7 +743,7 @@ void LyricsStage_render(int position_ms, bool playing) {
 		if (still)
 			row->y = row->goal - (float)drifted;
 		else
-			moving = move_row(row, dt) || moving;
+			glides = move_row(row, dt) || glides;
 		float goal = light_goal(row->item);
 		if (row->text && row->item == focus && singing && browsed < 0 && !untimed && !is_through(row)) {
 			goal = NOT_YET; /* the light passes over it (list_line) */
@@ -754,10 +755,11 @@ void LyricsStage_render(int position_ms, bool playing) {
 			row->light += (goal - row->light) * ease;
 		moving = moving || fabsf(goal - row->light) > 0.012f;
 	}
+	moving = moving || glides;
 	const float bar_goal = browsed >= 0 ? 1.0f : 0.0f;
 	bar_light += (bar_goal - bar_light) * ease;
 	moving = moving || fabsf(bar_goal - bar_light) > 0.012f;
-	if (moving)
+	if (glides)
 		Pace_stayFast(120);
 	UISprites_show(list_sprites, UI_SPRITES_PLAYER);
 }
