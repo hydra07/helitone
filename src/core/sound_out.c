@@ -1,10 +1,12 @@
 #include "sound_out.h"
 
 #include <SDL2/SDL.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
 #include "platform/platform.h"
+#include "equalizer.h"
 #include "playback/playback_service.h"
 #include "settings.h"
 
@@ -70,9 +72,37 @@ bool SoundOut_reopen(AudioEngine* engine, int rate) {
 	return fine;
 }
 
+/* 2.5 dB for each step of the volume keys, and nothing at all at the last one */
+static float part_of_step(int volume) {
+	return volume <= 0 ? 0.0f : powf(10.0f, (float)(clamp(volume, 0, 20) - 20) * 2.5f / 20.0f);
+}
+
+/* As the listener wants it on this way out. Only made when something has changed. */
+static void shape(AudioEngine* engine) {
+	static unsigned stamp;
+	static int way_before = -1, ears_before;
+	const EqualizerWay way = Equalizer_wayNow();
+	const int ears = way == EQUALIZER_SPEAKER ? EARS_WIDE : Settings_get(SET_EARS);
+	const unsigned now = Equalizer_stamp();
+	if (now == stamp && (int)way == way_before && ears == ears_before)
+		return;
+	SoundShape s;
+	Equalizer_shape(way, &s);
+	s.crossfeed = ears == EARS_NATURAL ? 0.6f : 0.0f;
+	s.mono = ears == EARS_MONO;
+	AudioEngine_setShape(engine, &s);
+	stamp = now;
+	way_before = (int)way;
+	ears_before = ears;
+}
+
 void SoundOut_level(AudioEngine* engine, float part) {
-	AudioEngine_setSpeakerPolicy(engine, Output_kind() == OUTPUT_SPEAKER, Settings_get(SET_BASS_FILTER), Settings_limiterThreshold());
-	AudioEngine_setVolume(engine, part * (float)clamp(Volume_music(), 0, 20) / 20.0f);
+	const SystemState system = System_now();
+	AudioEngine_setSpeakerPolicy(engine, system.output == OUTPUT_SPEAKER, Settings_get(SET_BASS_FILTER), Settings_limiterThreshold());
+	if (system.output == OUTPUT_USB && system.card_is_fixed)
+		part *= part_of_step(system.volume);
+	AudioEngine_setVolume(engine, part * (float)clamp(system.music, 0, 20) / 20.0f);
+	shape(engine);
 }
 
 int SoundOut_waitingBlocks(const AudioEngine* engine) {

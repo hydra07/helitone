@@ -13,6 +13,8 @@ typedef enum {
 	SET_SOURCE_RATE,  /* the device plays each song at its own rate, if it can */
 	SET_RESAMPLER,	  /* 0..2, the finest */
 	SET_JOIN,		  /* JoinMode, nxav/song_join.h */
+	SET_LEVEL,		  /* songs as loud as each other: LEVEL_... (core/song_level.h) */
+	SET_EARS,		  /* EARS_...: for whatever is worn */
 	SET_BUFFER,		  /* frames the sound device is given at a time */
 	SET_EFFECTS,	  /* 0..3: how much glass and blur */
 	SET_STILL,		  /* fewer things move */
@@ -23,6 +25,13 @@ typedef enum {
 	SET_PHONE,		  /* a phone nearby may play here (features/phone) */
 	SETTINGS
 } Setting;
+
+enum { LEVEL_OFF,
+	   LEVEL_SONG,
+	   LEVEL_ALBUM };
+enum { EARS_WIDE,	 /* as it was mixed */
+	   EARS_NATURAL, /* a little of each side in the other ear, as from loudspeakers */
+	   EARS_MONO };
 
 void Settings_open(void);
 void Settings_close(void);

@@ -623,6 +623,64 @@ Reduced Motion
 	Giảm chuyển động
 Fewer things move; all else looks the same
 	Bớt chuyển động, còn lại vẫn như cũ
+Equalizer
+	Bộ chỉnh âm
+For the speaker. Headphones and Bluetooth have one of their own
+	Cho loa máy. Tai nghe và Bluetooth có bộ riêng
+For headphones and a DAC. The speaker and Bluetooth have one of their own
+	Cho tai nghe dây và DAC. Loa và Bluetooth có bộ riêng
+For Bluetooth. The speaker and headphones have one of their own
+	Cho Bluetooth. Loa và tai nghe dây có bộ riêng
+Same Loudness
+	Cân độ to
+Songs
+	Từng bài
+Albums
+	Từng album
+Albums as loud as each other; within one it stays as it was made
+	Các album to như nhau; trong một album giữ như bản gốc
+Every song as loud as the others. One without such a tag is right from the second time on
+	Bài nào cũng to như nhau. Bài không có thẻ độ to thì đúng từ lần nghe thứ hai
+Songs are as loud as they were made, bit for bit
+	Giữ độ to như bản gốc, đúng từng bit
+Headphone Image
+	Âm trường tai nghe
+Stereo
+	Stereo
+Natural
+	Tự nhiên
+Mono
+	Mono
+A little of each side in the other ear, as from loudspeakers: easier for long
+	Pha một chút bên này sang bên kia như nghe loa: nghe lâu đỡ mệt
+Both sides in both ears, for one earphone alone
+	Gộp hai bên vào mỗi tai, cho ai chỉ đeo một bên
+Left and right as they were mixed
+	Trái phải như bản phối gốc
+Bass
+	Trầm
+Warm
+	Ấm
+Voices
+	Giọng hát
+Bright
+	Sáng
+Quiet Listening
+	Nghe nhỏ
+Small Speaker
+	Loa nhỏ
+My Own
+	Của tôi
+Speaker
+	Loa
+Headphones and DAC
+	Tai nghe và DAC
+Bluetooth
+	Bluetooth
+SOUND
+	KIỂU
+FLAT
+	VỀ 0
 Bass Filter
 	Lọc âm trầm
 Takes out the deepest bass, which only makes a small speaker rattle

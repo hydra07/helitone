@@ -35,7 +35,9 @@
 #include "online.h"
 #include "covers.h"
 #include "thumbs.h"
+#include "equalizer.h"
 #include "settings.h"
+#include "song_level.h"
 #include "resume.h"
 #include "background.h"
 #include "module_phone.h"
@@ -231,6 +233,7 @@ static bool open_screen(void) {
 	NxHttp_setRoots("roots.pem"); /* beside the app, where it runs */
 	NxApi_setProgram(APP_NAME " " APP_VERSION);
 	MoveIn_once();
+	Equalizer_open();
 	Settings_open(); /* before the sound device, which is opened as it says */
 	UIClock_set(UI_CLOCK_MOST);
 	IMG_Init(IMG_INIT_JPG | IMG_INIT_PNG); /* before the threads that read covers do it at the same time */
@@ -319,8 +322,10 @@ static void close_all(void) {
 	Covers_quit();
 	NetCover_drop();
 	Settings_close();
+	Equalizer_close();
 	Page_finish();
 	Player_quit();
+	SongLevel_close();
 	PlaybackService_globalQuit(); /* the device is closed: nobody looks at it any more */
 	Icons_quit();
 	NameCover_release();

@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "equalizer.h"
 #include "nxav/song_join.h"
 #include "background.h"
 #include "phone_source.h"
@@ -162,7 +163,8 @@ static const char* describe_phone(void) {
 void render_settings_menu(SDL_Surface* screen, StatusSign show_setting, int menu_selected) {
 	UIApp_beginPage(screen, "Settings", show_setting);
 
-	char album_size[32], lyrics_size_str[32], language[64];
+	char album_size[32], lyrics_size_str[32], language[64], equalizer[128];
+	Equalizer_name(Equalizer_wayNow(), equalizer, sizeof(equalizer));
 	format_cache_size(kept.covers, album_size, sizeof(album_size));
 	format_cache_size(kept.lyrics, lyrics_size_str, sizeof(lyrics_size_str));
 	const YtdlpUpdaterStatus* ytdlp = YtdlpUpdater_getStatus();
@@ -181,9 +183,15 @@ void render_settings_menu(SDL_Surface* screen, StatusSign show_setting, int menu
 		[SETTINGS_ITEM_EFFECTS] = {"Player Effects", Settings_label(SET_EFFECTS), "How much glass and blur the player has. Off saves battery"},
 		[SETTINGS_ITEM_VISUALIZER_COLOR] = {"Visualizer Color", Spectrum_getColorName(), "Its shape changes with L2 on the player"},
 		[SETTINGS_ITEM_REDUCED_MOTION] = {"Reduced Motion", Settings_label(SET_STILL), "Fewer things move; all else looks the same"},
+		[SETTINGS_ITEM_EQUALIZER] = {"Equalizer", equalizer, Equalizer_wayNow() == EQUALIZER_SPEAKER ? "For the speaker. Headphones and Bluetooth have one of their own" : Equalizer_wayNow() == EQUALIZER_WIRE ? "For headphones and a DAC. The speaker and Bluetooth have one of their own"
+																																																				: "For Bluetooth. The speaker and headphones have one of their own",
+									 "Sound"},
+		[SETTINGS_ITEM_LEVEL] = {"Same Loudness", Settings_label(SET_LEVEL), Settings_get(SET_LEVEL) == LEVEL_ALBUM ? "Albums as loud as each other; within one it stays as it was made" : Settings_get(SET_LEVEL) == LEVEL_SONG ? "Every song as loud as the others. One without such a tag is right from the second time on"
+																																																								 : "Songs are as loud as they were made, bit for bit"},
+		[SETTINGS_ITEM_EARS] = {"Headphone Image", Settings_label(SET_EARS), Settings_get(SET_EARS) == EARS_NATURAL ? "A little of each side in the other ear, as from loudspeakers: easier for long" : Settings_get(SET_EARS) == EARS_MONO ? "Both sides in both ears, for one earphone alone"
+																																																											: "Left and right as they were mixed"},
 		[SETTINGS_ITEM_JOIN] = {"Between Songs", Settings_label(SET_JOIN), Settings_get(SET_JOIN) == JOIN_BEAT ? "The next song comes in on the beat of this one, where both have one; else they fade" : Settings_get(SET_JOIN) == JOIN_FADE ? "This song fades while the next one comes in. Albums that go on stay whole"
-																																																											 : "The next song begins right after this one",
-								"Sound"},
+																																																											 : "The next song begins right after this one"},
 		[SETTINGS_ITEM_BASS_FILTER] = {"Bass Filter", Settings_label(SET_BASS_FILTER), "Takes out the deepest bass, which only makes a small speaker rattle"},
 		[SETTINGS_ITEM_SOFT_LIMITER] = {"Soft Limiter", Settings_label(SET_LIMITER), "Softens the loudest peaks, so that loud songs do not crackle"},
 		[SETTINGS_ITEM_SAMPLE_RATE] = {"Sample Rate", Settings_label(SET_SOURCE_RATE), "Follow source: each song is played as it was recorded, if the device can"},
@@ -202,7 +210,9 @@ void render_settings_menu(SDL_Surface* screen, StatusSign show_setting, int menu
 		options[row] = options[UISettings_itemOfRow(row)];
 	static char* change[] = {"B", "BACK", "LEFT/RIGHT", "CHANGE", NULL}; // B comes first on every page
 	static char* open[] = {"B", "BACK", "A", "OPEN", NULL};
+	static char* both[] = {"B", "BACK", "LEFT/RIGHT", "CHANGE", "A", "OPEN", NULL};
 	static int first;
 	UIApp_renderOptions(screen, options, rows, menu_selected, &first,
-						SettingsItem_isCycleable(UISettings_itemOfRow(menu_selected)) ? change : open);
+						UISettings_itemOfRow(menu_selected) == SETTINGS_ITEM_EQUALIZER ? both : SettingsItem_isCycleable(UISettings_itemOfRow(menu_selected)) ? change
+																																							  : open);
 }

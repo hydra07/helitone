@@ -7,6 +7,7 @@
 #include "news.h"
 #include "phone_source.h"
 #include "player.h"
+#include "equalizer.h"
 #include "settings.h"
 #include "sleep_timer.h"
 #include "timer_panel.h"
@@ -240,6 +241,7 @@ PageInput Page_input(SDL_Surface* screen, StatusSign* sign, HelpPage help, const
 
 void Page_tend(bool* dirty, StatusSign* sign) {
 	Settings_tick();
+	Equalizer_tick();
 	(void)Page_tickWifi();
 	if (Dark_is())
 		return; /* Dark_wait looks after it there */

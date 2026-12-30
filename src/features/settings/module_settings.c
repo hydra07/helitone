@@ -6,6 +6,8 @@
 #include "platform/platform.h"
 #include "net_cover.h"
 #include "ask.h"
+#include "equalizer.h"
+#include "equalizer_page.h"
 #include "lyrics.h"
 #include "module_storage.h"
 #include "phone_source.h"
@@ -23,7 +25,7 @@
 static const struct {
 	SettingsItem item;
 	Setting setting;
-} plain[] = {{SETTINGS_ITEM_SCREEN_OFF, SET_SCREEN_OFF}, {SETTINGS_ITEM_KEEP_PLAYING, SET_KEEP_PLAYING}, {SETTINGS_ITEM_PHONE, SET_PHONE}, {SETTINGS_ITEM_POWER_MODE, SET_FAST}, {SETTINGS_ITEM_BASS_FILTER, SET_BASS_FILTER}, {SETTINGS_ITEM_SOFT_LIMITER, SET_LIMITER}, {SETTINGS_ITEM_SAMPLE_RATE, SET_SOURCE_RATE}, {SETTINGS_ITEM_JOIN, SET_JOIN}, {SETTINGS_ITEM_RESAMPLER, SET_RESAMPLER}, {SETTINGS_ITEM_BUFFER, SET_BUFFER}, {SETTINGS_ITEM_EFFECTS, SET_EFFECTS}, {SETTINGS_ITEM_APPEARANCE, SET_LIGHT}, {SETTINGS_ITEM_REDUCED_MOTION, SET_STILL}};
+} plain[] = {{SETTINGS_ITEM_SCREEN_OFF, SET_SCREEN_OFF}, {SETTINGS_ITEM_KEEP_PLAYING, SET_KEEP_PLAYING}, {SETTINGS_ITEM_PHONE, SET_PHONE}, {SETTINGS_ITEM_POWER_MODE, SET_FAST}, {SETTINGS_ITEM_BASS_FILTER, SET_BASS_FILTER}, {SETTINGS_ITEM_SOFT_LIMITER, SET_LIMITER}, {SETTINGS_ITEM_SAMPLE_RATE, SET_SOURCE_RATE}, {SETTINGS_ITEM_LEVEL, SET_LEVEL}, {SETTINGS_ITEM_EARS, SET_EARS}, {SETTINGS_ITEM_JOIN, SET_JOIN}, {SETTINGS_ITEM_RESAMPLER, SET_RESAMPLER}, {SETTINGS_ITEM_BUFFER, SET_BUFFER}, {SETTINGS_ITEM_EFFECTS, SET_EFFECTS}, {SETTINGS_ITEM_APPEARANCE, SET_LIGHT}, {SETTINGS_ITEM_REDUCED_MOTION, SET_STILL}};
 
 /* The port is asked about before it is switched: a charger in it meanwhile would be of no use. */
 static void switch_port(SDL_Surface* screen) {
@@ -51,6 +53,8 @@ static bool change(SDL_Surface* screen, SettingsItem item, int by) {
 		UILanguage_step(by);
 	else if (item == SETTINGS_ITEM_VISUALIZER_COLOR)
 		Spectrum_setColor((Spectrum_getColor() + by + SPECTRUM_COLOR_COUNT) % SPECTRUM_COLOR_COUNT);
+	else if (item == SETTINGS_ITEM_EQUALIZER)
+		Equalizer_step(Equalizer_wayNow(), by);
 	else if (item == SETTINGS_ITEM_USB_PORT)
 		switch_port(screen);
 	else
@@ -61,6 +65,8 @@ static bool change(SDL_Surface* screen, SettingsItem item, int by) {
 static PageEnd open_row(SDL_Surface* screen, SettingsItem item) {
 	if (item == SETTINGS_ITEM_STORAGE)
 		return StorageModule_run(screen);
+	if (item == SETTINGS_ITEM_EQUALIZER)
+		return EqualizerPage_run(screen);
 	if (item == SETTINGS_ITEM_CLEAR_CACHE && Ask_sure(screen, "Clear album art cache?", NULL))
 		(Folder_empty(NET_COVERS_FOLDER), NetCover_drop());
 	else if (item == SETTINGS_ITEM_CLEAR_LYRICS && Ask_sure(screen, "Clear lyrics cache?", NULL))
@@ -97,6 +103,7 @@ PageEnd SettingsModule_run(SDL_Surface* screen) {
 	bool dirty = true;
 	YtdlpUpdater_init();
 	UISettings_refreshCacheSizes();
+	Equalizer_look();
 	while (1) {
 		Keys_poll();
 		MenuItem items[1];
@@ -121,7 +128,9 @@ PageEnd SettingsModule_run(SDL_Surface* screen) {
 			if (Keys_walk(&row, UISettings_rows()))
 				dirty = true;
 			else if (by) {
-				if (!change(screen, item, by) && Keys_wentDown(KEYS_A) && open_row(screen, item) == PAGE_QUIT)
+				/* the equalizer has both: a quick change here, and a page of its own */
+				const bool opens = item == SETTINGS_ITEM_EQUALIZER && Keys_wentDown(KEYS_A);
+				if ((opens || !change(screen, item, by)) && Keys_wentDown(KEYS_A) && open_row(screen, item) == PAGE_QUIT)
 					return PAGE_QUIT;
 				dirty = true;
 			}

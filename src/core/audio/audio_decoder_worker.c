@@ -6,6 +6,7 @@
 
 #include "platform/platform.h"
 #include "settings.h"
+#include "song_level.h"
 #include "playback/playback_service.h"
 
 #define AUDIO_DECODER_WORKER_CHANNELS 2
@@ -44,6 +45,8 @@ static bool worker_open_follower(AudioDecoderWorkerContext* ctx) {
 	stream_decoder_close(follower->decoder); /* what was to come next before */
 	const bool fits = stream_decoder_open(follower->decoder, path) == 0 &&
 					  worker_fits(ctx, ctx->decoder, follower->decoder);
+	if (fits)
+		SongLevel_begin(follower->decoder, path);
 	if (!fits)
 		stream_decoder_close(follower->decoder);
 	pthread_mutex_lock(ctx->control_mutex);
@@ -153,7 +156,10 @@ static size_t worker_stride(const AudioDecoderWorkerContext* ctx) {
 }
 
 static size_t worker_decode(const AudioDecoderWorkerContext* ctx, AudioDecoderInfo* decoder, void* out, size_t frames) {
-	return ctx->wide_pcm ? stream_decoder_read_s32(decoder, out, frames) : stream_decoder_read(decoder, out, frames);
+	const size_t got = ctx->wide_pcm ? stream_decoder_read_s32(decoder, out, frames) : stream_decoder_read(decoder, out, frames);
+	if (!got)
+		SongLevel_learn(decoder);
+	return got;
 }
 
 /* Some seconds more into memory. True: that was all there is, or all there is room for. */

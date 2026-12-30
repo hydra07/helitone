@@ -12,6 +12,13 @@ The first one that was gone through page by page on a TrimUI Brick.
 - The player's page says what is in the file: 16/44.1kHz, 24/96kHz.
 - Apple Lossless and AIFF files, and surround sound (5.1, 7.1) for two ears. A file that cannot be played is named instead
   of being passed over in silence.
+- An equalizer for each way out: the speaker, headphones and a DAC, Bluetooth. Ten bands to turn, a few that are ready, and
+  the files AutoEq and Equalizer APO write: put them on the card in Helitone/Equalizer.
+- Same Loudness: songs or albums as loud as each other, by their tags; a song without one is measured while it plays.
+- Headphone Image: a little of each side in the other ear, as from loudspeakers, or both sides in one.
+- The volume keys work with a DAC that has no volume of its own.
+- Lyrics of China, Japan, Korea, Russia and Thailand, also from old files, with what they mean below; lines break where a
+  phrase ends.
 - Lyrics, covers and everything else from the net are only taken from servers that can show who they are, so nobody on the
   same Wi-Fi can slip in something of their own.
 - A page at rest leaves the processor alone, and answers a button sooner.

@@ -16,6 +16,7 @@
 #include "playback/playback_engine_host.h"
 #include "playback/playback_service.h"
 #include "settings.h"
+#include "song_level.h"
 #include "sound_out.h"
 
 enum { FINE,
@@ -356,8 +357,10 @@ static bool open_song(const char* path) {
 	AudioDecoderInfo* d = song.decoder;
 	if (stream_decoder_open(d, path) != 0)
 		return false;
-	if (d->source_sample_rate > 0)
+	if (d->source_sample_rate > 0) {
+		SongLevel_begin(d, path);
 		return true;
+	}
 	stream_decoder_close(d);
 	return false;
 }

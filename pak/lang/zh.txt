@@ -623,6 +623,64 @@ Reduced Motion
 	减少动画
 Fewer things move; all else looks the same
 	减少移动效果，其他外观不变
+Equalizer
+	均衡器
+For the speaker. Headphones and Bluetooth have one of their own
+	用于扬声器。耳机和蓝牙各有自己的设置
+For headphones and a DAC. The speaker and Bluetooth have one of their own
+	用于有线耳机和解码器。扬声器和蓝牙各有自己的设置
+For Bluetooth. The speaker and headphones have one of their own
+	用于蓝牙。扬声器和耳机各有自己的设置
+Same Loudness
+	音量均衡
+Songs
+	按歌曲
+Albums
+	按专辑
+Albums as loud as each other; within one it stays as it was made
+	各专辑响度一致；专辑内部保持原样
+Every song as loud as the others. One without such a tag is right from the second time on
+	每首歌响度一致。没有增益标签的歌从第二次播放起生效
+Songs are as loud as they were made, bit for bit
+	保持原始响度，逐比特不变
+Headphone Image
+	耳机声场
+Stereo
+	立体声
+Natural
+	自然
+Mono
+	单声道
+A little of each side in the other ear, as from loudspeakers: easier for long
+	左右声道略微互相混入，像听音箱一样，久听不累
+Both sides in both ears, for one earphone alone
+	左右合并，适合只戴一只耳机
+Left and right as they were mixed
+	左右声道保持原始混音
+Bass
+	低音
+Warm
+	温暖
+Voices
+	人声
+Bright
+	明亮
+Quiet Listening
+	小音量
+Small Speaker
+	小扬声器
+My Own
+	自定义
+Speaker
+	扬声器
+Headphones and DAC
+	耳机与解码器
+Bluetooth
+	蓝牙
+SOUND
+	音效
+FLAT
+	归零
 Bass Filter
 	低音过滤
 Takes out the deepest bass, which only makes a small speaker rattle
