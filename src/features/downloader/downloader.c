@@ -165,22 +165,12 @@ static void save_queue(void) {
 	if (count)
 		memcpy(snapshot, queue, (size_t)count * sizeof(*snapshot));
 	pthread_mutex_unlock(&lock);
-	FILE* f = fopen(QUEUE_FILE ".tmp", "w");
-	if (f) {
-		bool saved = true;
-		for (int i = 0; i < count; i++) {
-			/* A process exit can interrupt an active yt-dlp worker. Persist the
-			 * item as pending so the next init can resume/retry it instead of
-			 * silently dropping the queue entry. */
-			if (fprintf(f, "%s|%s\n", snapshot[i].video_id, snapshot[i].title) < 0)
-				saved = false;
-		}
-		if (fclose(f) != 0)
-			saved = false;
-		if (saved)
-			rename(QUEUE_FILE ".tmp", QUEUE_FILE);
-		unlink(QUEUE_FILE ".tmp");
-	}
+	FILE* f = File_begin(QUEUE_FILE);
+	/* A process exit can interrupt an active yt-dlp worker. Persist the item as pending so the next init can
+	 * resume/retry it instead of silently dropping the queue entry. */
+	for (int i = 0; f && i < count; i++)
+		fprintf(f, "%s|%s\n", snapshot[i].video_id, snapshot[i].title);
+	(void)File_end(f, QUEUE_FILE, false);
 	free(snapshot);
 	pthread_mutex_unlock(&save_lock);
 }

@@ -484,12 +484,12 @@ static void list_sprites(void) {
 /* ------------------------------------------------------------- the page's side */
 
 static void save_settings(void) {
-	FILE* f = fopen(SETTINGS_FILE, "w");
+	FILE* f = File_begin(SETTINGS_FILE);
 	if (!f)
 		return;
 	fprintf(f, "%d\n%d\n%d\n%d\n", (int)current_type, (int)current_color, spectrum_visible ? 1 : 0,
 			SETTINGS_VERSION);
-	fclose(f);
+	(void)File_end(f, SETTINGS_FILE, false);
 }
 
 static void load_settings(void) {

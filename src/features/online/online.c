@@ -282,12 +282,11 @@ void Online_keepRecent(void) {
 	if (!recent_changed)
 		return;
 	mkdir(FOLDER, 0755);
-	FILE* file = fopen(RECENT_FILE ".tmp", "w");
+	FILE* file = File_begin(RECENT_FILE);
 	if (!file)
 		return;
 	for (int i = 0; i < recent_count; i++)
 		fprintf(file, "%d %s\n", recent[i].seconds, recent[i].path);
-	const bool failed = ferror(file) != 0;
-	if (fclose(file) == 0 && !failed && rename(RECENT_FILE ".tmp", RECENT_FILE) == 0)
+	if (File_end(file, RECENT_FILE, false))
 		recent_changed = false;
 }

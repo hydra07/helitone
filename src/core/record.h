@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "parson/parson.h"
+
 /* Lists of things on the card, as JSON: a file is an array of objects, and a table says which field of a struct is which
  * of theirs. What is not in the file is 0. */
 typedef enum { RECORD_TEXT,
@@ -27,7 +29,9 @@ typedef struct {
 
 /* How many there are in it, at most `most`; 0 without a file, or when it is no such list */
 int Record_read(const char* path, const RecordType* type, void* records, int most);
-/* All of them in place of what was there. It is written beside it first: there is always a whole one. */
-bool Record_write(const char* path, const RecordType* type, const void* records, int count);
+/* All of them in place of what was there; `to_keep` as with File_end */
+bool Record_write(const char* path, const RecordType* type, const void* records, int count, bool to_keep);
+/* For what is no such list */
+bool Record_writeJson(const char* path, const JSON_Value* all, bool to_keep);
 
 #endif

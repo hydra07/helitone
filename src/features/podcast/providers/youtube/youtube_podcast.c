@@ -1,5 +1,6 @@
 #include "youtube_podcast.h"
 #include "platform/platform.h"
+#include "record.h"
 #include "yt_dlp.h"
 #include "parson/parson.h"
 #include "page.h"
@@ -259,14 +260,7 @@ static void save_subscriptions(void) {
 			json_object_set_string(o, "avatar_url", subs[i].avatar_url);
 		json_array_append_value(arr, v);
 	}
-	char temporary[sizeof(subs_file) + 16];
-	snprintf(temporary, sizeof(temporary), "%s.part", subs_file);
-	if (json_serialize_to_file(root, temporary) == JSONSuccess) {
-		if (rename(temporary, subs_file) != 0)
-			unlink(temporary);
-	} else {
-		unlink(temporary);
-	}
+	(void)Record_writeJson(subs_file, root, true);
 	json_value_free(root);
 }
 
@@ -286,11 +280,7 @@ static void save_episodes_cache(const char* channel_id, const YTPEpisode* items,
 			json_object_set_number(o, "published", (double)items[i].published);
 		json_array_append_value(arr, v);
 	}
-	char temporary[672];
-	snprintf(temporary, sizeof(temporary), "%s.part", path);
-	if (json_serialize_to_file(root, temporary) == JSONSuccess)
-		rename(temporary, path);
-	unlink(temporary);
+	(void)Record_writeJson(path, root, false);
 	json_value_free(root);
 }
 
@@ -339,11 +329,7 @@ void YTP_saveProgress(const char* video_id, int position_sec) {
 		root = json_value_init_object();
 	}
 	json_object_set_number(json_value_get_object(root), video_id, position_sec);
-	char temporary[672];
-	snprintf(temporary, sizeof(temporary), "%s.part", progress_file);
-	if (json_serialize_to_file(root, temporary) == JSONSuccess)
-		rename(temporary, progress_file);
-	unlink(temporary);
+	(void)Record_writeJson(progress_file, root, false);
 	json_value_free(root);
 	pthread_mutex_unlock(&progress_mutex);
 }

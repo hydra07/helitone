@@ -1,10 +1,10 @@
 #include "record.h"
 
+#include <pthread.h>
 #include <stdio.h>
 #include <string.h>
-#include <unistd.h>
 
-#include "parson/parson.h"
+#include "platform/platform.h"
 
 static void take(const JSON_Object* from, const RecordField* f, char* record) {
 	void* to = record + f->at;
@@ -62,9 +62,20 @@ int Record_read(const char* path, const RecordType* type, void* records, int mos
 	return count;
 }
 
-bool Record_write(const char* path, const RecordType* type, const void* records, int count) {
-	char other[600];
-	static unsigned number; /* two threads may write the same one */
+bool Record_writeJson(const char* path, const JSON_Value* all, bool to_keep) {
+	static pthread_mutex_t one_writes = PTHREAD_MUTEX_INITIALIZER; /* two threads may want to write the same one */
+	char* text = json_serialize_to_string(all);
+	pthread_mutex_lock(&one_writes);
+	FILE* file = text ? File_begin(path) : NULL;
+	if (file)
+		(void)fputs(text, file);
+	const bool fine = File_end(file, path, to_keep);
+	pthread_mutex_unlock(&one_writes);
+	json_free_serialized_string(text);
+	return fine;
+}
+
+bool Record_write(const char* path, const RecordType* type, const void* records, int count, bool to_keep) {
 	JSON_Value* all = json_value_init_array();
 	for (int i = 0; i < count; i++) {
 		JSON_Value* one = json_value_init_object();
@@ -72,10 +83,7 @@ bool Record_write(const char* path, const RecordType* type, const void* records,
 			give(json_value_get_object(one), &type->fields[k], (const char*)records + type->size * (size_t)i);
 		(void)json_array_append_value(json_value_get_array(all), one);
 	}
-	snprintf(other, sizeof(other), "%s.new%u", path, __atomic_add_fetch(&number, 1, __ATOMIC_RELAXED));
-	const bool fine = json_serialize_to_file(all, other) == JSONSuccess && rename(other, path) == 0;
-	if (!fine)
-		unlink(other);
+	const bool fine = Record_writeJson(path, all, to_keep);
 	json_value_free(all);
 	return fine;
 }

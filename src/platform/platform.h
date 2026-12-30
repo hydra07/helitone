@@ -95,8 +95,13 @@ void Folder_make(const char* path); /* and those above it */
 long Folder_bytes(const char* path, volatile bool* stop);
 void Folder_empty(const char* path);
 char* File_read(const char* path, size_t most);									/* a text, to be freed; NULL: it is not there, empty, or longer */
-bool File_write(const char* path, const char* text);							/* in place of what was there, whole or not at all */
+bool File_write(const char* path, const char* text);							/* something that can be had again */
 bool File_fetch(const char* url, const char* path, volatile bool* should_stop); /* from the net; the same */
+/* Whatever is written is there whole, or it is still the old one: it is written beside that, and then takes its place.
+ * `to_keep`: what the user has made. It is on the card before the old one goes, so that one of them is there also when the
+ * battery ends just then; whatever can be had again is not worth the wait. False: it could not be written. */
+FILE* File_begin(const char* path);
+bool File_end(FILE* file, const char* path, bool to_keep);
 unsigned Small_hash(const char* text);
 void Small_time(char* out, size_t size, int seconds); /* 4:05, 1:02:03 */
 void Splash_show(const char* name);

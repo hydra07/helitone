@@ -65,14 +65,10 @@ void Settings_open(void) {
 
 static void write_down(void) {
 	Folder_make(APP_DATA);
-	FILE* file = fopen(FILE_OF_THEM ".new", "w");
-	bool fine = file != NULL;
+	FILE* file = File_begin(FILE_OF_THEM);
 	for (int i = 0; file && i < SETTINGS; i++)
-		fine &= fprintf(file, "%s=%d\n", table[i].word, table[i].values[places[i]]) > 0;
-	if (file)
-		fine &= fclose(file) == 0;
-	if (!fine || rename(FILE_OF_THEM ".new", FILE_OF_THEM) != 0)
-		unlink(FILE_OF_THEM ".new");
+		fprintf(file, "%s=%d\n", table[i].word, table[i].values[places[i]]);
+	(void)File_end(file, FILE_OF_THEM, true);
 	changed = false;
 }
 

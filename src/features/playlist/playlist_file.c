@@ -179,22 +179,18 @@ int Playlist_add(const char* path, const QueueSong* songs, int count) {
 	return added;
 }
 
-/* Written beside it and put in its place: there is always a whole one, also when the battery ends. */
 bool Playlist_remove(const char* path, int index) {
-	char other[600];
 	bool done = false;
 	char* text = read_all(path);
 	for (Songs s = {.rest = text ? text : ""}; !done && next_song(&s);) {
 		if (!can_play(s.path) || index-- > 0)
 			continue;
-		snprintf(other, sizeof(other), "%s.new", path);
-		FILE* file = fopen(other, "wb");
-		if (!file)
-			break;
-		done = fwrite(text, 1, (size_t)(s.begin - text), file) == (size_t)(s.begin - text) && fputs(s.end, file) >= 0;
-		done = fclose(file) == 0 && done && rename(other, path) == 0;
-		if (!done)
-			unlink(other);
+		FILE* file = File_begin(path);
+		if (file) {
+			(void)fwrite(text, 1, (size_t)(s.begin - text), file);
+			(void)fputs(s.end, file);
+		}
+		done = File_end(file, path, true);
 		break;
 	}
 	free(text);

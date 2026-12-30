@@ -227,7 +227,7 @@ static void look_for_podcasts(void* data, volatile bool* stop) {
 	if (job->count > 0)
 		job->count = Podcast_keepFree(job->found, job->count, TOP_MOST, stop);
 	if (job->count > 0 && !*stop)
-		(void)Record_write(TOP_FILE, &found_type, job->found, job->count);
+		(void)Record_write(TOP_FILE, &found_type, job->found, job->count, false);
 }
 
 static void add_found(const FoundShow* found) {
@@ -677,7 +677,7 @@ static void write_word(FILE* file, const char* text, char after) {
 }
 
 static void save_begun(void) {
-	FILE* file = fopen(BEGUN_FILE ".tmp", "w");
+	FILE* file = File_begin(BEGUN_FILE);
 	if (!file)
 		return;
 	for (int i = 0; i < begun_count; i++) {
@@ -690,9 +690,7 @@ static void save_begun(void) {
 		write_word(file, e->title, '\t');
 		write_word(file, e->show_title, '\n');
 	}
-	const bool failed = ferror(file) != 0;
-	if (fclose(file) != 0 || failed || rename(BEGUN_FILE ".tmp", BEGUN_FILE) != 0)
-		unlink(BEGUN_FILE ".tmp");
+	(void)File_end(file, BEGUN_FILE, false);
 }
 
 static void take_word(char** at, char* out, size_t size) {

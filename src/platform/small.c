@@ -78,34 +78,44 @@ char* File_read(const char* path, size_t most) {
 	return text;
 }
 
-bool File_write(const char* path, const char* text) {
+static const char* beside(const char* path, char* other, size_t size) {
+	snprintf(other, size, "%s.new", path);
+	return other;
+}
+
+FILE* File_begin(const char* path) {
 	char other[700];
-	snprintf(other, sizeof(other), "%s.new", path);
-	FILE* file = fopen(other, "wb");
-	bool fine = file && fputs(text, file) >= 0;
+	return fopen(beside(path, other, sizeof(other)), "wb");
+}
+
+bool File_end(FILE* file, const char* path, bool to_keep) {
+	char other[700];
+	(void)beside(path, other, sizeof(other));
+	if (!file)
+		return false;
+	bool fine = fflush(file) == 0 && !ferror(file) && (!to_keep || fdatasync(fileno(file)) == 0);
+	fine &= fclose(file) == 0;
+	fine = fine && rename(other, path) == 0;
+	if (!fine)
+		(void)unlink(other);
+	return fine;
+}
+
+bool File_write(const char* path, const char* text) {
+	FILE* file = File_begin(path);
 	if (file)
-		fine &= fclose(file) == 0;
-	if (fine && rename(other, path) == 0)
-		return true;
-	(void)unlink(other);
-	return false;
+		(void)fputs(text, file);
+	return File_end(file, path, false);
 }
 
 bool File_fetch(const char* url, const char* path, volatile bool* should_stop) {
-	char other[700];
 	size_t size = 0;
 	char* bytes = NxHttp_fetch(url, &(NxHttpRequest){.timeout_ms = 15000, .should_stop = should_stop}, LIST_MOST, &size, NULL);
-	snprintf(other, sizeof(other), "%s.new", path);
-	FILE* file = bytes && size ? fopen(other, "wb") : NULL;
-	bool fine = file && fwrite(bytes, 1, size, file) == size;
+	FILE* file = bytes && size ? File_begin(path) : NULL;
 	if (file)
-		fine &= fclose(file) == 0;
+		(void)fwrite(bytes, 1, size, file);
 	free(bytes);
-	if (fine && rename(other, path) == 0)
-		return true;
-	if (file)
-		(void)unlink(other);
-	return false;
+	return File_end(file, path, false);
 }
 
 /* Names of files on the card are made with it: it has to stay as it is. */

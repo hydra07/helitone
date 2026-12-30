@@ -61,7 +61,7 @@ static void write_down(void) {
 	for (int i = 0; i < number; i++)
 		copy[i].state = copy[i].state == FEED_DOWNLOAD_FAILED ? FEED_DOWNLOAD_FAILED : FEED_DOWNLOAD_WAITS;
 	if (copy)
-		(void)Record_write(FILE_OF_THEM, &type, copy, number);
+		(void)Record_write(FILE_OF_THEM, &type, copy, number, false);
 	free(copy);
 }
 

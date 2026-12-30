@@ -3,6 +3,8 @@
 #include <pthread.h>
 #include <unistd.h>
 
+#include "platform/platform.h"
+
 #define PLACE_FILE APP_DATA "/resume.cfg"
 
 static ResumePlace now;
@@ -54,16 +56,15 @@ static void write_down(void) {
 	const ResumePlace place = now;
 	pthread_mutex_unlock(&lock);
 	Folder_make(APP_DATA);
-	FILE* f = fopen(PLACE_FILE ".new", "w");
-	bool fine = f != NULL;
+	FILE* f = File_begin(PLACE_FILE);
 	for (size_t i = 0; f && i < LINES; i++) {
 		const char* from = (const char*)&place + lines[i].at;
-		fine &= (lines[i].size ? fprintf(f, "%s=%s\n", lines[i].word, from) : fprintf(f, "%s=%d\n", lines[i].word, *(const int*)(const void*)from)) > 0;
+		if (lines[i].size)
+			fprintf(f, "%s=%s\n", lines[i].word, from);
+		else
+			fprintf(f, "%s=%d\n", lines[i].word, *(const int*)(const void*)from);
 	}
-	if (f)
-		fine &= fclose(f) == 0;
-	if (!fine || rename(PLACE_FILE ".new", PLACE_FILE) != 0)
-		unlink(PLACE_FILE ".new");
+	(void)File_end(f, PLACE_FILE, false);
 	pthread_mutex_unlock(&file_lock);
 }
 

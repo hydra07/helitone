@@ -73,7 +73,7 @@ static void write_feeds(void) {
 		memcpy(copy, feeds, sizeof(feeds[0]) * (size_t)count);
 	pthread_mutex_unlock(&lock);
 	if (copy)
-		(void)Record_write(FEEDS_FILE, &feed_type, copy, count);
+		(void)Record_write(FEEDS_FILE, &feed_type, copy, count, true);
 	free(copy);
 }
 
@@ -202,7 +202,7 @@ static bool take_feed(Feed* feed, volatile bool* should_stop) {
 		Feeds_folder(feed->id, path, sizeof(path));
 		Folder_make(path);
 		episodes_file(feed->id, path, sizeof(path));
-		(void)Record_write(path, &episode_type, episodes, count);
+		(void)Record_write(path, &episode_type, episodes, count, false);
 	}
 	free(now);
 	free(came);
@@ -344,6 +344,6 @@ void Feeds_writeProgress(void) {
 		memcpy(copy, progress, sizeof(progress[0]) * (size_t)count);
 	pthread_mutex_unlock(&lock);
 	if (copy)
-		(void)Record_write(PROGRESS_FILE, &progress_type, copy, count);
+		(void)Record_write(PROGRESS_FILE, &progress_type, copy, count, false);
 	free(copy);
 }

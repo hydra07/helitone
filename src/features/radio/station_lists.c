@@ -44,14 +44,10 @@ static void read_own(void) {
 
 static void write_own(void) {
 	Folder_make(APP_DATA "/radio");
-	FILE* file = fopen(OWN_STATIONS_FILE ".new", "w");
-	bool fine = file != NULL;
+	FILE* file = File_begin(OWN_STATIONS_FILE);
 	for (int i = 0; file && i < own_count; i++)
-		fine &= fprintf(file, "%s|%s|%s|%s\n", own[i].name, own[i].url, own[i].genre, own[i].about) > 0;
-	if (file)
-		fine &= fclose(file) == 0;
-	if (!fine || rename(OWN_STATIONS_FILE ".new", OWN_STATIONS_FILE) != 0)
-		unlink(OWN_STATIONS_FILE ".new");
+		fprintf(file, "%s|%s|%s|%s\n", own[i].name, own[i].url, own[i].genre, own[i].about);
+	(void)File_end(file, OWN_STATIONS_FILE, true);
 }
 
 int OwnStations_all(const Station** stations) {
