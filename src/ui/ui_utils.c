@@ -83,6 +83,8 @@ const char* get_format_name(AudioFormat format) {
 		return "MOD";
 	case AUDIO_FORMAT_M4A:
 		return "M4A";
+	case AUDIO_FORMAT_ALAC:
+		return "ALAC";
 	case AUDIO_FORMAT_AAC:
 		return "AAC";
 	case AUDIO_FORMAT_OPUS:

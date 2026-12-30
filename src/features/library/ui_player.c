@@ -388,7 +388,9 @@ static void paint_top(StatusSign show_setting, const PlayerPage* page) {
 	if (!s)
 		return;
 	const bool online = OnlineSong_is(playing.uri);
-	const AudioFormat kind = page->kind || online ? AUDIO_FORMAT_UNKNOWN : Player_detectFormat(playing.uri[0] ? playing.uri : playing.stable_id);
+	const AudioFormat kind = page->kind || online	 ? AUDIO_FORMAT_UNKNOWN
+							 : playing.source_format ? playing.source_format
+													 : Player_detectFormat(playing.uri[0] ? playing.uri : playing.stable_id);
 	const char* format = page->kind ? T(page->kind) : online ? (NetFile_waits() ? T("LOADING") : T("STREAMING"))
 															 : get_format_name(kind);
 	char of[32] = "", phone[96], both[160];

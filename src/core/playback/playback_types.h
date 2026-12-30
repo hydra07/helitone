@@ -4,9 +4,11 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "nxav/audio_format.h"
+
 /*
  * These are value-only contracts.  They deliberately do not include SDL,
- * provider, UI or decoder headers so the service can eventually be moved
+ * provider, UI or decoder headers (but the formats' names) so the service can eventually be moved
  * behind IPC without changing the presentation layer.
  */
 
@@ -140,6 +142,7 @@ typedef struct {
 	float speed;
 	int queue_index;
 	int queue_count;
+	AudioFormat source_format; /* as who has opened it says; UNKNOWN: nobody has yet */
 	int source_sample_rate;
 	int output_sample_rate;
 	int source_bits_per_sample;

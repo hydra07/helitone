@@ -115,6 +115,7 @@ static void tell_song(PlaybackSnapshot* s, bool own_names) {
 	s->source_sample_rate = d->source_sample_rate > 0 ? d->source_sample_rate : out_rate();
 	s->channels = d->source_channels > 0 ? d->source_channels : 2;
 	s->source_bits_per_sample = bits;
+	s->source_format = d->format;
 	s->source_pcm_format = bits > 16 ? PLAYBACK_PCM_S32 : PLAYBACK_PCM_S16;
 	if (own_names) {
 		PlaybackService_stableIdOfPath(s->stable_id, song.path);
@@ -355,7 +356,7 @@ static bool open_song(const char* path) {
 	AudioDecoderInfo* d = song.decoder;
 	if (stream_decoder_open(d, path) != 0)
 		return false;
-	if (d->source_sample_rate > 0 && (!AudioFormat_isLossless(d->format) || d->source_channels == 1 || d->source_channels == 2))
+	if (d->source_sample_rate > 0)
 		return true;
 	stream_decoder_close(d);
 	return false;

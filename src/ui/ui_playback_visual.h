@@ -13,6 +13,7 @@ static inline bool UIPlayback_contentChanged(const PlaybackSnapshot* previous,
 	return previous->session_id != current->session_id ||
 		   previous->source != current->source || previous->state != current->state ||
 		   previous->duration_ms != current->duration_ms || previous->speed != current->speed ||
+		   previous->source_format != current->source_format ||
 		   previous->source_sample_rate != current->source_sample_rate ||
 		   previous->output_sample_rate != current->output_sample_rate ||
 		   previous->output_route != current->output_route ||

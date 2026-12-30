@@ -6,11 +6,12 @@ The first one that was gone through page by page on a TrimUI Brick.
 
 - Everything moves evenly: all pages keep up with the screen now.
 - Opening a song from the net, or skipping through them, does not hold up the page any more.
-- On the Brick your songs reach the headphones as they are, up to 24 bits and 192 kHz, instead of being made 16 bits and
-  48 kHz of. It takes a third of the work for the processor, too. Settings, Sample Rate turns it off.
+- On the Brick your songs reach speaker and headphones as they are, up to 24 bits and 192 kHz, instead of being made
+  16 bits and 48 kHz of. It takes a third of the work for the processor, too. Settings, Sample Rate turns it off.
 - The Wi-Fi shows how strong it is, and the battery looks and counts as everywhere else on the device.
 - The player's page says what is in the file: 16/44.1kHz, 24/96kHz.
-- AIFF files. A file that cannot be played is named instead of being passed over in silence.
+- Apple Lossless and AIFF files, and surround sound (5.1, 7.1) for two ears. A file that cannot be played is named instead
+  of being passed over in silence.
 - A page at rest leaves the processor alone, and answers a button sooner.
 
 ## 0.9.0

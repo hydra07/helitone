@@ -21,9 +21,6 @@ bool AudioDecoderWorker_wide(const AudioEngine* engine, const AudioDecoderInfo* 
 /* Whether the PCM of `next` can follow that of `now` as if they were one file. */
 static bool worker_fits(const AudioDecoderWorkerContext* ctx, const AudioDecoderInfo* now,
 						const AudioDecoderInfo* next) {
-	if (AudioFormat_isLossless(next->format) &&
-		(next->source_channels < 1 || next->source_channels > AUDIO_DECODER_WORKER_CHANNELS))
-		return false;
 	return next->source_sample_rate == now->source_sample_rate &&
 		   next->source_bits_per_sample == now->source_bits_per_sample &&
 		   AudioDecoderWorker_wide(ctx->engine, next) == ctx->wide_pcm &&

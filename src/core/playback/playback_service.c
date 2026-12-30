@@ -280,6 +280,7 @@ static void snapshot_from_item(PlaybackService* service, const PlaybackItem* ite
 	snapshot->speed = 1.0f;
 	snapshot->queue_index = 0;
 	snapshot->queue_count = 1;
+	snapshot->source_format = AUDIO_FORMAT_UNKNOWN;
 	snapshot->source_sample_rate = item->source_sample_rate;
 	snapshot->output_sample_rate = 0;
 	snapshot->source_bits_per_sample = item->source_bits_per_sample;
