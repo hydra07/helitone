@@ -12,6 +12,8 @@ The first one that was gone through page by page on a TrimUI Brick.
 - The player's page says what is in the file: 16/44.1kHz, 24/96kHz.
 - Apple Lossless and AIFF files, and surround sound (5.1, 7.1) for two ears. A file that cannot be played is named instead
   of being passed over in silence.
+- Lyrics, covers and everything else from the net are only taken from servers that can show who they are, so nobody on the
+  same Wi-Fi can slip in something of their own.
 - A page at rest leaves the processor alone, and answers a button sooner.
 
 ## 0.9.0

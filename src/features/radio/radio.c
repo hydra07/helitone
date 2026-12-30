@@ -330,7 +330,7 @@ static void hear(Titles* t, const uint8_t* bytes, size_t size) {
 }
 
 static NxHttp* ask(const char* url, int* status) {
-	const NxHttpRequest request = {.headers = "Icy-MetaData: 1\r\n", .timeout_ms = 10000, .should_stop = &radio.stops};
+	const NxHttpRequest request = {.any_server = true, .headers = "Icy-MetaData: 1\r\n", .timeout_ms = 10000, .should_stop = &radio.stops};
 	NxHttp* http = NxHttp_open(url, &request, status);
 	if (!http && !*status && !is_stopping() && strncmp(url, "https://", 8) == 0) { /* some have only the other one */
 		char plain[520];
@@ -412,7 +412,7 @@ static void listen(void) {
 
 /* The bytes of a piece, at most HLS_PART_BYTES; 0: they cannot be had */
 static size_t fetch_part(const char* url, uint8_t* bytes) {
-	const NxHttpRequest request = {.timeout_ms = 15000, .should_stop = &radio.stops};
+	const NxHttpRequest request = {.any_server = true, .timeout_ms = 15000, .should_stop = &radio.stops};
 	for (int i = 1; i <= PART_TRIES && !is_stopping(); i++) {
 		int status = 0, got = 0;
 		size_t size = 0;

@@ -15,6 +15,7 @@
 #include "music_icons.h"
 #include "ui_app_theme.h"
 #include "nxapi/program.h"
+#include "nxnet/http.h"
 #include "nxnet/wifi_power.h"
 
 // Module architecture
@@ -227,6 +228,7 @@ static bool open_screen(void) {
 	(void)Country_code(country, sizeof(country));
 	UILanguage_init(SHARED_PATH "/nx-language", UILanguage_ofCountry(country));
 	Output_open();
+	NxHttp_setRoots("roots.pem"); /* beside the app, where it runs */
 	NxApi_setProgram(APP_NAME " " APP_VERSION);
 	MoveIn_once();
 	Settings_open(); /* before the sound device, which is opened as it says */
