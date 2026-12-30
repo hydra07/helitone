@@ -28,7 +28,6 @@ void Player_setPlaybackProfile(PlayerProfile profile);
 /* ---- a file */
 
 AudioFormat Player_detectFormat(const char* path);
-int Player_load(const char* path);
 int Player_loadAt(const char* path, int ms); /* 0: it is open, and waits there */
 int Player_play(void);
 void Player_pause(void);

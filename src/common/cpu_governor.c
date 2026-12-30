@@ -164,16 +164,3 @@ NxCpuTier NxCpuGovernor_exitDark(NxCpuGovernor* g, uint32_t now) {
 void NxCpuGovernor_boost(NxCpuGovernor* g, uint32_t now, uint32_t ms) {
 	hold(g, now, NXCPU_TIER_FULL, ms);
 }
-
-const char* NxCpuTier_name(NxCpuTier tier) {
-	switch (tier) {
-	case NXCPU_TIER_IDLE:
-		return "idle";
-	case NXCPU_TIER_MENU:
-		return "menu";
-	case NXCPU_TIER_FULL:
-		return "full";
-	default:
-		return "none";
-	}
-}

@@ -63,10 +63,6 @@ int Output_rateFor(int hz) {
 	return best ? best : 48000;
 }
 
-int Volume_now(void) {
-	return System_now().volume;
-}
-
 int Volume_music(void) {
 	return System_now().music;
 }

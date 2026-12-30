@@ -495,10 +495,6 @@ static void stop(void) {
 
 // ------------------------------------------------------------------ what can be asked for
 
-int Player_load(const char* path) {
-	return Player_loadAt(path, 0);
-}
-
 int Player_loadAt(const char* path, int ms) {
 	if (!path || !engine)
 		return -1;

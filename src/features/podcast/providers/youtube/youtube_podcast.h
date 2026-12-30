@@ -15,7 +15,6 @@
 #define YTP_MAX_TITLE 256
 #define YTP_MAX_URL 512
 #define YTP_ID_LEN 64
-#define YTP_MAX_CONTINUE 10
 #define YTP_MAX_WAITING 50
 #define YTP_DATA_DIR APP_DATA "/ytpodcast"
 
@@ -38,13 +37,6 @@ typedef struct {
 	int count;
 	YTPSearchResult channels[YTP_MAX_RESULTS];
 } YTPFound;
-
-typedef struct {
-	char video_id[YTP_ID_LEN];
-	char channel_id[YTP_ID_LEN];
-	char episode_title[YTP_MAX_TITLE];
-	char channel_title[YTP_MAX_TITLE];
-} YTPContinueEntry;
 
 typedef struct {
 	char video_id[YTP_ID_LEN];
@@ -112,7 +104,6 @@ typedef struct {
 /* One after the other, for as long as the app is open. Also one that failed, once more. */
 bool YTP_queueDownload(const char* channel_id, const char* video_id, const char* title);
 void YTP_cancelDownload(const char* video_id);
-int YTP_waitingCount(void);
 bool YTP_getWaiting(int index, YTPWaiting* out);
 bool YTP_getComing(const char* video_id, YTPWaiting* out); // false: it is not in the line
 bool YTP_isDownloading(void);
@@ -124,6 +115,5 @@ void YTP_channelAvatarPath(const char* channel_id, char* buf, int buf_size);
 bool YTP_subtitlePath(const char* channel_id, const char* video_id, char* buf, int buf_size); // true: it is there
 
 /* What was begun in versions that kept such a list for channels alone */
-const YTPContinueEntry* YTP_getContinue(int index);
 
 #endif // __YTPODCAST_H__

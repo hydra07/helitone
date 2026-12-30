@@ -52,7 +52,6 @@ int Output_rateFor(int hz);
 void Output_onChange(void (*changed)(int kind));
 bool Output_poll(void);
 
-int Volume_now(void);
 int Volume_music(void);
 void Volume_apply(void); /* the device as loud as it is set */
 void Volume_mute(void);	 /* silent, whatever is set */
@@ -81,7 +80,6 @@ SDL_Surface* Picture_load(const char* path);
 bool Picture_sizeOf(const char* path, int* w, int* h); /* out of its first bytes */
 bool Picture_sizeOfFile(FILE* file, int* w, int* h);
 bool Picture_isTooLarge(const char* path, int side);
-bool Picture_isWhole(const uint8_t* bytes, size_t size); /* it begins and ends as one does */
 
 /* The country the clock is set to, "VN". False: nobody knows. */
 bool Country_code(char* code, size_t size);

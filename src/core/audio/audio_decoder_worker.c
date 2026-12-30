@@ -520,11 +520,9 @@ void* AudioDecoderWorker_run(void* userdata) {
 			if (!publish_eof)
 				continue;
 			PlaybackService_setUneventful(PlaybackService_global(), false);
-			PlaybackService_noteDecoderWakeup(PlaybackService_global(), 0);
 			AudioEngine_waitLocalDecoderEvent(ctx->engine, ctx->seeking);
 			continue;
 		}
-		PlaybackService_noteDecoderWakeup(PlaybackService_global(), decoded);
 
 		if (resampling_started) {
 			if (!resample_buffer)

@@ -6,10 +6,6 @@
 
 #include "playback_types.h"
 
-#ifndef APP_DIAGNOSTICS
-#define APP_DIAGNOSTICS 0
-#endif
-
 typedef struct PlaybackService PlaybackService;
 
 typedef void (*PlaybackMaintenanceFn)(void* context);
@@ -20,38 +16,6 @@ typedef void (*PlaybackMaintenanceFn)(void* context);
 typedef void (*PlaybackSourceStopFn)(void* context);
 typedef bool (*PlaybackSourceActiveFn)(void* context);
 
-typedef struct {
-	uint64_t audio_callback_calls;
-	uint64_t audio_requested_frames;
-	uint64_t audio_rendered_frames;
-	uint64_t audio_silent_frames;
-	uint64_t audio_underruns;
-	uint64_t decoder_wakeups;
-	uint64_t decoder_frames;
-	uint64_t service_wakeups;
-	uint64_t commands_processed;
-	uint64_t commands_coalesced;
-	uint64_t commands_rejected;
-	uint64_t snapshot_publications;
-	uint64_t maintenance_calls_visible;
-	uint64_t maintenance_calls_audio_only;
-	uint64_t ui_frames_visible;
-	uint64_t ui_frames_audio_only;
-	uint64_t ui_frame_p50_ms;
-	uint64_t ui_frame_p95_ms;
-	uint64_t ui_frame_p99_ms;
-	uint64_t ui_frame_max_ms;
-	uint64_t ui_frames_over_refresh_budget;
-	uint64_t ui_frames_over_25ms;
-	uint64_t ui_frames_over_33ms;
-	uint64_t gfx_calls_audio_only;
-	uint64_t visualization_copies_audio_only;
-	uint64_t optional_work_cancelled;
-	uint64_t optional_work_quiescence_entries;
-	uint64_t screen_off_entries;
-	uint64_t screen_off_wakes;
-} PlaybackDiagnostics;
-
 /* Domain queue operations are dispatched outside the snapshot mutex on the
  * service thread.  The feature adapter owns its queue/history data; the core
  * owns when the command is accepted and which session it targets. */
@@ -60,15 +24,6 @@ typedef struct {
  * playback speed between the queue and the source implementation. */
 typedef void (*PlaybackSourceCommandFn)(const PlaybackCommand* command,
 										void* context);
-
-/* Pure clock helpers are public so they can be tested without SDL/ALSA. */
-void PlaybackClock_init(PlaybackClock* clock, int source_sample_rate,
-						int output_sample_rate);
-void PlaybackClock_reset(PlaybackClock* clock, int position_ms);
-void PlaybackClock_setSpeed(PlaybackClock* clock, float speed);
-void PlaybackClock_setRunning(PlaybackClock* clock, bool running);
-void PlaybackClock_addOutputFrames(PlaybackClock* clock, uint64_t output_frames);
-int PlaybackClock_positionMs(const PlaybackClock* clock);
 
 /* A service owns one control thread and one immutable-snapshot publication. */
 PlaybackService* PlaybackService_create(void);
@@ -144,7 +99,6 @@ uint64_t PlaybackService_submit(PlaybackService* service,
 								const PlaybackCommand* command);
 
 /* Snapshot is copied; the returned address never escapes the caller. */
-uint64_t PlaybackService_snapshotRevision(const PlaybackService* service);
 bool PlaybackService_readSnapshot(PlaybackService* service,
 								  PlaybackSnapshot* snapshot_out);
 /* Copy a snapshot and provide a short startup interpolation before the first
@@ -165,32 +119,6 @@ void PlaybackService_setDisplayModeHint(PlaybackService* service,
 void PlaybackService_syncLegacy(PlaybackService* service,
 								PlaybackSourceType source,
 								const PlaybackSnapshot* snapshot);
-
-bool PlaybackService_readDiagnostics(PlaybackService* service,
-									 PlaybackDiagnostics* diagnostics_out);
-/* Optional UI-thread dump used by the physical power/latency harness. */
-void PlaybackService_writeDiagnosticsFile(PlaybackService* service,
-										  const char* path);
-
-/* These are no-ops in release builds unless APP_DIAGNOSTICS=1. */
-void PlaybackService_noteAudioCallback(PlaybackService* service,
-									   uint64_t requested_frames,
-									   uint64_t rendered_frames,
-									   uint64_t silent_frames,
-									   bool underrun);
-void PlaybackService_noteDecoderWakeup(PlaybackService* service,
-									   uint64_t decoded_frames);
-void PlaybackService_noteUiFrame(PlaybackService* service, bool audio_only);
-/* Visible-frame interval telemetry. It is a no-op unless diagnostics are
- * enabled, so the production frame boundary does not pay for histogram work. */
-void PlaybackService_noteUiFrameTiming(PlaybackService* service, bool audio_only,
-									   uint32_t elapsed_ms);
-void PlaybackService_noteGfxCallAudioOnly(PlaybackService* service);
-void PlaybackService_noteVisualizationCopyAudioOnly(PlaybackService* service);
-void PlaybackService_noteOptionalWorkCancelled(PlaybackService* service);
-void PlaybackService_noteOptionalWorkQuiesced(PlaybackService* service);
-void PlaybackService_noteScreenOffEntry(PlaybackService* service);
-void PlaybackService_noteScreenOffWake(PlaybackService* service);
 
 /* Test/engine hook: the service remains the logical-state writer. */
 void PlaybackService_reportRenderedFrames(PlaybackService* service,

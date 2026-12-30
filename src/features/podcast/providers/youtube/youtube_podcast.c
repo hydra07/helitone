@@ -30,15 +30,12 @@ static bool initialized = false;
 static char data_dir[512];
 static char subs_file[640];
 static char progress_file[640];
-static char continue_file[640];
 static char download_root[640];
 
 static YTPChannel subs[YTP_MAX_SUBS];
 static int sub_count = 0;
 static pthread_mutex_t progress_mutex = PTHREAD_MUTEX_INITIALIZER;
 
-static YTPContinueEntry continue_list[YTP_MAX_CONTINUE];
-static int continue_count = 0;
 
 typedef struct {
 	char channel_id[YTP_ID_LEN];
@@ -340,30 +337,6 @@ int YTP_getProgress(const char* video_id) {
 	const int seconds = o && json_object_has_value(o, video_id) ? (int)json_object_get_number(o, video_id) : 0;
 	json_value_free(root);
 	return seconds;
-}
-
-/* Of the versions that kept a list for channels alone (features/podcast/shows.c has it now) */
-static void load_continue(void) {
-	JSON_Value* root = json_parse_file(continue_file);
-	const JSON_Array* all = json_value_get_array(root);
-	continue_count = 0;
-	for (size_t i = 0; i < json_array_get_count(all) && continue_count < YTP_MAX_CONTINUE; i++) {
-		const JSON_Object* o = json_array_get_object(all, i);
-		const char *video = json_object_get_string(o, "video_id"), *channel = json_object_get_string(o, "channel_id");
-		const char *title = json_object_get_string(o, "episode_title"), *channel_title = json_object_get_string(o, "channel_title");
-		if (!video || !channel)
-			continue;
-		YTPContinueEntry* e = &continue_list[continue_count++];
-		snprintf(e->video_id, sizeof(e->video_id), "%s", video);
-		snprintf(e->channel_id, sizeof(e->channel_id), "%s", channel);
-		snprintf(e->episode_title, sizeof(e->episode_title), "%s", title ? title : "");
-		snprintf(e->channel_title, sizeof(e->channel_title), "%s", channel_title ? channel_title : "");
-	}
-	json_value_free(root);
-}
-
-const YTPContinueEntry* YTP_getContinue(int index) {
-	return index >= 0 && index < continue_count ? &continue_list[index] : NULL;
 }
 
 // ============================================================================
@@ -722,10 +695,6 @@ void YTP_cancelDownload(const char* video_id) {
 	model_changed = true;
 }
 
-int YTP_waitingCount(void) {
-	return waiting_count;
-}
-
 bool YTP_getWaiting(int index, YTPWaiting* out) {
 	if (index < 0 || index >= waiting_count)
 		return false;
@@ -1004,14 +973,12 @@ int YTP_init(void) {
 	snprintf(data_dir, sizeof(data_dir), "%s", YTP_DATA_DIR);
 	snprintf(subs_file, sizeof(subs_file), "%s/subscriptions.json", data_dir);
 	snprintf(progress_file, sizeof(progress_file), "%s/progress.json", data_dir);
-	snprintf(continue_file, sizeof(continue_file), "%s/continue.json", data_dir);
 	snprintf(download_root, sizeof(download_root), "%s/dl", data_dir);
 	mkdir_recursive(download_root);
 	char thumbs_dir[600];
 	snprintf(thumbs_dir, sizeof(thumbs_dir), "%s/thumbs", data_dir);
 	mkdir_recursive(thumbs_dir);
 	load_subscriptions();
-	load_continue();
 	initialized = true;
 	return 0;
 }

@@ -77,6 +77,5 @@ NxCpuTier NxCpuGovernor_exitDark(NxCpuGovernor* g, uint32_t now);
 /* Known-heavy foreground work (library scan, artwork decode): FULL for `ms`. */
 void NxCpuGovernor_boost(NxCpuGovernor* g, uint32_t now, uint32_t ms);
 
-const char* NxCpuTier_name(NxCpuTier tier);
 
 #endif

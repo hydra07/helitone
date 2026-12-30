@@ -162,17 +162,4 @@ typedef struct {
 	uint64_t clock_monotonic_ms;
 } PlaybackSnapshot;
 
-/*
- * The clock counts source-time from output frames actually consumed by the
- * audio callback.  Fixed-point speed avoids retroactive position jumps when a
- * long-form player changes speed in the middle of an episode.
- */
-typedef struct {
-	int source_sample_rate;
-	int output_sample_rate;
-	uint32_t speed_milli;
-	uint64_t source_frames_q32;
-	bool running;
-} PlaybackClock;
-
 #endif

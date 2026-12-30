@@ -20,12 +20,6 @@
 #define PLAYBACK_MAINTENANCE_IDLE_INTERVAL_MS 1000
 #define PLAYBACK_STARTUP_INTERPOLATION_MAX_MS 100
 #define PLAYBACK_SOURCE_HANDLER_COUNT (PLAYBACK_SOURCE_PHONE + 1)
-#define PLAYBACK_FRAME_HISTOGRAM_BUCKETS 129
-#define PLAYBACK_REFRESH_BUDGET_MS 17
-
-#ifndef APP_DIAGNOSTICS
-#define APP_DIAGNOSTICS 0
-#endif
 
 struct PlaybackService {
 	pthread_t thread;
@@ -60,7 +54,6 @@ struct PlaybackService {
 	} source_handlers[PLAYBACK_SOURCE_HANDLER_COUNT];
 	PlaybackSourceType active_source;
 	PlaybackState transition_previous_state;
-	PlaybackClock clock;
 	volatile uint64_t audio_output_frames;
 	volatile int audio_output_rate;
 	volatile int audio_base_position_ms;
@@ -70,10 +63,6 @@ struct PlaybackService {
 	volatile int uneventful;
 	volatile uint32_t published_source_state;
 	volatile uint64_t published_revision;
-#if APP_DIAGNOSTICS
-	PlaybackDiagnostics diagnostics;
-	uint64_t ui_frame_histogram[PLAYBACK_FRAME_HISTOGRAM_BUCKETS];
-#endif
 };
 
 static PlaybackService* global_service;
@@ -99,63 +88,6 @@ static int clamp_position_ms(const PlaybackSnapshot* snapshot, int position_ms) 
 	if (snapshot && snapshot->duration_ms > 0 && position_ms > snapshot->duration_ms)
 		return snapshot->duration_ms;
 	return position_ms;
-}
-
-void PlaybackClock_init(PlaybackClock* clock, int source_sample_rate,
-						int output_sample_rate) {
-	if (!clock)
-		return;
-	memset(clock, 0, sizeof(*clock));
-	clock->source_sample_rate = source_sample_rate > 0 ? source_sample_rate : 48000;
-	clock->output_sample_rate = output_sample_rate > 0 ? output_sample_rate : 48000;
-	clock->speed_milli = 1000;
-}
-
-void PlaybackClock_reset(PlaybackClock* clock, int position_ms) {
-	if (!clock)
-		return;
-	if (position_ms < 0)
-		position_ms = 0;
-	int rate = clock->source_sample_rate > 0 ? clock->source_sample_rate : 48000;
-	/* Keep the multiply in 128 bits: multi-hour episodes at 96 kHz
-	 * overflow uint64_t before the millisecond-to-frame division. */
-	__uint128_t numerator = (__uint128_t)(uint64_t)position_ms *
-								(uint64_t)rate
-							<< 32;
-	clock->source_frames_q32 = (uint64_t)(numerator / 1000u);
-}
-
-void PlaybackClock_setSpeed(PlaybackClock* clock, float speed) {
-	if (!clock)
-		return;
-	clock->speed_milli = (uint32_t)lroundf(clamp_speed(speed) * 1000.0f);
-}
-
-void PlaybackClock_setRunning(PlaybackClock* clock, bool running) {
-	if (clock)
-		clock->running = running;
-}
-
-void PlaybackClock_addOutputFrames(PlaybackClock* clock, uint64_t output_frames) {
-	if (!clock || !clock->running || clock->output_sample_rate <= 0)
-		return;
-	uint64_t source_rate = (uint64_t)(clock->source_sample_rate > 0 ? clock->source_sample_rate : clock->output_sample_rate);
-	uint64_t speed = clock->speed_milli > 0 ? clock->speed_milli : 1000;
-	uint64_t denominator = (uint64_t)clock->output_sample_rate * 1000u;
-	if (denominator > 0) {
-		/* The intermediate needs more than 64 bits at 96 kHz and 2x. */
-		__uint128_t numerator = (__uint128_t)output_frames * source_rate * speed;
-		clock->source_frames_q32 += (uint64_t)((numerator << 32) / denominator);
-	}
-}
-
-int PlaybackClock_positionMs(const PlaybackClock* clock) {
-	if (!clock)
-		return 0;
-	int rate = clock->source_sample_rate > 0 ? clock->source_sample_rate : 48000;
-	uint64_t frames = clock->source_frames_q32 >> 32;
-	uint64_t ms = frames * 1000u / (uint64_t)rate;
-	return ms > (uint64_t)INT32_MAX ? INT32_MAX : (int)ms;
 }
 
 static bool command_is_coalescible(PlaybackCommandType type) {
@@ -204,9 +136,6 @@ static void snapshot_publish(PlaybackService* service) {
 							((uint32_t)service->snapshot.state & 0xFFu);
 	__atomic_store_n(&service->published_source_state, source_state, __ATOMIC_RELEASE);
 	__atomic_store_n(&service->published_revision, service->snapshot.revision, __ATOMIC_RELEASE);
-#if APP_DIAGNOSTICS
-	__atomic_add_fetch(&service->diagnostics.snapshot_publications, 1, __ATOMIC_RELAXED);
-#endif
 }
 
 static void audio_clock_reset(PlaybackService* service, int position_ms,
@@ -231,7 +160,7 @@ static int audio_position_ms_locked(const PlaybackService* service) {
 	uint64_t speed_milli = (uint64_t)(snapshot->speed > 0.0f ? lroundf(snapshot->speed * 1000.0f) : 1000);
 	/* Output frames already express wall-clock time.  Playback speed is
 	 * stored in thousandths, so source-rate conversion would count the
-	 * sample rate twice here (the pure PlaybackClock handles frame units).
+	 * sample rate twice here.
 	 */
 	__uint128_t numerator = (__uint128_t)output_frames * speed_milli;
 	uint64_t delta_ms = (uint64_t)(numerator / (uint64_t)output_rate);
@@ -295,8 +224,6 @@ static void snapshot_from_item(PlaybackService* service, const PlaybackItem* ite
 	snapshot->command_pending = false;
 	snapshot->pending_command = PLAYBACK_CMD_NONE;
 	snapshot->transition_generation = 0;
-	PlaybackClock_init(&service->clock, item->source_sample_rate, 48000);
-	PlaybackClock_setRunning(&service->clock, item->auto_play);
 	audio_clock_reset(service, 0, item->auto_play);
 }
 
@@ -312,7 +239,6 @@ static void begin_load(PlaybackService* service, const PlaybackItem* item) {
 	snapshot->pending_command = PLAYBACK_CMD_LOAD;
 	snapshot->transition_generation = generation + 1;
 	snapshot->position_ms = item->position_ms;
-	PlaybackClock_setRunning(&service->clock, false);
 	audio_clock_reset(service, item->position_ms, false);
 }
 
@@ -321,10 +247,7 @@ static bool process_command(PlaybackService* service, const PlaybackCommand* com
 	if (command->type != PLAYBACK_CMD_OPEN_SESSION && command->type != PLAYBACK_CMD_LOAD &&
 		command->type != PLAYBACK_CMD_SHUTDOWN && command->session_id != 0 &&
 		command->session_id != snapshot->session_id) {
-/* A late button/worker event must never mutate a newer item. */
-#if APP_DIAGNOSTICS
-		__atomic_add_fetch(&service->diagnostics.commands_rejected, 1, __ATOMIC_RELAXED);
-#endif
+		/* A late button/worker event must never mutate a newer item. */
 		return false;
 	}
 	if (snapshot->state == PLAYBACK_STATE_PLAYING &&
@@ -354,7 +277,6 @@ static bool process_command(PlaybackService* service, const PlaybackCommand* com
 	case PLAYBACK_CMD_PLAY:
 		snapshot->state = PLAYBACK_STATE_PLAYING;
 		snapshot->buffering = false;
-		PlaybackClock_setRunning(&service->clock, true);
 		/* Resume from the committed logical position. Do not leave the
 		 * pre-pause frame counter live or the next read would count the audio
 		 * before the pause a second time. */
@@ -362,23 +284,19 @@ static bool process_command(PlaybackService* service, const PlaybackCommand* com
 		break;
 	case PLAYBACK_CMD_PAUSE:
 		snapshot->state = PLAYBACK_STATE_PAUSED;
-		PlaybackClock_setRunning(&service->clock, false);
 		audio_clock_reset(service, snapshot->position_ms, false);
 		break;
 	case PLAYBACK_CMD_TOGGLE_PAUSE:
 		if (snapshot->state == PLAYBACK_STATE_PLAYING) {
 			snapshot->state = PLAYBACK_STATE_PAUSED;
-			PlaybackClock_setRunning(&service->clock, false);
 			audio_clock_reset(service, snapshot->position_ms, false);
 		} else if (snapshot->state == PLAYBACK_STATE_PAUSED) {
 			snapshot->state = PLAYBACK_STATE_PLAYING;
-			PlaybackClock_setRunning(&service->clock, true);
 			audio_clock_reset(service, snapshot->position_ms, true);
 		}
 		break;
 	case PLAYBACK_CMD_SEEK_ABSOLUTE: {
 		int position_ms = clamp_position_ms(snapshot, command->data.position_ms);
-		PlaybackClock_reset(&service->clock, position_ms);
 		audio_clock_reset(service, position_ms, false);
 		snapshot->position_ms = position_ms;
 	}
@@ -391,7 +309,6 @@ static bool process_command(PlaybackService* service, const PlaybackCommand* com
 		int position_ms = requested < 0 ? 0 : requested > INT32_MAX ? INT32_MAX
 																	: (int)requested;
 		position_ms = clamp_position_ms(snapshot, position_ms);
-		PlaybackClock_reset(&service->clock, position_ms);
 		audio_clock_reset(service, position_ms, false);
 		snapshot->position_ms = position_ms;
 	}
@@ -403,7 +320,6 @@ static bool process_command(PlaybackService* service, const PlaybackCommand* com
 			snapshot->state == PLAYBACK_STATE_PAUSED)
 			snapshot->position_ms = audio_position_ms_locked(service);
 		snapshot->speed = clamp_speed(command->data.speed);
-		PlaybackClock_setSpeed(&service->clock, snapshot->speed);
 		audio_clock_reset(service, snapshot->position_ms,
 						  snapshot->state == PLAYBACK_STATE_PLAYING);
 		break;
@@ -418,7 +334,6 @@ static bool process_command(PlaybackService* service, const PlaybackCommand* com
 		snapshot->seeking = false;
 		snapshot->command_pending = false;
 		snapshot->pending_command = PLAYBACK_CMD_NONE;
-		PlaybackClock_setRunning(&service->clock, false);
 		__atomic_store_n(&service->audio_clock_running, 0, __ATOMIC_RELEASE);
 		break;
 	case PLAYBACK_CMD_NEXT:
@@ -443,7 +358,6 @@ static bool process_command(PlaybackService* service, const PlaybackCommand* com
 		snapshot->command_pending = true;
 		snapshot->pending_command = command->type;
 		snapshot->transition_generation++;
-		PlaybackClock_setRunning(&service->clock, false);
 		audio_clock_reset(service, snapshot->position_ms, false);
 		break;
 	case PLAYBACK_CMD_RESCAN_AUDIO_SINK:
@@ -527,14 +441,6 @@ static void run_maintenance(PlaybackService* service) {
 	}
 	pthread_mutex_unlock(&service->queue_mutex);
 	if (callback && !__atomic_load_n(&service->stop_requested, __ATOMIC_ACQUIRE)) {
-#if APP_DIAGNOSTICS
-		if (audio_only)
-			__atomic_add_fetch(&service->diagnostics.maintenance_calls_audio_only,
-							   1, __ATOMIC_RELAXED);
-		else
-			__atomic_add_fetch(&service->diagnostics.maintenance_calls_visible,
-							   1, __ATOMIC_RELAXED);
-#endif
 		callback(context);
 	}
 }
@@ -570,10 +476,6 @@ static void* service_thread_main(void* arg) {
 			break;
 		}
 		pthread_mutex_lock(&service->snapshot_mutex);
-#if APP_DIAGNOSTICS
-		__atomic_add_fetch(&service->diagnostics.service_wakeups, 1, __ATOMIC_RELAXED);
-		__atomic_add_fetch(&service->diagnostics.commands_processed, 1, __ATOMIC_RELAXED);
-#endif
 		PlaybackSourceType snapshot_source = service->snapshot.source;
 		bool applied = process_command(service, &command);
 		bool done = __atomic_load_n(&service->stop_requested, __ATOMIC_ACQUIRE) != 0;
@@ -622,7 +524,6 @@ PlaybackService* PlaybackService_create(void) {
 		free(service);
 		return NULL;
 	}
-	PlaybackClock_init(&service->clock, 48000, 48000);
 	service->snapshot.state = PLAYBACK_STATE_STOPPED;
 	service->snapshot.source = PLAYBACK_SOURCE_NONE;
 	service->snapshot.command_pending = false;
@@ -714,12 +615,6 @@ void PlaybackService_setUneventful(PlaybackService* service, bool uneventful) {
 static bool playback_source_valid(PlaybackSourceType source) {
 	return source >= PLAYBACK_SOURCE_NONE &&
 		   source < PLAYBACK_SOURCE_HANDLER_COUNT;
-}
-
-static bool playback_snapshot_is_live(const PlaybackSnapshot* snapshot) {
-	return snapshot && snapshot->source != PLAYBACK_SOURCE_NONE &&
-		   snapshot->state != PLAYBACK_STATE_STOPPED &&
-		   snapshot->state != PLAYBACK_STATE_ERROR;
 }
 
 bool PlaybackService_registerSourceHandler(PlaybackService* service,
@@ -875,7 +770,6 @@ bool PlaybackService_beginTransition(PlaybackService* service,
 	snapshot->command_pending = true;
 	snapshot->pending_command = command;
 	snapshot->transition_generation++;
-	PlaybackClock_setRunning(&service->clock, false);
 	audio_clock_reset(service, snapshot->position_ms, false);
 	snapshot_publish(service);
 	pthread_mutex_unlock(&service->snapshot_mutex);
@@ -904,12 +798,10 @@ void PlaybackService_completeTransition(PlaybackService* service,
 		if (snapshot->state == PLAYBACK_STATE_TRANSITIONING)
 			snapshot->state = PLAYBACK_STATE_PLAYING;
 		snapshot->error_code = 0;
-		PlaybackClock_setRunning(&service->clock, true);
 		audio_clock_reset(service, snapshot->position_ms, true);
 	} else {
 		snapshot->state = error_code ? PLAYBACK_STATE_ERROR : PLAYBACK_STATE_STOPPED;
 		snapshot->error_code = error_code;
-		PlaybackClock_setRunning(&service->clock, false);
 		audio_clock_reset(service, snapshot->position_ms, false);
 	}
 	snapshot_publish(service);
@@ -962,10 +854,6 @@ bool PlaybackService_isTransitioning(PlaybackService* service) {
 	return (PlaybackState)(ss & 0xFFu) == PLAYBACK_STATE_TRANSITIONING;
 }
 
-uint64_t PlaybackService_snapshotRevision(const PlaybackService* service) {
-	return service ? __atomic_load_n(&service->published_revision, __ATOMIC_ACQUIRE) : 0;
-}
-
 void PlaybackService_cancelTransition(PlaybackService* service,
 									  PlaybackSourceType source) {
 	if (!service)
@@ -984,7 +872,6 @@ void PlaybackService_cancelTransition(PlaybackService* service,
 	snapshot->pending_command = PLAYBACK_CMD_NONE;
 	snapshot->buffering = false;
 	snapshot->seeking = false;
-	PlaybackClock_setRunning(&service->clock, restored == PLAYBACK_STATE_PLAYING);
 	audio_clock_reset(service, snapshot->position_ms,
 					  restored == PLAYBACK_STATE_PLAYING);
 	snapshot_publish(service);
@@ -1013,18 +900,12 @@ uint64_t PlaybackService_submit(PlaybackService* service,
 			if (service->queue[last].type == copy.type &&
 				service->queue[last].session_id == copy.session_id) {
 				service->queue[last] = copy;
-#if APP_DIAGNOSTICS
-				__atomic_add_fetch(&service->diagnostics.commands_coalesced, 1, __ATOMIC_RELAXED);
-#endif
 				pthread_cond_signal(&service->queue_cond);
 				pthread_mutex_unlock(&service->queue_mutex);
 				return copy.request_id;
 			}
 		}
 		pthread_mutex_unlock(&service->queue_mutex);
-#if APP_DIAGNOSTICS
-		__atomic_add_fetch(&service->diagnostics.commands_rejected, 1, __ATOMIC_RELAXED);
-#endif
 		return 0;
 	}
 	if (service->queue_count >= PLAYBACK_COMMAND_CAPACITY) {
@@ -1049,9 +930,6 @@ uint64_t PlaybackService_submit(PlaybackService* service,
 				service->queue_tail = (service->queue_tail + PLAYBACK_COMMAND_CAPACITY - 1) %
 									  PLAYBACK_COMMAND_CAPACITY;
 				service->queue_count--;
-#if APP_DIAGNOSTICS
-				__atomic_add_fetch(&service->diagnostics.commands_coalesced, 1, __ATOMIC_RELAXED);
-#endif
 			} else {
 				/* Repeated STOP/SHUTDOWN is idempotent; report the existing
 				 * command as accepted instead of manufacturing another slot. */
@@ -1068,9 +946,6 @@ uint64_t PlaybackService_submit(PlaybackService* service,
 	}
 	if (service->queue_count >= PLAYBACK_COMMAND_CAPACITY) {
 		pthread_mutex_unlock(&service->queue_mutex);
-#if APP_DIAGNOSTICS
-		__atomic_add_fetch(&service->diagnostics.commands_rejected, 1, __ATOMIC_RELAXED);
-#endif
 		return 0;
 	}
 	service->queue[service->queue_tail] = copy;
@@ -1226,12 +1101,6 @@ void PlaybackService_syncLegacy(PlaybackService* service,
 	}
 	if (service->snapshot.speed <= 0.0f)
 		service->snapshot.speed = 1.0f;
-	PlaybackClock_init(&service->clock, service->snapshot.source_sample_rate,
-					   service->snapshot.output_sample_rate);
-	PlaybackClock_setSpeed(&service->clock, service->snapshot.speed);
-	PlaybackClock_reset(&service->clock, service->snapshot.position_ms);
-	PlaybackClock_setRunning(&service->clock,
-							 service->snapshot.state == PLAYBACK_STATE_PLAYING);
 	audio_clock_reset(service, service->snapshot.position_ms,
 					  service->snapshot.state == PLAYBACK_STATE_PLAYING);
 	snapshot_publish(service);
@@ -1252,226 +1121,6 @@ void PlaybackService_setDisplayModeHint(PlaybackService* service,
 		pthread_mutex_unlock(&service->queue_mutex);
 	}
 }
-
-bool PlaybackService_readDiagnostics(PlaybackService* service,
-									 PlaybackDiagnostics* diagnostics_out) {
-	if (!service || !diagnostics_out)
-		return false;
-	memset(diagnostics_out, 0, sizeof(*diagnostics_out));
-#if APP_DIAGNOSTICS
-#define DIAG_COPY(field) \
-	diagnostics_out->field = __atomic_load_n(&service->diagnostics.field, __ATOMIC_RELAXED)
-	DIAG_COPY(audio_callback_calls);
-	DIAG_COPY(audio_requested_frames);
-	DIAG_COPY(audio_rendered_frames);
-	DIAG_COPY(audio_silent_frames);
-	DIAG_COPY(audio_underruns);
-	DIAG_COPY(decoder_wakeups);
-	DIAG_COPY(decoder_frames);
-	DIAG_COPY(service_wakeups);
-	DIAG_COPY(commands_processed);
-	DIAG_COPY(commands_coalesced);
-	DIAG_COPY(commands_rejected);
-	DIAG_COPY(snapshot_publications);
-	DIAG_COPY(maintenance_calls_visible);
-	DIAG_COPY(maintenance_calls_audio_only);
-	DIAG_COPY(ui_frames_visible);
-	DIAG_COPY(ui_frames_audio_only);
-	DIAG_COPY(ui_frame_max_ms);
-	DIAG_COPY(ui_frames_over_refresh_budget);
-	DIAG_COPY(ui_frames_over_25ms);
-	DIAG_COPY(ui_frames_over_33ms);
-	DIAG_COPY(gfx_calls_audio_only);
-	DIAG_COPY(visualization_copies_audio_only);
-	DIAG_COPY(optional_work_cancelled);
-	DIAG_COPY(optional_work_quiescence_entries);
-	DIAG_COPY(screen_off_entries);
-	DIAG_COPY(screen_off_wakes);
-	{
-		uint64_t total = 0;
-		for (size_t i = 0; i < PLAYBACK_FRAME_HISTOGRAM_BUCKETS; i++)
-			total += __atomic_load_n(&service->ui_frame_histogram[i],
-									 __ATOMIC_RELAXED);
-		if (total > 0) {
-			uint64_t ranks[3] = {
-				(total + 1) / 2,
-				(total * 95 + 99) / 100,
-				(total * 99 + 99) / 100};
-			uint64_t values[3] = {0, 0, 0};
-			for (int q = 0; q < 3; q++) {
-				uint64_t seen = 0;
-				for (size_t i = 0; i < PLAYBACK_FRAME_HISTOGRAM_BUCKETS; i++) {
-					seen += __atomic_load_n(&service->ui_frame_histogram[i],
-											__ATOMIC_RELAXED);
-					if (seen >= ranks[q]) {
-						values[q] = i;
-						break;
-					}
-				}
-			}
-			diagnostics_out->ui_frame_p50_ms = values[0];
-			diagnostics_out->ui_frame_p95_ms = values[1];
-			diagnostics_out->ui_frame_p99_ms = values[2];
-		}
-	}
-#undef DIAG_COPY
-#endif
-	return true;
-}
-
-void PlaybackService_writeDiagnosticsFile(PlaybackService* service,
-										  const char* path) {
-#if APP_DIAGNOSTICS
-	if (!service || !path || !path[0])
-		return;
-	PlaybackDiagnostics diagnostics;
-	if (!PlaybackService_readDiagnostics(service, &diagnostics))
-		return;
-	FILE* file = fopen(path, "w");
-	if (!file)
-		return;
-#define DIAG_LINE(name) fprintf(file, #name "=%llu\n", \
-								(unsigned long long)diagnostics.name)
-	DIAG_LINE(audio_callback_calls);
-	DIAG_LINE(audio_requested_frames);
-	DIAG_LINE(audio_rendered_frames);
-	DIAG_LINE(audio_silent_frames);
-	DIAG_LINE(audio_underruns);
-	DIAG_LINE(decoder_wakeups);
-	DIAG_LINE(decoder_frames);
-	DIAG_LINE(service_wakeups);
-	DIAG_LINE(commands_processed);
-	DIAG_LINE(commands_coalesced);
-	DIAG_LINE(commands_rejected);
-	DIAG_LINE(snapshot_publications);
-	DIAG_LINE(maintenance_calls_visible);
-	DIAG_LINE(maintenance_calls_audio_only);
-	DIAG_LINE(ui_frames_visible);
-	DIAG_LINE(ui_frames_audio_only);
-	DIAG_LINE(ui_frame_p50_ms);
-	DIAG_LINE(ui_frame_p95_ms);
-	DIAG_LINE(ui_frame_p99_ms);
-	DIAG_LINE(ui_frame_max_ms);
-	DIAG_LINE(ui_frames_over_refresh_budget);
-	DIAG_LINE(ui_frames_over_25ms);
-	DIAG_LINE(ui_frames_over_33ms);
-	DIAG_LINE(gfx_calls_audio_only);
-	DIAG_LINE(visualization_copies_audio_only);
-	DIAG_LINE(optional_work_cancelled);
-	DIAG_LINE(optional_work_quiescence_entries);
-	DIAG_LINE(screen_off_entries);
-	DIAG_LINE(screen_off_wakes);
-#undef DIAG_LINE
-	fclose(file);
-#else
-	(void)service;
-	(void)path;
-#endif
-}
-
-#if APP_DIAGNOSTICS
-#define DIAG_ADD(service, field, value) \
-	__atomic_add_fetch(&(service)->diagnostics.field, (value), __ATOMIC_RELAXED)
-#else
-#define DIAG_ADD(service, field, value) ((void)(service), (void)(value))
-#endif
-
-void PlaybackService_noteAudioCallback(PlaybackService* service,
-									   uint64_t requested_frames,
-									   uint64_t rendered_frames,
-									   uint64_t silent_frames,
-									   bool underrun) {
-	if (!service)
-		return;
-	DIAG_ADD(service, audio_callback_calls, 1);
-	DIAG_ADD(service, audio_requested_frames, requested_frames);
-	DIAG_ADD(service, audio_rendered_frames, rendered_frames);
-	DIAG_ADD(service, audio_silent_frames, silent_frames);
-	if (underrun)
-		DIAG_ADD(service, audio_underruns, 1);
-}
-
-void PlaybackService_noteDecoderWakeup(PlaybackService* service,
-									   uint64_t decoded_frames) {
-	if (!service)
-		return;
-	DIAG_ADD(service, decoder_wakeups, 1);
-	DIAG_ADD(service, decoder_frames, decoded_frames);
-}
-
-void PlaybackService_noteUiFrame(PlaybackService* service, bool audio_only) {
-	if (!service)
-		return;
-	if (audio_only)
-		DIAG_ADD(service, ui_frames_audio_only, 1);
-	else
-		DIAG_ADD(service, ui_frames_visible, 1);
-}
-
-void PlaybackService_noteUiFrameTiming(PlaybackService* service, bool audio_only,
-									   uint32_t elapsed_ms) {
-	if (!service)
-		return;
-	if (audio_only) {
-		DIAG_ADD(service, ui_frames_audio_only, 1);
-		return;
-	}
-	DIAG_ADD(service, ui_frames_visible, 1);
-#if APP_DIAGNOSTICS
-	if (elapsed_ms >= PLAYBACK_FRAME_HISTOGRAM_BUCKETS)
-		elapsed_ms = PLAYBACK_FRAME_HISTOGRAM_BUCKETS - 1;
-	__atomic_add_fetch(&service->ui_frame_histogram[elapsed_ms], 1,
-					   __ATOMIC_RELAXED);
-	if (elapsed_ms > PLAYBACK_REFRESH_BUDGET_MS)
-		DIAG_ADD(service, ui_frames_over_refresh_budget, 1);
-	if (elapsed_ms > 25)
-		DIAG_ADD(service, ui_frames_over_25ms, 1);
-	if (elapsed_ms > 33)
-		DIAG_ADD(service, ui_frames_over_33ms, 1);
-	uint64_t previous = __atomic_load_n(&service->diagnostics.ui_frame_max_ms,
-										__ATOMIC_RELAXED);
-	while (elapsed_ms > previous &&
-		   !__atomic_compare_exchange_n(&service->diagnostics.ui_frame_max_ms,
-										&previous, elapsed_ms, false,
-										__ATOMIC_RELAXED, __ATOMIC_RELAXED)) {
-		/* `previous` is refreshed by compare_exchange on failure. */
-	}
-#else
-	(void)elapsed_ms;
-#endif
-}
-
-void PlaybackService_noteGfxCallAudioOnly(PlaybackService* service) {
-	if (service)
-		DIAG_ADD(service, gfx_calls_audio_only, 1);
-}
-
-void PlaybackService_noteVisualizationCopyAudioOnly(PlaybackService* service) {
-	if (service)
-		DIAG_ADD(service, visualization_copies_audio_only, 1);
-}
-
-void PlaybackService_noteOptionalWorkCancelled(PlaybackService* service) {
-	if (service)
-		DIAG_ADD(service, optional_work_cancelled, 1);
-}
-
-void PlaybackService_noteOptionalWorkQuiesced(PlaybackService* service) {
-	if (service)
-		DIAG_ADD(service, optional_work_quiescence_entries, 1);
-}
-
-void PlaybackService_noteScreenOffEntry(PlaybackService* service) {
-	if (service)
-		DIAG_ADD(service, screen_off_entries, 1);
-}
-
-void PlaybackService_noteScreenOffWake(PlaybackService* service) {
-	if (service)
-		DIAG_ADD(service, screen_off_wakes, 1);
-}
-
-#undef DIAG_ADD
 
 void PlaybackService_reportRenderedFrames(PlaybackService* service,
 										  uint64_t output_frames,

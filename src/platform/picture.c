@@ -83,22 +83,6 @@ bool Picture_isTooLarge(const char* path, int side) {
 	return Picture_sizeOf(path, &w, &h) && (w > side || h > side);
 }
 
-bool Picture_isWhole(const uint8_t* b, size_t size) {
-	if (size < 16)
-		return false;
-	if (b[0] == 0xFF && b[1] == 0xD8) { /* some have a few bytes after their end */
-		for (size_t i = size - 2; i > 2 && i + 64 > size; i--)
-			if (b[i] == 0xFF && b[i + 1] == 0xD9)
-				return true;
-		return false;
-	}
-	if (memcmp(b, "\x89PNG", 4) == 0)
-		return memcmp(b + size - 8, "IEND", 4) == 0;
-	if (memcmp(b, "RIFF", 4) == 0)
-		return (size_t)little(b + 4, 4) + 8 <= size;
-	return true;
-}
-
 SDL_Surface* Picture_load(const char* path) {
 	if (Picture_isTooLarge(path, PICTURE_SIDE_MOST))
 		return NULL;

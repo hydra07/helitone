@@ -43,7 +43,6 @@
 #define ENTER_MS 320u		/* the page does */
 #define FLIGHT_WAIT_MS 450u /* a cover that comes later than that is just there */
 #define COVER_WAIT_MS 1500u /* a song whose cover is still loading keeps the last one */
-#define COVER_SAY_MS 400u	/* no cover: that long it may still be looked for */
 
 /* ------------------------------------------------------------- where everything is */
 
