@@ -7,7 +7,8 @@
 #include "nxav/audio_format.h"
 
 /* What is in a folder of the card, as far as it can be opened or played: the folders first, then the songs, each by name
- * without regard to capitals. What begins with a dot is left out. */
+ * without regard to capitals. What begins with a dot is left out. An album in one file with a .cue beside it is not there
+ * itself, but its songs are: "Album.cue/03 Name.ape" (nxav/cue_sheet.h). */
 typedef struct {
 	char name[256];
 	bool is_folder;
@@ -25,7 +26,7 @@ bool Folder_read(Folder* folder, const char* path, bool links);
 void Folder_free(Folder* folder);
 
 bool Folder_isSong(const char* name);
-/* A song's name without the ending of its file */
+/* A song's name without the ending of its file, and without the .cue it is in */
 void Folder_title(const char* name, char* title, size_t size);
 /* The folder something is in, and what it is called there */
 void Folder_above(const char* path, char* above, size_t size);

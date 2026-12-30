@@ -17,6 +17,7 @@
 
 #include "nxav/audio_decoder.h"
 #include "platform/platform.h"
+#include "nxav/cue_sheet.h"
 #include "nxav/media_tags.h"
 #include "nxui/app/ui_cover.h"
 
@@ -303,8 +304,8 @@ static bool folder_picture(const char* folder, Picture* picture, CoverInfo* info
 static bool any_song_picture(const char* path, Picture* picture, CoverInfo* info) {
 	if (song_picture(path, picture, info))
 		return true;
-	char folder[1024];
-	snprintf(folder, sizeof(folder), "%s", path);
+	char folder[1024], room[1024];
+	snprintf(folder, sizeof(folder), "%s", CueSheet_onCard(path, room, sizeof(room)));
 	char* slash = strrchr(folder, '/');
 	if (!slash || slash == folder)
 		return false;
@@ -380,7 +381,8 @@ static bool look(const Query* query, CoverInfo* info) {
 	int count = 0;
 	struct stat st;
 	const char* dot = strrchr(query->path, '.');
-	if (stat(query->path, &st) != 0)
+	char room[1024];
+	if (stat(CueSheet_onCard(query->path, room, sizeof(room)), &st) != 0)
 		return !superseded();
 	if (S_ISDIR(st.st_mode))
 		count = folder_picture(query->path, &pictures[0], info, true, 0) ? 1 : 0;

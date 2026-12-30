@@ -117,7 +117,7 @@ static bool can_go_on(PlaybackSnapshot* s, const char** why) {
 		*why = N_("Only songs and stations go on without the app");
 	else if (OnlineSong_is(s->uri))
 		*why = N_("A song from the net needs the app");
-	else if (s->source == PLAYBACK_SOURCE_LOCAL && !Background_knows(s->source_format))
+	else if (s->source == PLAYBACK_SOURCE_LOCAL && !Background_knows(s->source_format, s->uri))
 		*why = N_("This kind of file needs the app");
 	else if (System_now().port == SYSTEM_PORT_CONNECTED)
 		*why = N_("A DAC on the bottom port needs the app"); /* the port is given back with it, and the speaker would go on */

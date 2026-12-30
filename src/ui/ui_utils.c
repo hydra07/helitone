@@ -89,6 +89,10 @@ const char* get_format_name(AudioFormat format) {
 		return "AAC";
 	case AUDIO_FORMAT_OPUS:
 		return "OPUS";
+	case AUDIO_FORMAT_APE:
+		return "APE";
+	case AUDIO_FORMAT_DSD:
+		return "DSD";
 	default:
 		return "---";
 	}

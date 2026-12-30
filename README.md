@@ -54,7 +54,7 @@ Turn on **Beat match** and one song rolls into the next like in a DJ set. Or lea
 - **Easy on your SD card.** A song you only stream is never saved to it.
 - **No account. No ads. No tracking.**
 
-Plays MP3, FLAC, Apple Lossless, WAV, AIFF, OGG, Opus, M4A and AAC, in stereo or surround. Speaks English, Tiếng Việt and
+Plays MP3, FLAC, Apple Lossless, APE, DSD, WAV, AIFF, OGG, Opus, M4A and AAC, in stereo or surround, and albums with a cue sheet. Speaks English, Tiếng Việt and
 简体中文, and shows titles and lyrics in Japanese and Korean, too.
 
 ## Get it

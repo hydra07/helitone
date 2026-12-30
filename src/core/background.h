@@ -25,7 +25,7 @@ typedef struct {
 bool Background_available(void);
 
 /* Whether that player can open such a file. One that it cannot it would say it plays, without a sound. */
-bool Background_knows(AudioFormat format);
+bool Background_knows(AudioFormat format, const char* path);
 
 /* At the start of the app, before Resume_open. True: something plays there; it goes on here, and the player ends. `plays_here`
  * false: it is only asked where the last song was. In any case play->place is that, if this app has given it away. */

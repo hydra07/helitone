@@ -9,6 +9,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
+#include "nxav/cue_sheet.h"
 #include "nxav/media_tags.h"
 #include "nxav/song_file.h"
 #include "settings.h"
@@ -32,7 +33,8 @@ static bool was_read;
 /* Its path and its size: another file under the same name is another song */
 static uint64_t song_of(const char* path) {
 	struct stat info;
-	if (SongFile_isAddress(path) || stat(path, &info) != 0)
+	char room[1024];
+	if (SongFile_isAddress(path) || stat(CueSheet_onCard(path, room, sizeof(room)), &info) != 0)
 		return 0;
 	uint64_t key = 14695981039346656037ull ^ (uint64_t)info.st_size;
 	for (; *path; path++)

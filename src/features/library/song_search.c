@@ -1,14 +1,13 @@
 #include "song_search.h"
 
-#include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
-#include <sys/stat.h>
 
 #include "platform/platform.h"
 #include "covers.h"
+#include "folder.h"
 #include "music_icons.h"
 #include "player.h"
 #include "ui_utils.h"
@@ -63,7 +62,8 @@ static void add_song(Songs* songs, const char* path) {
 	const char* between = UIKit_META_SEP;
 	size_t at = (size_t)length;
 	for (const char* end; (end = strchr(folder, '/')) && at < sizeof(line); folder = end + 1, between = ", ")
-		at += (size_t)snprintf(line + at, sizeof(line) - at, "%s%.*s", between, (int)(end - folder), folder);
+		if (end - folder < 4 || strncasecmp(end - 4, ".cue", 4) != 0) /* the sheet of an album in one file says nothing to anybody */
+			at += (size_t)snprintf(line + at, sizeof(line) - at, "%s%.*s", between, (int)(end - folder), folder);
 	UITyping_fold(line, plain, sizeof(plain));
 	if (songs->count == songs->room) {
 		const int room = songs->room ? songs->room * 2 : 256;
@@ -83,21 +83,20 @@ static void add_song(Songs* songs, const char* path) {
 	}
 }
 
-static void walk(Songs* songs, const char* folder, int depth, volatile bool* stop) {
-	DIR* directory = opendir(folder);
-	for (struct dirent* entry; directory && !__atomic_load_n(stop, __ATOMIC_ACQUIRE) && (entry = readdir(directory));) {
-		char path[768];
-		struct stat info;
-		if (entry->d_name[0] == '.' || snprintf(path, sizeof(path), "%s/%s", folder, entry->d_name) >= (int)sizeof(path))
+static void walk(Songs* songs, const char* path, int depth, volatile bool* stop) {
+	Folder folder;
+	if (!Folder_read(&folder, path, false))
+		return;
+	for (int i = 0; i < folder.count && !__atomic_load_n(stop, __ATOMIC_ACQUIRE); i++) {
+		char below[768];
+		if (snprintf(below, sizeof(below), "%s/%s", path, folder.entries[i].name) >= (int)sizeof(below))
 			continue;
-		const bool inner = entry->d_type == DT_DIR || (entry->d_type == DT_UNKNOWN && stat(path, &info) == 0 && S_ISDIR(info.st_mode));
-		if (inner && depth < DEEPEST)
-			walk(songs, path, depth + 1, stop);
-		else if (!inner && Player_detectFormat(entry->d_name) != AUDIO_FORMAT_UNKNOWN)
-			add_song(songs, path);
+		if (!folder.entries[i].is_folder)
+			add_song(songs, below);
+		else if (depth < DEEPEST)
+			walk(songs, below, depth + 1, stop);
 	}
-	if (directory)
-		closedir(directory);
+	Folder_free(&folder);
 }
 
 static int by_line(const void* a, const void* b) {

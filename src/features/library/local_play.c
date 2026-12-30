@@ -17,6 +17,7 @@
 #include "playlist_file.h"
 #include "settings.h"
 #include "spectrum.h"
+#include "nxav/cue_sheet.h"
 #include "nxui/app/ui_language.h"
 #include "playback/playback_service.h"
 
@@ -146,7 +147,8 @@ static bool open_song(const char* of_the_queue, int position_ms, bool goes_back)
 static bool open_later(const char* path, int position_ms) {
 	PlaybackItem item = {.source = PLAYBACK_SOURCE_LOCAL, .position_ms = position_ms};
 	const bool online = OnlineSong_is(path);
-	if (strlen(path) >= sizeof(item.uri) || (!online && access(path, R_OK) != 0))
+	char room[1024];
+	if (strlen(path) >= sizeof(item.uri) || (!online && access(CueSheet_onCard(path, room, sizeof(room)), R_OK) != 0))
 		return false;
 	PlaybackService_stableIdOfPath(item.stable_id, path);
 	snprintf(item.uri, sizeof(item.uri), "%s", path);

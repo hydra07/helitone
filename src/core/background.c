@@ -1,4 +1,5 @@
 #include "background.h"
+#include "nxav/cue_sheet.h"
 
 #define TAKE_MS 4000
 #define PREPARE_MS 9000 /* the one that is there ends, and the next one starts and opens the song: 0.8 s on a Brick */
@@ -22,8 +23,12 @@ bool Background_available(void) {
 	return System_can("keep");
 }
 
-bool Background_knows(AudioFormat format) {
-	return format != AUDIO_FORMAT_ALAC && format != AUDIO_FORMAT_AIFF;
+bool Background_knows(AudioFormat format, const char* path) {
+	char cue[1024];
+	int number;
+	if (CueSheet_split(path, cue, sizeof(cue), &number))
+		return false;
+	return format != AUDIO_FORMAT_ALAC && format != AUDIO_FORMAT_AIFF && format != AUDIO_FORMAT_APE && format != AUDIO_FORMAT_DSD;
 }
 
 bool Background_takeBack(BackgroundPlay* play, bool plays_here) {
