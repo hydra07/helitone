@@ -791,6 +791,8 @@ Songs on the card are found without one
 	本地歌曲无需网络即可查找
 A song from the net needs the app
 	在线歌曲需要应用保持打开
+This kind of file needs the app
+	此类文件需要应用保持打开
 This song cannot be had now
 	目前无法获取这首歌
 It is in the library, under Downloaded

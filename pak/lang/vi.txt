@@ -790,6 +790,8 @@ Songs on the card are found without one
 	Bài trên thẻ thì không cần mạng
 A song from the net needs the app
 	Bài phát từ mạng cần mở app
+This kind of file needs the app
+	Loại file này cần mở app
 This song cannot be had now
 	Hiện không lấy được bài này
 It is in the library, under Downloaded

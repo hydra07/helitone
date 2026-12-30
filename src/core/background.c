@@ -22,6 +22,10 @@ bool Background_available(void) {
 	return System_can("keep");
 }
 
+bool Background_knows(AudioFormat format) {
+	return format != AUDIO_FORMAT_ALAC && format != AUDIO_FORMAT_AIFF;
+}
+
 bool Background_takeBack(BackgroundPlay* play, bool plays_here) {
 	char line[6000], what[16];
 	const bool ours = Resume_isGivenAway(); /* it was this app that has started it */

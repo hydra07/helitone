@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 
+#include "nxav/audio_format.h"
 #include "resume.h"
 
 /* What plays goes on when the app is left, also in a game, where the system has a player of its own that does that: with its
@@ -22,6 +23,9 @@ typedef struct {
 
 /* The system has one */
 bool Background_available(void);
+
+/* Whether that player can open such a file. One that it cannot it would say it plays, without a sound. */
+bool Background_knows(AudioFormat format);
 
 /* At the start of the app, before Resume_open. True: something plays there; it goes on here, and the player ends. `plays_here`
  * false: it is only asked where the last song was. In any case play->place is that, if this app has given it away. */
