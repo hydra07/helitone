@@ -106,7 +106,9 @@ def packed(libs, program):
         shutil.copytree(libs / 'res' / name, pak / name)
     shutil.copytree(libs / 'licenses', pak / 'licenses')
     shutil.copytree(HERE / 'pak', pak, dirs_exist_ok=True)
-    shutil.copy(HERE / 'LICENSE.txt', pak)
+    for name in ('NOTICE.txt', 'LICENSE.txt'):
+        if (HERE / name).is_file():
+            shutil.copy(HERE / name, pak)
     shutil.copy(program, pak)
     for path in (p for p in pak.rglob('*') if p.is_file()):
         with path.open('rb') as file:
