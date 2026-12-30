@@ -1,0 +1,30 @@
+# mise install, then `mise run build`. Everything here is a task: `mise tasks` lists them.
+
+[tools]
+python = "3.14"
+zig = "0.14.1"                   # clang, and the C library of the handheld
+"conda:clang-format" = "18.1.8"
+ruff = "0.17.8"
+shellcheck = "0.12.0"
+
+[tasks.build]
+description = "dist/Helitone.pak, for the handheld"
+run = "python3 build.py"
+
+[tasks.format]
+description = "Lay the C code out as .clang-format says"
+run = "clang-format -i $(find src -name '*.[ch]')"
+
+[tasks.lint]
+description = "Layout, scripts and translations, in seconds. As a hook: mise generate git-pre-commit --write --task=lint"
+run = [
+  "clang-format --dry-run -Werror $(find src -name '*.[ch]')",
+  "ruff check build.py check-lang.py",
+  "shellcheck pak/launch.sh",
+  "python3 check-lang.py",
+]
+
+[tasks.check]
+description = "What GitHub looks at for a pull request: lint, and that it builds without a warning"
+depends = ["lint"]
+run = "python3 build.py --strict"

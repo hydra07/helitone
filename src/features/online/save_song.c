@@ -1,0 +1,118 @@
+#include "save_song.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#include "platform/platform.h"
+#include "captions.h"
+#include "nxav/m4a_save.h"
+#include "nxnet/http.h"
+#include "nxnet/net_save.h"
+#include "nxapi/youtube_choices.h"
+#include "online.h"
+
+#define PICTURE_MOST (2 << 20)
+#define LONG (24 << 20)	  /* so much is not fetched twice because the screen went off */
+#define WRITE (512 << 10) /* few large pieces are what a card likes best */
+
+typedef struct {
+	const SaveSong* job;
+	FILE* file; /* out of memory, or from the card */
+	NetReader* net;
+	int64_t size, at;
+	bool counts;
+} Source;
+
+static bool stopped(const SaveSong* job) {
+	return job->should_stop && __atomic_load_n(job->should_stop, __ATOMIC_ACQUIRE);
+}
+
+static int read_source(void* from, void* buffer, size_t size) {
+	Source* s = from;
+	if (stopped(s->job))
+		return -1;
+	int got = s->net ? NetReader_read(s->net, buffer, size) : (int)fread(buffer, 1, size, s->file);
+	if (s->file && got <= 0 && ferror(s->file))
+		got = -1;
+	s->at += got > 0 ? got : 0;
+	if (s->counts && s->size > 0 && s->job->percent)
+		__atomic_store_n(s->job->percent, (int)(s->at * 100 / s->size), __ATOMIC_RELAXED);
+	return got;
+}
+
+/* The largest one that is there: 1280 x 720, or what every film has */
+static uint8_t* picture_of(const SaveSong* job, size_t* size) {
+	uint8_t* picture = NULL;
+	char url[160];
+	for (int i = 0; !picture && !stopped(job) && Yt_pictureAt(job->id, YT_PICTURE_LARGE, i, url, sizeof(url)); i++) {
+		picture = (uint8_t*)NxHttp_fetch(url, &(NxHttpRequest){.should_stop = job->should_stop}, PICTURE_MOST, size, NULL);
+		if (picture && (*size < 4 || picture[0] != 0xff || picture[1] != 0xd8)) {
+			free(picture);
+			picture = NULL;
+		}
+	}
+	return picture;
+}
+
+/* A long one is brought to the card as it is first, where it can wait. */
+static bool open_source(Source* s, const YtStream* sound, const char* raw) {
+	s->file = Online_openWhole(s->job->id);
+	if (s->file && fseeko(s->file, 0, SEEK_END) == 0) {
+		s->size = ftello(s->file);
+		rewind(s->file);
+		if (sound->size <= 0 || s->size == sound->size)
+			return true;
+	}
+	if (s->file)
+		fclose(s->file);
+	s->file = NULL;
+	s->size = sound->size;
+	s->counts = sound->size < LONG;
+	if (s->counts) {
+		s->net = NetReader_open(sound->url, 0, s->job->should_stop);
+		return s->net != NULL;
+	}
+	if (access(raw, F_OK) != 0 && NetSave_file(sound->url, raw, s->job->percent, NULL, NULL, s->job->should_stop) < 0)
+		return false;
+	s->file = fopen(raw, "rb");
+	return s->file != NULL;
+}
+
+bool SaveSong_run(const SaveSong* job) {
+	char singer[160], raw[800];
+	Source source = {.job = job};
+	YtFilm* film = Yt_film(job->id, job->should_stop);
+	const YtStream* sound = film ? Yt_sound(film) : NULL;
+	snprintf(raw, sizeof(raw), "%s.raw", job->path);
+	bool fine = sound && open_source(&source, sound, raw);
+	if (fine) {
+		size_t size = 0;
+		uint8_t* cover = picture_of(job, &size);
+		Yt_singer(film, singer, sizeof(singer));
+		FILE* out = fopen(job->path, "wb");
+		char* room = out ? malloc(WRITE) : NULL;
+		if (room)
+			setvbuf(out, room, _IOFBF, WRITE);
+		fine = out && M4aSave(read_source, &source, out, &(M4aNames){film->title, singer, cover, size});
+		if (out && fclose(out) != 0)
+			fine = false;
+		if (!fine)
+			unlink(job->path);
+		else if (job->captions)
+			(void)Captions_save(film, job->language, job->captions, job->should_stop);
+		free(room);
+		free(cover);
+	}
+	if (source.file)
+		fclose(source.file);
+	NetReader_close(source.net);
+	if (fine)
+		unlink(raw);
+	else if (!stopped(job))
+		Log_error("%s could not be saved from here: %s\n", job->id, !film ? "no answer" : !sound ? film->problem
+																								 : "it broke off, or is of another kind");
+	Yt_freeFilm(film);
+	return fine;
+}

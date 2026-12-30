@@ -1,0 +1,24 @@
+{
+  "name": "Helitone",
+  "version": "v0.9.0",
+  "type": "TOOL",
+  "description": "Your songs, lyrics word by word, podcasts, radio and AirPlay. Every cover paints the whole room.",
+  "author": "hydra07",
+  "repo_url": "https://github.com/hydra07/helitone",
+  "release_filename": "Helitone-PakStore.zip",
+  "platforms": [
+    "tg5040",
+    "tg5050",
+    "h700"
+  ],
+  "changelog": {
+    "v0.9.0": "The first one. Your songs, radio, podcasts, channels, and songs from the net without downloading them. Lyrics word by word, songs that go into each other on the beat, USB DACs, AirPlay from a phone, a sleep timer. For NX Redux and NextUI, on TrimUI's handhelds and Anbernic's with the H700. In English, Vietnamese and simplified Chinese. What you have in the system's music player is brought over the first time."
+  },
+  "screenshots": [
+    "../assets/screens/1-player.jpg",
+    "../assets/screens/2-lyrics.jpg",
+    "../assets/screens/3-podcasts.jpg",
+    "../assets/screens/4-radio.jpg",
+    "../assets/screens/5-search.jpg"
+  ]
+}

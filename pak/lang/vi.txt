@@ -1,0 +1,834 @@
+@ Tiếng Việt
+# The app's own words; those every NX app has are in nx-ui.vi.txt.
+# The English line, then under it a tab and the translation. What begins with % is filled in: keep it.
+
+# the home page
+Library
+	Thư viện
+Online Radio
+	Radio
+Podcasts
+	Podcast
+Live stations worldwide
+	Đài khắp thế giới
+Playback, language and storage
+	Âm thanh, ngôn ngữ
+Your songs, and any from the net
+	Nhạc trên thẻ và online
+CONTINUE
+	NGHE TIẾP
+STOPPED
+	ĐÃ DỪNG
+PAUSED
+	TẠM DỪNG
+LIVE RADIO
+	RADIO TRỰC TIẾP
+PODCAST
+	PODCAST
+RADIO
+	RADIO
+NOW PLAYING
+	ĐANG PHÁT
+Stopped at %s
+	Đang nghe dở ở %s
+Unknown title
+	Không rõ tên bài
+Unknown artist
+	Không rõ nghệ sĩ
+Stop Playback
+	Dừng phát
+Clear History
+	Xóa bài nghe dở
+
+# leaving the app while something plays
+Keep Playing
+	Phát tiếp trong nền
+Stop and Quit
+	Dừng và thoát
+The music goes on
+	Nhạc vẫn phát tiếp
+Leave the app, the sound goes on
+	Thoát app, nhạc vẫn phát
+Only songs and stations go on without the app
+	Chỉ bài hát và radio phát tiếp được khi thoát app
+A DAC on the bottom port needs the app
+	DAC cắm cổng dưới cần app đang mở
+
+# buttons
+SELECT
+	CHỌN
+EXIT
+	THOÁT
+PLAY
+	PHÁT
+PAUSE
+	TẠM DỪNG
+STOP
+	DỪNG
+RESUME
+	NGHE TIẾP
+NEW
+	TẠO MỚI
+CREATE
+	TẠO
+ADD
+	THÊM
+REMOVE
+	BỎ
+CLEAR
+	XÓA
+REFRESH
+	LÀM MỚI
+DOWNLOAD
+	TẢI VỀ
+NEW SEARCH
+	TÌM LẠI
+FIND SOME
+	TÌM THỬ
+SUBSCRIBE
+	THEO DÕI
+ADD STATIONS
+	THÊM ĐÀI
+BY LETTER
+	THEO CHỮ CÁI
+
+# the library
+Playlists
+	Danh sách phát
+Play All
+	Phát tất cả
+Folder above
+	Thư mục trên
+%d song
+	%d bài
+%d songs
+	%d bài
+%d folder
+	%d thư mục
+%d folders
+	%d thư mục
+No music files found
+	Chưa có bài nhạc nào
+Add music to /Music on your SD card
+	Chép nhạc vào thư mục /Music trên thẻ nhớ
+Rename Folder
+	Đổi tên thư mục
+Rename File
+	Đổi tên file
+Delete Folder
+	Xóa thư mục
+Delete File
+	Xóa file
+Add Folder to Playlist
+	Thêm thư mục vào danh sách phát
+Add to Playlist
+	Thêm vào danh sách phát
+Delete Folder?
+	Xóa thư mục này?
+Delete File?
+	Xóa file này?
+Rename
+	Đổi tên
+Already exists
+	Tên này đã có rồi
+Folder renamed
+	Đã đổi tên thư mục
+File renamed
+	Đã đổi tên file
+Rename failed
+	Không đổi tên được
+Folder deleted
+	Đã xóa thư mục
+File deleted
+	Đã xóa file
+Delete failed
+	Không xóa được
+
+# playlists
+New playlist...
+	Danh sách mới...
+Playlist name
+	Tên danh sách phát
+This name is not possible
+	Không dùng được tên này
+%d song added to %s
+	Đã thêm %d bài vào %s
+%d songs added to %s
+	Đã thêm %d bài vào %s
+Added to %s
+	Đã thêm vào %s
+Already in %s
+	Đã có sẵn trong %s
+Playlist created
+	Đã tạo danh sách phát
+Playlist renamed
+	Đã đổi tên danh sách phát
+Playlist deleted
+	Đã xóa danh sách phát
+Song removed
+	Đã bỏ bài khỏi danh sách
+Delete Playlist?
+	Xóa danh sách phát này?
+Remove Song?
+	Bỏ bài này khỏi danh sách?
+Rename Playlist
+	Đổi tên danh sách phát
+Delete Playlist
+	Xóa danh sách phát
+Remove from Playlist
+	Bỏ khỏi danh sách phát
+No playlists saved
+	Chưa có danh sách phát nào
+Press A to create a playlist
+	Bấm A để tạo danh sách mới
+This playlist is empty
+	Danh sách này đang trống
+MENU on a song in the library puts it here
+	Bấm MENU ở một bài trong thư viện để thêm
+
+# the player
+Shuffle on
+	Đã bật trộn bài
+Shuffle off
+	Đã tắt trộn bài
+Repeat on
+	Đã bật lặp lại
+Repeat off
+	Đã tắt lặp lại
+Seek unavailable
+	Lúc này chưa tua được
+Goes on at %d:%02d
+	Nghe tiếp từ %d:%02d
+Speed %.4g×
+	Tốc độ %.4g×
+Bars
+	Cột
+Line
+	Đường
+Mirror
+	Đối xứng
+Blocks
+	Khối
+Wave
+	Sóng
+Pulse
+	Nhịp đập
+Comets
+	Sao chổi
+Aurora
+	Cực quang
+Scope
+	Dao động
+Only the timeline
+	Chỉ có thanh thời gian
+White
+	Trắng
+Blue
+	Xanh dương
+Purple
+	Tím
+Rainbow
+	Cầu vồng
+Cover
+	Theo bìa
+A  Play from %d:%02d   ·   B  Follow
+	A  Phát từ %d:%02d   ·   B  Theo bài hát
+B  Follow the song
+	B  Theo bài hát
+Looking for lyrics
+	Đang tìm lời bài hát
+Instrumental
+	Nhạc không lời
+No lyrics for this song
+	Bài này chưa có lời
+A .lrc file with the song's name is used first
+	File .lrc cùng tên với bài hát sẽ được dùng trước
+
+# what the buttons of the player do
+Music player
+	Trình phát nhạc
+Podcast player
+	Trình phát podcast
+Playback Controls
+	Các phím điều khiển
+Play or pause
+	Phát hoặc tạm dừng
+Previous or next song
+	Bài trước hoặc bài sau
+10 s back or on, held for more
+	Tua 10 giây, giữ để tua nhanh
+15 s back or 30 s on, held for more
+	Lùi 15 giây, tới 30 giây, giữ để tua nhanh
+Other song, or line of lyrics
+	Đổi bài, hoặc chọn dòng lời
+Cover or lyrics
+	Bìa đĩa hoặc lời bài hát
+Cover or captions
+	Ảnh hoặc phụ đề
+Another shape of the timeline
+	Đổi kiểu sóng nhạc
+Shuffle
+	Trộn bài
+Repeat
+	Lặp lại
+Stop or start
+	Dừng hoặc phát
+Next station
+	Đài sau
+Previous station
+	Đài trước
+Faster or slower
+	Nhanh hơn hoặc chậm hơn
+Screen off, the sound goes on
+	Tắt màn hình, vẫn nghe tiếp
+Back, the sound goes on
+	Quay lại, vẫn nghe tiếp
+Press POWER or SELECT + %s to wake
+	Bấm POWER hoặc SELECT + %s để bật màn hình
+The device goes to sleep
+	Máy đi ngủ
+Press POWER to wake it
+	Bấm POWER để mở lại
+Slept deeply for %d min
+	Đã ngủ sâu %d phút
+Slept deeply for %d h %d min
+	Đã ngủ sâu %d giờ %d phút
+Slept lightly for %d min
+	Đã ngủ nhẹ %d phút
+Slept lightly for %d h %d min
+	Đã ngủ nhẹ %d giờ %d phút
+
+# songs from YouTube
+Songs are looked for by the names of their files and folders
+	Bài hát được tìm theo tên tệp và tên thư mục
+Nothing is downloading
+	Không có gì đang tải
+Finished songs are in the library
+	Bài tải xong nằm trong thư viện
+Search Results
+	Kết quả tìm kiếm
+The queue is full
+	Hàng chờ đã đầy
+Saved: %s
+	Đã lưu: %s
+Not downloaded: %s
+	Không tải được: %s
+No Wi-Fi, not downloaded: %s
+	Không có Wi-Fi, chưa tải được: %s
+The SD card is full, not downloaded: %s
+	Thẻ nhớ đầy, không tải được: %s
+FAILED
+	LỖI
+WAITING
+	ĐANG CHỜ
+SAVED
+	ĐÃ LƯU
+Failed
+	Bị lỗi
+Waiting
+	Đang chờ
+yt-dlp is missing
+	Thiếu yt-dlp
+YouTube took too long to answer
+	YouTube trả lời quá lâu
+YouTube could not be reached
+	Không kết nối được YouTube
+
+# podcasts and channels
+Delete this download?
+	Xóa bản đã tải này?
+Downloads
+	Đã tải
+Downloads (%d)
+	Đã tải (%d)
+Downloading...
+	Đang tải...
+Complete
+	Đã xong
+Cancelled
+	Đã hủy
+%d episode
+	%d tập
+%d episodes
+	%d tập
+Heard last: %s
+	Vừa nghe: %s
+%d station
+	%d đài
+%d stations
+	%d đài
+%d show
+	%d chương trình
+%d shows
+	%d chương trình
+%d new episode
+	%d tập mới
+%d new episodes
+	%d tập mới
+%d new
+	%d mới
+New
+	Mới
+Played
+	Đã nghe
+Continue
+	Nghe tiếp
+Latest: %s
+	Mới nhất: %s
+No podcasts yet
+	Chưa theo dõi podcast nào
+Search for one, or see what is popular
+	Tìm theo tên, hoặc xem danh sách phổ biến
+Top Shows
+	Phổ biến
+No episodes available
+	Chưa có tập nào
+No downloaded episodes
+	Chưa tải tập nào
+Unsubscribe
+	Bỏ theo dõi
+Unsubscribe?
+	Bỏ theo dõi?
+Delete Download
+	Xóa bản đã tải
+Refresh List
+	Làm mới danh sách
+Refreshing...
+	Đang làm mới...
+Already refreshing...
+	Vẫn đang làm mới...
+Checking for new episodes...
+	Đang tìm tập mới...
+Subscribing...
+	Đang theo dõi...
+Subscribed!
+	Đã theo dõi!
+Unsubscribed
+	Đã bỏ theo dõi
+Marked as played
+	Đã đánh dấu là đã nghe
+Marked as unplayed
+	Đã đánh dấu là chưa nghe
+Download deleted
+	Đã xóa bản đã tải
+Download cancelled
+	Đã hủy tải
+It could not be subscribed
+	Không theo dõi được
+It could not be downloaded
+	Không tải được
+It could not be played
+	Không phát được
+It could not be saved on the SD card
+	Không lưu được vào thẻ nhớ
+This episode is not there any more
+	Tập này không còn nữa
+This file cannot be played
+	Không phát được file này
+The podcast does not answer
+	Podcast này không trả lời
+The podcast was not found
+	Không tìm thấy podcast này
+Paused while the screen is off
+	Tạm dừng khi màn hình tắt
+Today
+	Hôm nay
+Yesterday
+	Hôm qua
+%d days ago
+	%d ngày trước
+Last week
+	Tuần trước
+%d weeks ago
+	%d tuần trước
+%b %d
+	%d/%m
+%b %d, %Y
+	%d/%m/%Y
+
+# radio
+Radio
+	Radio
+Stations
+	Các đài
+ON AIR
+	ĐANG PHÁT
+ADDED
+	ĐÃ THÊM
+Connecting
+	Đang kết nối
+Loading
+	Đang tải
+Stopped
+	Đã dừng
+No connection
+	Không có kết nối
+No stations saved
+	Chưa lưu đài nào
+Find some in a list of countries
+	Chọn trong danh sách các nước
+No stations from here
+	Chưa có đài nào ở nước này
+They change now and then: MENU has a refresh
+	Danh sách có thay đổi: bấm MENU để làm mới
+The list of countries could not be loaded
+	Không tải được danh sách các nước
+Check the Wi-Fi and try again
+	Kiểm tra Wi-Fi rồi thử lại
+Nothing came back: check the Wi-Fi
+	Không có phản hồi: hãy kiểm tra Wi-Fi
+The stations are from radio-browser.info
+	Danh sách đài lấy từ radio-browser.info
+There is room for %d stations
+	Chỉ lưu được %d đài
+Added: %s
+	Đã thêm: %s
+Removed: %s
+	Đã bỏ: %s
+Remove this station?
+	Bỏ đài này?
+Add Stations
+	Thêm đài
+Delete Station
+	Bỏ đài này
+Your Own Stations
+	Tự nhập đài của bạn
+This station cannot be played
+	Không phát được đài này
+This station does not answer
+	Đài này không trả lời
+This station is off the air
+	Đài này đã ngừng phát
+Off the air, or not for your country
+	Đài đã ngừng phát, hoặc chặn nước bạn
+This station is encrypted
+	Đài này bị mã hóa
+This station sends nothing right now
+	Đài này hiện không phát gì
+The connection was lost
+	Mất kết nối
+The station has ended the stream
+	Đài đã ngắt sóng
+This address is not a radio station
+	Địa chỉ này không phải đài radio
+Your own stations
+	Tự nhập đài của bạn
+With a computer
+	Bằng máy tính
+Open this file on the SD card, or make it:
+	Mở file này trên thẻ nhớ, chưa có thì tạo:
+Write one station a line:
+	Mỗi dòng là một đài:
+Name|URL|Genre|Slogan
+	Tên|URL|Thể loại|Khẩu hiệu
+For example
+	Ví dụ
+MP3, AAC and M3U8 streams play; 32 stations fit in.
+	Phát được luồng MP3, AAC và M3U8; tối đa 32 đài.
+The genre and the slogan may be left out.
+	Có thể bỏ trống thể loại và khẩu hiệu.
+fmstream.org has the addresses of many stations.
+	fmstream.org có địa chỉ của rất nhiều đài.
+
+# settings
+Playback
+	Phát nhạc
+Auto Screen Off
+	Tự tắt màn hình
+The screen goes dark by itself while music plays
+	Màn hình tự tắt khi đang nghe nhạc
+Sleep Timer
+	Hẹn giờ ngủ
+The music stops and the device sleeps at %s
+	Nhạc dừng và máy ngủ lúc %s
+Sleep timer: %s
+	Hẹn giờ ngủ: %s
+Sleep timer off
+	Đã tắt hẹn giờ ngủ
+min
+	phút
+h
+	giờ
+hour
+	giờ
+hours
+	giờ
+1 hour
+	1 giờ
+%d hours
+	%d giờ
+%d h %d min
+	%d giờ %d phút
+TURN OFF
+	TẮT HẸN
+SET
+	BẬT
+%d min left
+	còn %d phút
+Fades the music out after this time, then lets the device sleep
+	Hết giờ thì nhạc nhỏ dần rồi máy đi ngủ
+Music from a Phone
+	Nhận nhạc từ điện thoại
+An iPhone or a Mac on the same Wi-Fi can play here, by AirPlay, while this app is open
+	iPhone hoặc Mac cùng Wi-Fi phát nhạc sang đây qua AirPlay khi đang mở app này
+Bluetooth is on, and the Wi-Fi is too slow with it: turn it off for this
+	Bluetooth đang bật làm Wi-Fi rất chậm: hãy tắt Bluetooth để dùng
+On the iPhone: Control Centre, AirPlay, then the name of this device
+	Trên iPhone: mở Trung tâm điều khiển, bấm AirPlay rồi chọn tên máy này
+FROM A PHONE
+	TỪ ĐIỆN THOẠI
+Music from a phone
+	Nhạc từ điện thoại
+%s wants to play here
+	%s muốn phát nhạc ở đây
+After a yes it may always do so
+	Đồng ý một lần, lần sau khỏi hỏi
+Keep Playing in Games
+	Phát tiếp khi chơi game
+Leave the app with START: the player of NX Redux goes on with the song or station
+	Thoát app bằng START: trình phát của NX Redux phát tiếp bài hát hoặc đài
+Power Mode
+	Mức hiệu năng
+Performance
+	Cao
+Balanced
+	Cân bằng
+As smooth as it can be; uses more battery
+	Mượt nhất có thể, tốn pin hơn
+Saves battery, and is faster by itself when there is much to do
+	Đỡ tốn pin, tự chạy nhanh hơn khi cần
+Look
+	Giao diện
+Appearance
+	Màu nền
+Light
+	Sáng
+Dark
+	Tối
+Of the menus and lists; the player takes the colours of the cover
+	Của menu và danh sách; trình phát lấy màu theo bìa đĩa
+Player Effects
+	Hiệu ứng trình phát
+Low
+	Thấp
+High
+	Cao
+How much glass and blur the player has. Off saves battery
+	Độ mờ và hiệu ứng kính của trình phát. Tắt thì đỡ tốn pin
+Visualizer Color
+	Màu sóng nhạc
+Its shape changes with L2 on the player
+	Bấm L2 ở trình phát để đổi kiểu sóng
+Reduced Motion
+	Giảm chuyển động
+Fewer things move; all else looks the same
+	Bớt chuyển động, còn lại vẫn như cũ
+Bass Filter
+	Lọc âm trầm
+Takes out the deepest bass, which only makes a small speaker rattle
+	Bỏ âm quá trầm, thứ chỉ làm loa nhỏ bị rè
+Soft Limiter
+	Chống vỡ tiếng
+Mild
+	Nhẹ
+Medium
+	Vừa
+Strong
+	Mạnh
+Softens the loudest peaks, so that loud songs do not crackle
+	Làm dịu chỗ to nhất để bài to không bị vỡ tiếng
+Sample Rate
+	Tần số lấy mẫu
+Device default
+	Theo máy
+Follow source
+	Theo bài hát
+Follow source: a USB DAC gets each song as it was recorded, if it can
+	Theo bài hát: DAC USB nhận đúng chất lượng gốc của bài, nếu được
+Between Songs
+	Nối bài
+No gap
+	Liền mạch
+Crossfade
+	Chồng bài
+Beat match
+	Khớp nhịp
+The next song comes in on the beat of this one, where both have one; else they fade
+	Bài sau vào đúng nhịp bài trước nếu cả hai có nhịp gần nhau, không thì chồng nhẹ
+This song fades while the next one comes in. Albums that go on stay whole
+	Bài này nhỏ dần trong lúc bài sau vào. Album thu liền thì giữ nguyên
+The next song begins right after this one
+	Hết bài là vào bài sau ngay
+Resampler Quality
+	Chất lượng chuyển đổi
+Fast
+	Nhanh
+Best
+	Tốt nhất
+How finely the sound is converted; finer uses more battery. From the next song on
+	Càng cao càng mịn và càng tốn pin. Áp dụng từ bài sau
+Audio Buffer
+	Bộ đệm âm thanh
+More when the sound breaks up. From the next song on
+	Tăng lên khi tiếng bị ngắt. Áp dụng từ bài sau
+DAC: a USB DAC works in the bottom port too, while this app is open
+	DAC: cổng dưới cũng nhận DAC USB khi app đang mở
+It is charging. Unplug the charger, then plug in the DAC
+	Đang sạc. Rút sạc ra rồi cắm DAC vào
+Ready: plug in the DAC. For charging, set this back first
+	Sẵn sàng: cắm DAC vào. Muốn sạc thì đổi lại mục này trước
+%s is connected
+	Đã kết nối %s
+The DAC
+	DAC
+The port does not switch on this system; it goes on charging
+	Máy này không đổi được cổng, vẫn để sạc
+The bottom port is getting ready
+	Đang chuẩn bị cổng dưới
+Use the bottom port for a DAC?
+	Dùng cổng dưới cho DAC?
+Do not plug a charger into it meanwhile
+	Trong lúc đó đừng cắm sạc vào cổng này
+The bottom USB-C port is for a DAC, not for charging
+	Cổng USB-C dưới đang dành cho DAC, không sạc được
+Storage
+	Bộ nhớ
+Clear Album Art
+	Xóa ảnh bìa đã lưu
+Deletes the covers that were fetched; they come again when they are needed
+	Xóa các bìa đã tải về; khi cần sẽ tải lại
+Clear Lyrics
+	Xóa lời bài hát đã lưu
+Deletes the lyrics that were fetched; they come again when they are needed
+	Xóa lời đã tải về; khi cần sẽ tải lại
+Clear album art cache?
+	Xóa ảnh bìa đã lưu?
+Clear lyrics cache?
+	Xóa lời bài hát đã lưu?
+Music and Downloads
+	Nhạc và bản tải về
+How much room they take, and clearing them
+	Xem chúng chiếm bao nhiêu chỗ, và dọn bớt
+YouTube downloads
+	Video YouTube đã tải
+Podcast downloads
+	Podcast đã tải
+Music library
+	Thư viện nhạc
+Delete all of it: %s?
+	Xóa hết: %s?
+This cannot be undone
+	Xóa rồi không lấy lại được
+Update yt-dlp
+	Cập nhật yt-dlp
+Saves from YouTube what the app cannot save itself, and sometimes has to be newer
+	Tải những gì app không tự tải được từ YouTube, đôi khi cần bản mới hơn
+Update yt-dlp?
+	Cập nhật yt-dlp?
+Fetch yt-dlp?
+	Tải yt-dlp về?
+It takes 40 MB on the card
+	Chiếm 40 MB trên thẻ
+Fetching yt-dlp...
+	Đang tải yt-dlp...
+Not here yet
+	Chưa có
+yt-dlp could not be fetched
+	Không tải được yt-dlp
+Updating yt-dlp...
+	Đang cập nhật yt-dlp...
+Please wait
+	Chờ một chút
+yt-dlp is %s
+	yt-dlp bản %s
+yt-dlp is up to date
+	yt-dlp đã là bản mới nhất
+yt-dlp could not be updated
+	Không cập nhật được yt-dlp
+
+Online
+	Online
+Up Next
+	Hàng chờ
+UP NEXT
+	TIẾP THEO
+Go On With Songs Like This
+	Nghe tiếp bài giống bài này
+Songs like this one come next
+	Tiếp theo là những bài giống bài này
+Play Next
+	Phát kế tiếp
+It comes after this song
+	Sẽ phát ngay sau bài này
+Nothing comes after this song
+	Hết bài này là hết hàng chờ
+LOADING
+	ĐANG TẢI
+STREAMING
+	STREAMING
+Any song, without downloading it
+	Nghe thẳng, không cần tải về
+What you listen to from the net stays here
+	Bài đã nghe trên mạng nằm ở đây
+Forget These Songs
+	Xóa danh sách đã nghe
+Cancel the Download
+	Hủy tải
+Download
+	Tải về
+On the Card
+	Trên thẻ
+Other words may help
+	Thử gõ từ khác xem
+There was no answer
+	Không có trả lời
+There is no network
+	Chưa có mạng
+The net may be slow just now
+	Có thể mạng đang chậm
+Songs on the card are found without one
+	Bài trên thẻ thì không cần mạng
+A song from the net needs the app
+	Bài phát từ mạng cần mở app
+This song cannot be had now
+	Hiện không lấy được bài này
+It is in the library, under Downloaded
+	Đã có trong Thư viện, mục Downloaded
+It is downloading; the music may go on
+	Đang tải, cứ nghe tiếp bình thường
+Shows
+	Kênh
+New Episodes
+	Tập mới
+The line broke: it goes on from there when you play it again
+	Mất kết nối: phát lại sẽ nghe tiếp từ đó
+Looking for its captions...
+	Đang tìm phụ đề...
+This episode has no captions
+	Tập này không có phụ đề
+This episode cannot be had now
+	Hiện không lấy được tập này
+Nothing new
+	Chưa có gì mới
+What came out in the last weeks and was not heard yet is here
+	Tập ra mấy tuần gần đây mà chưa nghe sẽ nằm ở đây
+Episodes play without that; downloaded ones do so without a network
+	Không tải vẫn nghe được; tải về để nghe khi không có mạng
+Search Podcasts and Channels
+	Tìm podcast và kênh
+Do Not Download
+	Thôi không tải
+Mark as Unplayed
+	Đánh dấu chưa nghe
+Mark as Played
+	Đánh dấu đã nghe
+Look for New Episodes
+	Tìm tập mới
+FOLLOWED
+	ĐANG THEO DÕI
+Shows and YouTube channels
+	Podcast và YouTube
+The receiver does not start. Turn this off and on again
+	Bộ thu không chạy được. Tắt rồi bật lại mục này
+There is no room for another podcast
+	Hết chỗ cho podcast mới

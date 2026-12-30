@@ -1,0 +1,835 @@
+@ 简体中文
+# The app's own words; those every NX app has are in nx-ui.zh.txt.
+# The English line, then under it a tab and the translation. What begins with % is filled in: keep it.
+
+# the home page
+Library
+	音乐库
+Online Radio
+	网络电台
+Podcasts
+	播客
+Live stations worldwide
+	全球直播电台
+Playback, language and storage
+	播放、语言和存储
+Your songs, and any from the net
+	本地歌曲和在线歌曲
+CONTINUE
+	继续
+STOPPED
+	已停止
+PAUSED
+	已暂停
+LIVE RADIO
+	电台直播
+PODCAST
+	播客
+RADIO
+	电台
+NOW PLAYING
+	正在播放
+Stopped at %s
+	停在 %s
+Unknown title
+	未知标题
+Unknown artist
+	未知歌手
+Stop Playback
+	停止播放
+Clear History
+	清除记录
+
+# leaving the app while something plays
+Keep Playing
+	继续播放
+Stop and Quit
+	停止并退出
+The music goes on
+	音乐继续播放
+Leave the app, the sound goes on
+	退出应用，声音继续
+Only songs and stations go on without the app
+	退出后只有歌曲和电台能继续播放
+A DAC on the bottom port needs the app
+	底部接口的 DAC 需要应用保持打开
+
+# buttons
+SELECT
+	选择
+EXIT
+	退出
+PLAY
+	播放
+PAUSE
+	暂停
+STOP
+	停止
+RESUME
+	继续
+NEW
+	新建
+CREATE
+	创建
+ADD
+	添加
+REMOVE
+	移除
+CLEAR
+	清除
+REFRESH
+	刷新
+DOWNLOAD
+	下载
+NEW SEARCH
+	重新搜索
+FIND SOME
+	去找找
+SUBSCRIBE
+	订阅
+ADD STATIONS
+	添加电台
+BY LETTER
+	按字母
+
+# the library
+Playlists
+	播放列表
+Play All
+	全部播放
+Folder above
+	上级文件夹
+%d song
+	%d 首歌曲
+%d songs
+	%d 首歌曲
+%d folder
+	%d 个文件夹
+%d folders
+	%d 个文件夹
+No music files found
+	没有找到音乐文件
+Add music to /Music on your SD card
+	请把音乐放到 SD 卡的 /Music 文件夹
+Rename Folder
+	重命名文件夹
+Rename File
+	重命名文件
+Delete Folder
+	删除文件夹
+Delete File
+	删除文件
+Add Folder to Playlist
+	将文件夹添加到播放列表
+Add to Playlist
+	添加到播放列表
+Delete Folder?
+	删除文件夹？
+Delete File?
+	删除文件？
+Rename
+	重命名
+Already exists
+	名称已存在
+Folder renamed
+	文件夹已重命名
+File renamed
+	文件已重命名
+Rename failed
+	重命名失败
+Folder deleted
+	文件夹已删除
+File deleted
+	文件已删除
+Delete failed
+	删除失败
+
+# playlists
+New playlist...
+	新建播放列表...
+Playlist name
+	播放列表名称
+This name is not possible
+	不能使用这个名称
+%d song added to %s
+	已将 %d 首歌曲添加到 %s
+%d songs added to %s
+	已将 %d 首歌曲添加到 %s
+Added to %s
+	已添加到 %s
+Already in %s
+	已在 %s 中
+Playlist created
+	播放列表已创建
+Playlist renamed
+	播放列表已重命名
+Playlist deleted
+	播放列表已删除
+Song removed
+	歌曲已移除
+Delete Playlist?
+	删除播放列表？
+Remove Song?
+	移除歌曲？
+Rename Playlist
+	重命名播放列表
+Delete Playlist
+	删除播放列表
+Remove from Playlist
+	从播放列表移除
+No playlists saved
+	还没有播放列表
+Press A to create a playlist
+	按 A 创建播放列表
+This playlist is empty
+	这个播放列表是空的
+MENU on a song in the library puts it here
+	在音乐库的歌曲上按 MENU 即可添加到这里
+
+# the player
+Shuffle on
+	随机播放：开
+Shuffle off
+	随机播放：关
+Repeat on
+	循环播放：开
+Repeat off
+	循环播放：关
+Seek unavailable
+	无法跳转
+Goes on at %d:%02d
+	从 %d:%02d 继续
+Speed %.4g×
+	速度 %.4g×
+Bars
+	条形
+Line
+	线条
+Mirror
+	镜像
+Blocks
+	方块
+Wave
+	波浪
+Pulse
+	脉冲
+Comets
+	彗星
+Aurora
+	极光
+Scope
+	示波器
+Only the timeline
+	仅进度条
+White
+	白色
+Blue
+	蓝色
+Purple
+	紫色
+Rainbow
+	彩虹
+Cover
+	封面
+A  Play from %d:%02d   ·   B  Follow
+	A  从 %d:%02d 播放   ·   B  跟随
+B  Follow the song
+	B  跟随歌曲
+Looking for lyrics
+	正在查找歌词
+Instrumental
+	纯音乐
+No lyrics for this song
+	这首歌没有歌词
+A .lrc file with the song's name is used first
+	优先使用与歌曲同名的 .lrc 文件
+
+# what the buttons of the player do
+Music player
+	音乐播放器
+Podcast player
+	播客播放器
+Playback Controls
+	播放按键说明
+Play or pause
+	播放或暂停
+Previous or next song
+	上一首或下一首
+10 s back or on, held for more
+	后退或前进 10 秒，按住更多
+15 s back or 30 s on, held for more
+	后退 15 秒或前进 30 秒，按住更多
+Other song, or line of lyrics
+	切换歌曲，或歌词行
+Cover or lyrics
+	封面或歌词
+Cover or captions
+	封面或字幕
+Another shape of the timeline
+	切换频谱样式
+Shuffle
+	随机播放
+Repeat
+	循环播放
+Stop or start
+	停止或开始
+Next station
+	下一个电台
+Previous station
+	上一个电台
+Faster or slower
+	加速或减速
+Screen off, the sound goes on
+	关闭屏幕，声音继续
+Back, the sound goes on
+	返回，声音继续
+Press POWER or SELECT + %s to wake
+	按 POWER 或 SELECT + %s 点亮屏幕
+The device goes to sleep
+	设备即将休眠
+Press POWER to wake it
+	按 POWER 唤醒
+Slept deeply for %d min
+	深度休眠了 %d 分钟
+Slept deeply for %d h %d min
+	深度休眠了 %d 小时 %d 分钟
+Slept lightly for %d min
+	浅度休眠了 %d 分钟
+Slept lightly for %d h %d min
+	浅度休眠了 %d 小时 %d 分钟
+
+# songs from YouTube
+Songs are looked for by the names of their files and folders
+	按文件名和文件夹名查找歌曲
+Nothing is downloading
+	没有正在下载的内容
+Finished songs are in the library
+	下载完成的歌曲在音乐库中
+Search Results
+	搜索结果
+The queue is full
+	队列已满
+Saved: %s
+	已保存：%s
+Not downloaded: %s
+	下载失败：%s
+No Wi-Fi, not downloaded: %s
+	没有 Wi-Fi，下载失败：%s
+The SD card is full, not downloaded: %s
+	SD 卡已满，下载失败：%s
+FAILED
+	失败
+WAITING
+	等待中
+SAVED
+	已保存
+Failed
+	失败
+Waiting
+	等待中
+yt-dlp is missing
+	缺少 yt-dlp
+YouTube took too long to answer
+	YouTube 响应超时
+YouTube could not be reached
+	无法连接 YouTube
+
+# podcasts and channels
+Delete this download?
+	删除这个下载？
+Downloads
+	下载
+Downloads (%d)
+	下载 (%d)
+Downloading...
+	正在下载...
+Complete
+	已完成
+Cancelled
+	已取消
+%d episode
+	%d 集
+%d episodes
+	%d 集
+Heard last: %s
+	上次收听：%s
+%d station
+	%d 个电台
+%d stations
+	%d 个电台
+%d show
+	%d 个节目
+%d shows
+	%d 个节目
+%d new episode
+	%d 集新节目
+%d new episodes
+	%d 集新节目
+%d new
+	%d 新
+New
+	新
+Played
+	已播放
+Continue
+	继续
+Latest: %s
+	最新：%s
+No podcasts yet
+	还没有播客
+Search for one, or see what is popular
+	搜索播客，或看看热门节目
+Top Shows
+	热门节目
+No episodes available
+	没有可用的单集
+No downloaded episodes
+	没有已下载的单集
+Unsubscribe
+	取消订阅
+Unsubscribe?
+	取消订阅？
+Delete Download
+	删除下载
+Refresh List
+	刷新列表
+Refreshing...
+	正在刷新...
+Already refreshing...
+	已在刷新...
+Checking for new episodes...
+	正在检查新单集...
+Subscribing...
+	正在订阅...
+Subscribed!
+	已订阅！
+Unsubscribed
+	已取消订阅
+Marked as played
+	已标记为已播放
+Marked as unplayed
+	已标记为未播放
+Download deleted
+	下载已删除
+Download cancelled
+	下载已取消
+It could not be subscribed
+	无法订阅
+It could not be downloaded
+	无法下载
+It could not be played
+	无法播放
+It could not be saved on the SD card
+	无法保存到 SD 卡
+This episode is not there any more
+	这一集已不存在
+This file cannot be played
+	无法播放这个文件
+The podcast does not answer
+	播客没有响应
+The podcast was not found
+	没有找到这个播客
+Paused while the screen is off
+	屏幕关闭时已暂停
+Today
+	今天
+Yesterday
+	昨天
+%d days ago
+	%d 天前
+Last week
+	上周
+%d weeks ago
+	%d 周前
+%b %d
+	%m月%d日
+%b %d, %Y
+	%Y年%m月%d日
+
+# radio
+Radio
+	电台
+Stations
+	电台列表
+ON AIR
+	播出中
+ADDED
+	已添加
+Connecting
+	正在连接
+Loading
+	正在加载
+Stopped
+	已停止
+No connection
+	没有连接
+No stations saved
+	还没有保存电台
+Find some in a list of countries
+	从国家列表中查找
+No stations from here
+	这里没有电台
+They change now and then: MENU has a refresh
+	列表会不时变化：可在 MENU 中刷新
+The list of countries could not be loaded
+	无法加载国家列表
+Check the Wi-Fi and try again
+	请检查 Wi-Fi 后重试
+Nothing came back: check the Wi-Fi
+	没有收到数据，请检查 Wi-Fi
+The stations are from radio-browser.info
+	电台来自 radio-browser.info
+There is room for %d stations
+	最多可保存 %d 个电台
+Added: %s
+	已添加：%s
+Removed: %s
+	已移除：%s
+Remove this station?
+	移除这个电台？
+Add Stations
+	添加电台
+Delete Station
+	删除电台
+Your Own Stations
+	自定义电台
+This station cannot be played
+	无法播放这个电台
+This station does not answer
+	这个电台没有响应
+This station is off the air
+	这个电台已停播
+Off the air, or not for your country
+	已停播，或你所在的国家无法收听
+This station is encrypted
+	这个电台已加密
+This station sends nothing right now
+	这个电台目前没有信号
+The connection was lost
+	连接已断开
+The station has ended the stream
+	电台已结束播送
+This address is not a radio station
+	这个地址不是电台
+Your own stations
+	自定义电台
+With a computer
+	用电脑添加
+Open this file on the SD card, or make it:
+	在 SD 卡上打开或新建这个文件：
+Write one station a line:
+	每行写一个电台：
+Name|URL|Genre|Slogan
+	名称|网址|类型|简介
+For example
+	例如
+MP3, AAC and M3U8 streams play; 32 stations fit in.
+	支持 MP3、AAC 和 M3U8，最多 32 个电台。
+The genre and the slogan may be left out.
+	类型和简介可以省略。
+fmstream.org has the addresses of many stations.
+	fmstream.org 上有许多电台的地址。
+
+# settings
+Playback
+	播放
+Auto Screen Off
+	自动关闭屏幕
+The screen goes dark by itself while music plays
+	播放音乐时屏幕自动关闭
+Sleep Timer
+	睡眠定时
+The music stops and the device sleeps at %s
+	音乐将停止，设备将在 %s 休眠
+Sleep timer: %s
+	睡眠定时：%s
+Sleep timer off
+	睡眠定时已关闭
+min
+	分钟
+h
+	小时
+hour
+	小时
+hours
+	小时
+1 hour
+	1 小时
+%d hours
+	%d 小时
+%d h %d min
+	%d 小时 %d 分钟
+TURN OFF
+	关闭
+SET
+	设定
+%d min left
+	剩余 %d 分钟
+Fades the music out after this time, then lets the device sleep
+	到时间后音乐渐弱，然后设备休眠
+Music from a Phone
+	播放手机音乐
+An iPhone or a Mac on the same Wi-Fi can play here, by AirPlay, while this app is open
+	应用打开时，同一 Wi-Fi 下的 iPhone 或 Mac 可通过 AirPlay 在此播放
+Bluetooth is on, and the Wi-Fi is too slow with it: turn it off for this
+	蓝牙已打开，会使 Wi-Fi 过慢：请先关闭蓝牙
+On the iPhone: Control Centre, AirPlay, then the name of this device
+	在 iPhone 上：控制中心，AirPlay，然后选择本设备的名称
+FROM A PHONE
+	来自手机
+Music from a phone
+	手机音乐
+%s wants to play here
+	%s 想在这里播放
+After a yes it may always do so
+	同意后，以后都可以直接播放
+Keep Playing in Games
+	游戏中继续播放
+Leave the app with START: the player of NX Redux goes on with the song or station
+	按 START 退出应用：NX Redux 的播放器会继续播放歌曲或电台
+Power Mode
+	性能模式
+Performance
+	性能
+Balanced
+	均衡
+As smooth as it can be; uses more battery
+	尽可能流畅，耗电较多
+Saves battery, and is faster by itself when there is much to do
+	节省电量，需要时自动提速
+Look
+	外观
+Appearance
+	主题
+Light
+	浅色
+Dark
+	深色
+Of the menus and lists; the player takes the colours of the cover
+	用于菜单和列表；播放页使用封面的颜色
+Player Effects
+	播放页特效
+Low
+	低
+High
+	高
+How much glass and blur the player has. Off saves battery
+	播放页的玻璃和模糊效果。关闭可省电
+Visualizer Color
+	频谱颜色
+Its shape changes with L2 on the player
+	在播放页按 L2 切换样式
+Reduced Motion
+	减少动画
+Fewer things move; all else looks the same
+	减少移动效果，其他外观不变
+Bass Filter
+	低音过滤
+Takes out the deepest bass, which only makes a small speaker rattle
+	去除会让小扬声器产生杂音的极低音
+Soft Limiter
+	柔和限幅
+Mild
+	轻度
+Medium
+	中度
+Strong
+	强
+Softens the loudest peaks, so that loud songs do not crackle
+	柔化最响的峰值，避免大音量歌曲破音
+Sample Rate
+	采样率
+Device default
+	设备默认
+Follow source
+	跟随音源
+Follow source: a USB DAC gets each song as it was recorded, if it can
+	跟随音源：USB DAC 支持时，按歌曲原始采样率输出
+Between Songs
+	歌曲衔接
+No gap
+	无缝
+Crossfade
+	淡入淡出
+Beat match
+	节拍匹配
+The next song comes in on the beat of this one, where both have one; else they fade
+	下一首歌会踩着节拍进入；没有节拍时则淡入淡出
+This song fades while the next one comes in. Albums that go on stay whole
+	这首歌渐弱时下一首渐入。连续的专辑保持完整
+The next song begins right after this one
+	下一首歌紧接着开始
+Resampler Quality
+	重采样质量
+Fast
+	快速
+Best
+	最佳
+How finely the sound is converted; finer uses more battery. From the next song on
+	声音转换的精细程度，越精细越耗电。从下一首歌起生效
+Audio Buffer
+	音频缓冲
+More when the sound breaks up. From the next song on
+	声音断断续续时请调大。从下一首歌起生效
+DAC: a USB DAC works in the bottom port too, while this app is open
+	DAC：应用打开时，底部接口也可以使用 USB DAC
+It is charging. Unplug the charger, then plug in the DAC
+	正在充电。请先拔掉充电器，再插入 DAC
+Ready: plug in the DAC. For charging, set this back first
+	已就绪：请插入 DAC。充电前请先改回来
+%s is connected
+	%s 已连接
+The DAC
+	DAC
+The port does not switch on this system; it goes on charging
+	这个系统无法切换接口，将继续充电
+The bottom port is getting ready
+	底部接口正在准备
+Use the bottom port for a DAC?
+	将底部接口用于 DAC？
+Do not plug a charger into it meanwhile
+	期间请勿插入充电器
+The bottom USB-C port is for a DAC, not for charging
+	底部 USB-C 接口目前用于 DAC，不能充电
+Storage
+	存储
+Clear Album Art
+	清除专辑封面
+Deletes the covers that were fetched; they come again when they are needed
+	删除已下载的封面，需要时会重新下载
+Clear Lyrics
+	清除歌词
+Deletes the lyrics that were fetched; they come again when they are needed
+	删除已下载的歌词，需要时会重新下载
+Clear album art cache?
+	清除专辑封面缓存？
+Clear lyrics cache?
+	清除歌词缓存？
+Music and Downloads
+	音乐和下载
+How much room they take, and clearing them
+	查看占用空间并清理
+YouTube downloads
+	YouTube 下载
+Podcast downloads
+	播客下载
+Music library
+	音乐库
+Delete all of it: %s?
+	全部删除：%s？
+This cannot be undone
+	此操作无法撤销
+Update yt-dlp
+	更新 yt-dlp
+Saves from YouTube what the app cannot save itself, and sometimes has to be newer
+	用于保存应用自身无法保存的 YouTube 内容，有时需要更新
+Update yt-dlp?
+	更新 yt-dlp？
+Fetch yt-dlp?
+	下载 yt-dlp？
+It takes 40 MB on the card
+	将占用 SD 卡 40 MB
+Fetching yt-dlp...
+	正在下载 yt-dlp...
+Not here yet
+	尚未安装
+yt-dlp could not be fetched
+	无法下载 yt-dlp
+Updating yt-dlp...
+	正在更新 yt-dlp...
+Please wait
+	请稍候
+yt-dlp is %s
+	yt-dlp 版本：%s
+yt-dlp is up to date
+	yt-dlp 已是最新版本
+yt-dlp could not be updated
+	无法更新 yt-dlp
+
+# songs from the net
+Online
+	在线
+Up Next
+	接下来播放
+UP NEXT
+	接下来播放
+Go On With Songs Like This
+	继续播放相似歌曲
+Songs like this one come next
+	接下来播放相似歌曲
+Play Next
+	下一首播放
+It comes after this song
+	将在这首歌之后播放
+Nothing comes after this song
+	这首歌之后没有内容
+LOADING
+	加载中
+STREAMING
+	在线播放
+Any song, without downloading it
+	任何歌曲，无需下载
+What you listen to from the net stays here
+	听过的在线歌曲会留在这里
+Forget These Songs
+	清除这些歌曲
+Cancel the Download
+	取消下载
+Download
+	下载
+On the Card
+	本地
+Other words may help
+	换个关键词试试
+There was no answer
+	没有收到响应
+There is no network
+	没有网络
+The net may be slow just now
+	目前网络可能较慢
+Songs on the card are found without one
+	本地歌曲无需网络即可查找
+A song from the net needs the app
+	在线歌曲需要应用保持打开
+This song cannot be had now
+	目前无法获取这首歌
+It is in the library, under Downloaded
+	在音乐库的 Downloaded 文件夹中
+It is downloading; the music may go on
+	正在下载，音乐可以继续播放
+Shows
+	节目
+New Episodes
+	新单集
+The line broke: it goes on from there when you play it again
+	连接中断：再次播放时会从该处继续
+Looking for its captions...
+	正在查找字幕...
+This episode has no captions
+	这一集没有字幕
+This episode cannot be had now
+	目前无法获取这一集
+Nothing new
+	没有新内容
+What came out in the last weeks and was not heard yet is here
+	最近几周发布且尚未收听的单集会显示在这里
+Episodes play without that; downloaded ones do so without a network
+	无需下载也能播放；已下载的单集没有网络也能播放
+Search Podcasts and Channels
+	搜索播客和频道
+Do Not Download
+	不下载
+Mark as Unplayed
+	标记为未播放
+Mark as Played
+	标记为已播放
+Look for New Episodes
+	检查新单集
+FOLLOWED
+	已关注
+Shows and YouTube channels
+	节目和 YouTube 频道
+The receiver does not start. Turn this off and on again
+	接收器无法启动。请关闭后重新打开
+There is no room for another podcast
+	无法再添加更多播客
