@@ -15,7 +15,7 @@
 /* ------------------------------------------------------------- the device */
 
 /* The device's own chip, past the system's mixer, which would make 48 kHz and 16 bits of every song: when each song is to be
- * played as it is, nobody else is heard, and nothing is done for the small speaker, which only the way through the mixer has. */
+ * played as it is, and nobody else is heard. */
 static bool shares; /* from now on somebody else wants to be heard as well */
 
 void SoundOut_share(void) {
@@ -27,8 +27,7 @@ static bool has_chip(const AudioEngine* engine) {
 }
 
 static int own_chip(const SystemState* system) {
-	const bool for_speaker = system->output == OUTPUT_SPEAKER && (Settings_get(SET_BASS_FILTER) > 0 || Settings_limiterThreshold() > 0);
-	return Settings_get(SET_SOURCE_RATE) && !shares && !system->is_taken && !for_speaker ? system->chip : -1;
+	return Settings_get(SET_SOURCE_RATE) && !shares && !system->is_taken ? system->chip : -1;
 }
 
 void SoundOut_choose(AudioEngine* engine, int bits, bool of_file) {
