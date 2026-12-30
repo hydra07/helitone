@@ -92,7 +92,7 @@ void Folder_make(const char* path); /* and those above it */
 /* Of files that were fetched and can be again: how many bytes they are, and all of them away. *stop ends it: -1 */
 long Folder_bytes(const char* path, volatile bool* stop);
 void Folder_empty(const char* path);
-char* File_read(const char* path, size_t most);									/* a text, to be freed; NULL: it is not there, empty, or longer */
+char* File_read(const char* path, size_t most);									/* a text, to be freed, in UTF-8 whatever it was; NULL: it is not there, empty, or longer */
 bool File_write(const char* path, const char* text);							/* something that can be had again */
 bool File_fetch(const char* url, const char* path, volatile bool* should_stop); /* from the net; the same */
 /* Whatever is written is there whole, or it is still the old one: it is written beside that, and then takes its place.

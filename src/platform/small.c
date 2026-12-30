@@ -5,6 +5,7 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "nxav/old_text.h"
 #include "nxnet/http.h"
 
 #define FRESH_S 86400
@@ -75,7 +76,7 @@ char* File_read(const char* path, size_t most) {
 		return NULL;
 	}
 	text[got] = '\0';
-	return text;
+	return OldText_whole(text, got);
 }
 
 static const char* beside(const char* path, char* other, size_t size) {

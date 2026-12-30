@@ -14,6 +14,7 @@
 #include "nxui/app/ui_sprites.h"
 
 #define TEXT_DP 17
+#define MEANING_DP 12 /* the same in another language, under it */
 #define ROWS 14		  /* on the page or just outside it */
 #define PARTS 3		  /* rows of text one line may take */
 #define ANCHOR 0.36f  /* of the height: more of what comes than of what was */
@@ -33,6 +34,7 @@ typedef struct {
 	int start_ms, end_ms;
 	int line;  /* -1: a break */
 	int parts; /* rows of text, 0 while nobody has measured it */
+	bool meaning; /* and one under them */
 } Item;
 
 static Item* items;
@@ -62,8 +64,8 @@ static void load_items(void) {
 		if (!Lyrics_getLine(i, &line))
 			break;
 		if (!untimed && line.start_ms - silent_from >= (i ? BREAK_MS : INTRO_MS))
-			items[item_count++] = (Item){silent_from, line.start_ms, -1, 0};
-		items[item_count++] = (Item){line.start_ms, line.end_ms, i, 0};
+			items[item_count++] = (Item){silent_from, line.start_ms, -1, 0, false};
+		items[item_count++] = (Item){line.start_ms, line.end_ms, i, 0, line.meaning[0] != '\0'};
 		silent_from = sung_until(&line);
 	}
 }
@@ -100,6 +102,11 @@ static TTF_Font* text_font(void) {
 
 static int part_height(void) {
 	return TTF_FontHeight(text_font()) + DP(1);
+}
+
+static TTF_Font* meaning_font(void) {
+	TTF_Font* face = Text_size(DP(MEANING_DP));
+	return face ? face : font.small;
 }
 
 static const char* whole = ""; /* the line that is measured, for its parts have to be in one font */
@@ -217,6 +224,7 @@ static int parts_of(int item) {
 typedef struct {
 	int item;		   /* -1: free */
 	SDL_Surface* text; /* white; its texture is the sprite */
+	SDL_Surface* meaning;
 	int parts, widths[PARTS];
 	int words; /* with times: where each begins, in pixels, all parts in a row */
 	int word_x[LYRIC_WORDS_MAX], word_after[LYRIC_WORDS_MAX], word_length[LYRIC_WORDS_MAX];
@@ -241,11 +249,17 @@ static bool ticking;
 static int now_ms;
 static bool layout_due;
 
-static void row_free(Row* row) {
-	if (row->text) {
-		Gpu_drop(row->text);
-		SDL_FreeSurface(row->text);
+static void drop(SDL_Surface** picture) {
+	if (*picture) {
+		Gpu_drop(*picture);
+		SDL_FreeSurface(*picture);
 	}
+	*picture = NULL;
+}
+
+static void row_free(Row* row) {
+	drop(&row->text);
+	drop(&row->meaning);
 	memset(row, 0, sizeof(*row));
 	row->item = -1;
 }
@@ -271,7 +285,7 @@ static Row* row_of(int item) {
 static int height_of(int item) {
 	if (items[item].line < 0) /* a break takes room only while it lasts */
 		return item == focus ? DP(16) : 0;
-	return parts_of(item) * part_height();
+	return parts_of(item) * part_height() + (items[item].meaning ? TTF_FontHeight(meaning_font()) : 0);
 }
 
 static int gap_after(int item) {
@@ -304,6 +318,11 @@ static void paint(Row* row) {
 		}
 	for (int i = 0; i < PARTS; i++)
 		SDL_FreeSurface(rendered[i]);
+	if (line.meaning[0]) {
+		char fitted[sizeof(line.meaning)];
+		UITextFit_copy(meaning_font(), line.meaning, stage.w, fitted, sizeof(fitted));
+		row->meaning = Text_render(meaning_font(), fitted, white);
+	}
 	/* where each word begins */
 	row->words = 0;
 	for (int w = 0; w < line.word_count; w++) {
@@ -477,15 +496,8 @@ static bool move_row(Row* row, float dt) {
 /* ------------------------------------------------------------- sprites */
 
 static SDL_Surface* dot;		 /* one of the three */
-static SDL_Surface* bars[PARTS]; /* the glass under a browsed line, by its rows of text */
-
-static void drop(SDL_Surface** picture) {
-	if (*picture) {
-		Gpu_drop(*picture);
-		SDL_FreeSurface(*picture);
-	}
-	*picture = NULL;
-}
+#define BARS (PARTS * 2)
+static SDL_Surface* bars[BARS]; /* the glass under a browsed line, by its rows of text; and those with a meaning */
 
 /* A white shape with round corners, `alpha` strong and a little brighter at its top edge. */
 static SDL_Surface* rounded(int w, int h, float r, float alpha, float edge) {
@@ -562,6 +574,8 @@ static void list_line(const Row* row) {
 	const bool lit = row->item == focus && singing && browsed < 0 && !untimed;
 	/* what is not sung yet, under the light */
 	const bool half = lit && !is_through(row);
+	if (row->meaning)
+		add(row->meaning, NULL, stage.x, y + row->parts * part_height(), row->meaning->w, row->meaning->h, lit ? 0.72f : row->light * 0.72f);
 	if (half && row->words > 0) {
 		list_words(row, y);
 		return;
@@ -593,8 +607,8 @@ static void list_sprites(void) {
 		return;
 	/* The glass stays where it is and the lines glide under it. */
 	if (bar_light > 0.01f && focus >= 0 && items[focus].line >= 0) {
-		const int parts = parts_of(focus), pad = DP(5), h = parts * part_height() + pad * 2;
-		SDL_Surface** bar = &bars[parts - 1];
+		const int pad = DP(5), h = height_of(focus) + pad * 2;
+		SDL_Surface** bar = &bars[parts_of(focus) - 1 + (items[focus].meaning ? PARTS : 0)];
 		if (!*bar)
 			*bar = rounded(stage.w + pad * 2, h, (float)DP(11), 30.0f, 34.0f);
 		if (*bar)
@@ -621,7 +635,7 @@ void LyricsStage_place(SDL_Rect area) {
 	if (area.w != stage.w) { /* the lines break elsewhere */
 		free_rows();
 		version = UINT64_MAX;
-		for (int i = 0; i < PARTS; i++)
+		for (int i = 0; i < BARS; i++)
 			drop(&bars[i]);
 	}
 	layout_due = layout_due || area.h != stage.h;
@@ -780,6 +794,6 @@ void LyricsStage_clear(void) {
 	bar_light = 0.0f;
 	shown = 0.0f;
 	drop(&dot);
-	for (int i = 0; i < PARTS; i++)
+	for (int i = 0; i < BARS; i++)
 		drop(&bars[i]);
 }

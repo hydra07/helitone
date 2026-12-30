@@ -11,6 +11,7 @@
 #include "folder.h"
 #include "online_song.h"
 #include "player.h"
+#include "nxav/old_text.h"
 
 #define ENDING ".m3u"
 #define LARGEST (4 << 20)
@@ -40,7 +41,7 @@ static char* read_all(const char* path) {
 		text[have] = '\0';
 	}
 	fclose(file);
-	return text;
+	return OldText_whole(text, have);
 }
 
 /* Goes from song to song in it. A song is a line with where it is; before that there may be one with what it is called. */
