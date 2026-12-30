@@ -1,4 +1,5 @@
 #include "lyrics.h"
+#include "lyrics_near.h"
 
 #include <pthread.h>
 #include <string.h>
@@ -43,9 +44,10 @@ typedef struct {
 } Search;
 
 typedef struct {
-	LyricLine* lines;
+	LyricLine* lines; /* room for LINES_MOST */
 	int count;
 	LyricsState state;
+	int worth;
 } Found;
 
 static bool is_light(void) {
@@ -80,42 +82,67 @@ static void keep(const char* path, const char* text) {
 
 /* True when the text says something: lines, or that there is nothing to sing. */
 static bool use_text(const Search* s, const char* text, bool trust_times, Found* found) {
+	found->count = found->worth = 0;
+	found->state = LYRICS_NONE;
 	if (!text)
 		return false;
 	if (!strncmp(text, LRC_INSTRUMENTAL, strlen(LRC_INSTRUMENTAL))) {
-		found->count = 0;
 		found->state = LYRICS_INSTRUMENTAL;
+		found->worth = 1;
 		return true;
 	}
 	bool timed = false;
 	found->count = Lrc_parse(text, found->lines, LINES_MOST, s->duration_sec * 1000, &timed);
-	found->state = timed && trust_times ? LYRICS_TIMED : LYRICS_PLAIN;
+	found->state = !found->count ? LYRICS_NONE : timed && trust_times ? LYRICS_TIMED
+																	  : LYRICS_PLAIN;
+	found->worth = Lrc_worth(found->lines, found->count, found->state == LYRICS_TIMED, s->duration_sec * 1000);
 	return found->count > 0;
 }
 
-/* song.lrc beside song.mp3 */
-static bool from_file(const Search* s, Found* found) {
-	static const char* const endings[] = {".lrc", ".LRC"};
-	char path[520];
-	const char* ending = strrchr(Folder_nameOf(s->path), '.');
-	for (int i = 0; ending && i < 2; i++) {
-		snprintf(path, sizeof(path), "%.*s%s", (int)(ending - s->path), s->path, endings[i]);
-		char* text = File_read(path, TEXT_MOST);
-		const bool fine = use_text(s, text, true, found);
-		free(text);
-		if (fine)
-			return true;
-	}
-	return false;
+/*
+ * Which words are seen. All that is on the card is looked at, and the one that is worth most wins (Lrc_worth): word by word
+ * before line by line before no times at all. Of two that are worth the same the nearer one: a file called like the song,
+ * one called like its title, what is in the song's own file, what was kept from the database.
+ *
+ * What somebody has put on the card is never taken away for something else: from the database only the same words with better
+ * times may take its place (is_same), and then with the meanings of the one it replaces.
+ */
+#define NEAR_FILE 30 /* added to its worth */
+#define NEAR_NAME 20
+#define NEAR_TAGS 10
+#define SAME_SONG 60 /* of a hundred lines */
+
+/* Into `best` if it is better; the two change places, for each has room of its own. */
+static bool offer(Found* best, Found* other, int nearness) {
+	if (!other->worth || other->worth + nearness <= best->worth)
+		return false;
+	const Found was = *best;
+	*best = *other;
+	best->worth += nearness;
+	*other = was;
+	return true;
 }
 
-static bool from_tags(const Search* s, Found* found) {
+static bool is_same(const Found* one, const Found* other) {
+	return Lrc_alike(one->lines, one->count, other->lines, other->count, one->state == LYRICS_TIMED && other->state == LYRICS_TIMED) >= SAME_SONG;
+}
+
+/* song.lrc beside song.mp3, or whatever it is called there; and what the song's file has in it */
+static void from_card(const Search* s, Found* best, Found* other) {
+	LyricsNear files[LYRICS_NEAR_MOST];
 	MediaTags tags;
-	const bool ok = s->path[0] && MediaTags_read(s->path, MEDIA_TAGS_LYRICS, &tags) &&
-					use_text(s, tags.lyrics, true, found);
-	if (s->path[0])
-		MediaTags_free(&tags);
-	return ok;
+	if (!s->path[0])
+		return;
+	const int count = LyricsNear_find(s->path, s->artist, s->title, files, LYRICS_NEAR_MOST);
+	for (int i = 0; i < count; i++) {
+		char* text = File_read(files[i].path, TEXT_MOST);
+		if (use_text(s, text, true, other))
+			(void)offer(best, other, files[i].fits == 100 ? NEAR_FILE : NEAR_NAME);
+		free(text);
+	}
+	if (MediaTags_read(s->path, MEDIA_TAGS_LYRICS, &tags) && use_text(s, tags.lyrics, true, other))
+		(void)offer(best, other, NEAR_TAGS);
+	MediaTags_free(&tags);
 }
 
 /* `known` comes back true when the database was asked lately, whatever it had; `by_line` when this has
@@ -135,6 +162,7 @@ static bool from_cache(const Search* s, const char* cache_path, bool* known, boo
 	const time_t age = time(NULL) - st.st_mtime;
 	*by_line = ok && found->state != LYRICS_INSTRUMENTAL && !Lrc_hasWords(found->lines, found->count) &&
 			   (strncmp(text, ASKED_FOR_WORDS, strlen(ASKED_FOR_WORDS)) != 0 || age > WORDS_AGAIN_S);
+	*known = ok && !*by_line;
 	free(text);
 	return ok;
 }
@@ -250,34 +278,53 @@ static void name_it(Search* s) {
 		SongName_trim(s->title);
 }
 
+/* What the database has, now or kept from the last time, beside what was found on the card: `best` is that, or nothing. */
+static bool take_theirs(Found* best, Found* theirs, bool from_the_card) {
+	if (!from_the_card)
+		return offer(best, theirs, 0);
+	if (theirs->state != LYRICS_TIMED || theirs->worth <= best->worth || !is_same(best, theirs))
+		return false;
+	Lrc_lendMeanings(theirs->lines, theirs->count, best->lines, best->count);
+	best->worth = 0;
+	return offer(best, theirs, 0);
+}
+
+static void tell(const Search* s, const Found* best) {
+	if (!s->ahead) {
+		publish(s, best);
+	} else if (best->worth) {
+		pthread_mutex_lock(&lock);
+		remember_singing(s->path, best);
+		pthread_mutex_unlock(&lock);
+	}
+}
+
 static void* run(void* data) {
 	Search* s = data;
 	char kept[200];
 	bool asked_lately = false, by_line = false;
-	Found found = {.lines = malloc(sizeof(LyricLine) * LINES_MOST)};
+	Found best = {.lines = malloc(sizeof(LyricLine) * LINES_MOST)}, other = {.lines = malloc(sizeof(LyricLine) * LINES_MOST)};
 	Thread_inBackground();
-	if (found.lines && (s->ahead || still_wanted(s))) {
+	if (best.lines && other.lines && (s->ahead || still_wanted(s))) {
 		if (s->ahead)
 			name_it(s);
 		kept_file(s, kept, sizeof(kept));
-		const bool here = !OnlineSong_is(s->path) && (from_file(s, &found) || from_tags(s, &found));
-		bool fine = here || from_cache(s, kept, &asked_lately, &by_line, &found);
-		if (!fine && !asked_lately && still_wanted(s) && !(s->ahead && s->duration_sec < 1))
-			fine = from_database(s, kept, false, &found);
-		if (!fine)
-			found.count = 0, found.state = LYRICS_NONE;
-		if (!s->ahead)
-			publish(s, &found);
-		else if (fine) {
-			pthread_mutex_lock(&lock);
-			remember_singing(s->path, &found);
-			pthread_mutex_unlock(&lock);
-		}
-		/* they are seen already; when the database knows more by now, they change to that */
-		if (!s->ahead && fine && by_line && still_wanted(s) && from_database(s, kept, true, &found) && Lrc_hasWords(found.lines, found.count))
-			publish(s, &found);
+		if (!OnlineSong_is(s->path))
+			from_card(s, &best, &other);
+		const bool from_the_card = best.worth > 0;
+		if (from_cache(s, kept, &asked_lately, &by_line, &other))
+			(void)take_theirs(&best, &other, from_the_card);
+		/* What there is is seen at once; when the database knows better, it changes to that. */
+		if (best.worth)
+			tell(s, &best);
+		const bool enough = best.state == LYRICS_INSTRUMENTAL || Lrc_hasWords(best.lines, best.count) || asked_lately;
+		const bool may_ask = !enough && still_wanted(s) && !(s->ahead && (s->duration_sec < 1 || best.worth));
+		const bool better = may_ask && from_database(s, kept, by_line, &other) && take_theirs(&best, &other, from_the_card);
+		if (better || !best.worth)
+			tell(s, &best);
 	}
-	free(found.lines);
+	free(best.lines);
+	free(other.lines);
 	free(s);
 	return NULL;
 }

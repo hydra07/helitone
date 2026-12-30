@@ -32,8 +32,8 @@ static const SDL_Color white = {255, 255, 255, 255};
 /* A line, or a break between two of them. */
 typedef struct {
 	int start_ms, end_ms;
-	int line;  /* -1: a break */
-	int parts; /* rows of text, 0 while nobody has measured it */
+	int line;	  /* -1: a break */
+	int parts;	  /* rows of text, 0 while nobody has measured it */
 	bool meaning; /* and one under them */
 } Item;
 
@@ -495,7 +495,7 @@ static bool move_row(Row* row, float dt) {
 
 /* ------------------------------------------------------------- sprites */
 
-static SDL_Surface* dot;		 /* one of the three */
+static SDL_Surface* dot; /* one of the three */
 #define BARS (PARTS * 2)
 static SDL_Surface* bars[BARS]; /* the glass under a browsed line, by its rows of text; and those with a meaning */
 
