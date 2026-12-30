@@ -47,7 +47,7 @@ Turn on **Beat match** and one song rolls into the next like in a DJ set. Or lea
 
 ## And it knows it lives on a handheld
 
-- **Keep playing in games.** Leave the app, start a game, and your music comes along. (With NX Redux.)
+- **Keep playing in games.** Leave the app, start a game, and your music comes along.
 - **Screen off, music on.** One button.
 - **Fall asleep to it.** The sleep timer fades the music out, then the handheld sleeps too.
 - **Plug in a USB DAC** and hear your FLACs in 24 bits.
@@ -59,19 +59,43 @@ Japanese and Korean, too.
 
 ## Get it
 
-| | [NX Redux](https://github.com/nx-redux/nx-handheld) | [NextUI](https://nextui.loveretro.games) |
-|---|:---:|:---:|
-| TrimUI Brick | ✓ | beta |
-| TrimUI Brick Pro, Smart Pro, Smart Pro S | beta | beta |
-| Anbernic RG28XX, RG34XX, RG35XX, RG40XX, RG CubeXX, RG SP (H700) | | beta |
-
-Beta: it is made for it, but nobody has tried it on a real one yet. [Tell me](https://github.com/hydra07/helitone/issues) how it goes.
+For **[NX Redux](https://github.com/nx-redux/nx-handheld)** 2.1 or newer, on the TrimUI **Brick**, **Brick Pro**, **Smart Pro** and **Smart Pro S**.
 
 1. Download **[Helitone.pak.zip](https://github.com/hydra07/helitone/releases/latest/download/Helitone.pak.zip)**.
-2. Unzip it on your SD card:
-   - NX Redux: into `Tools`
-   - NextUI: into `Tools/tg5040`, on a Smart Pro S into `Tools/tg5050`, on an Anbernic into `Tools/h700`
-3. Open **Tools > Helitone** and press play.
+2. Switch the handheld off and put its SD card into your computer.
+3. Unzip the file into the folder **`Tools`** of the card. It has to look like this:
+
+   ```
+   SD card
+   └─ Tools
+      └─ Helitone.pak
+         ├─ launch.sh
+         ├─ helitone.elf
+         └─ ...
+   ```
+
+   A `Helitone.pak` inside another `Helitone.pak` is one too many.
+4. Your songs go into the folder **`Music`** of the card, in folders as you like.
+5. Card back in, switch on, and open **Tools > Helitone**.
+
+> **0.9.0 is a beta.** It has been tested on a computer, not on a handheld yet. If something is wrong on yours, please
+> [tell me](https://github.com/hydra07/helitone/issues), with the name of the device. To be rid of it, delete `Helitone.pak`.
+
+<details>
+<summary><b>Update, remove, and when it does not start</b></summary>
+<br>
+
+**Update:** delete the old `Helitone.pak` and put the new one there. Playlists, stations and settings stay: they are in another folder.
+
+**Remove:** delete `Tools/Helitone.pak`. For its settings and playlists too, delete `.userdata/shared/helitone` (a hidden folder).
+
+**It is not in Tools:** the folder has to be called `Helitone.pak`, not `Helitone.pak-1` or `Helitone`, and lie right in `Tools`.
+
+**It closes at once:** switch on *Debug logging* in the settings of NX Redux, open Helitone once more, and send me the file
+`.userdata/tg5040/logs/helitone.txt` from the card (`tg5050` on a Smart Pro S).
+
+**NextUI, and Anbernic's with the H700:** they come next.
+</details>
 
 Stations, podcasts and playlists from NX Redux's own music player are there from the first start.
 
@@ -98,7 +122,7 @@ Stations, podcasts and playlists from NX Redux's own music player are there from
 
 **Does it need Wi-Fi?** Not for the songs on your card.
 
-**How do I keep music on while I play?** Settings > Keep Playing in Games, with NX Redux. It works for songs on your card and for radio.
+**How do I keep music on while I play?** Settings > Keep Playing in Games. It works for songs on your card and for radio.
 
 **Can I change it, or translate it?** Yes. The app's code is here, and [one command builds it](BUILDING.md). It is free on as many handhelds as you like, but please do not put up copies of it elsewhere.
 </details>
@@ -106,5 +130,5 @@ Stations, podcasts and playlists from NX Redux's own music player are there from
 <br>
 
 <p align="center">
-  <sub><a href="CHANGES.md">What is new</a> · <a href="BUILDING.md">Build it yourself</a> · <a href="LICENSE.txt">Licence</a> · Not made by or connected with TrimUI, Anbernic, NX Redux, NextUI or Apple · Music in the demo: omfgdude, CC0</sub>
+  <sub><a href="CHANGES.md">What is new</a> · <a href="BUILDING.md">Build it yourself</a> · <a href="NOTICE.txt">Made with</a> · Not made by or connected with TrimUI, Anbernic, NX Redux, NextUI or Apple · Music in the demo: omfgdude, CC0</sub>
 </p>

@@ -1,0 +1,19 @@
+Helitone, copyright (c) 2026 hydra07. It is free to use on as many devices of yours as you like.
+
+What is of others keeps its own licence, and nothing here takes away what that licence allows you: all of them are in the
+folders "licenses" and "airplay/licenses".
+- Compiled into the app: Mbed TLS and Sonic (Apache-2.0), Opus, opusfile, libogg and KISS FFT (BSD-3-Clause), dr_libs
+  and stb_vorbis (public domain), minimp4 (CC0-1.0), parson and yxml (MIT), the icons of Lucide (ISC), and to decode AAC
+  the Fraunhofer FDK AAC Codec Library for Android (its own licence, in "licenses"; its source: github.com/mstorsjo/fdk-aac, 2.0.3).
+- A typeface beside it, for letters the system's has not: made from Noto Sans SC and KR (OFL-1.1).
+- Programs of their own beside it, which it starts and talks to: nx-bridge (GPL-3.0-only), and for AirPlay
+  nqptp (GPL-2.0-only) and shairport-sync (MIT; FFmpeg, libplist and libconfig in it are under the LGPL-2.1). You may change
+  and give on these as their licences say. Their source, and how they were built, goes with each release
+  on Helitone's page, as Helitone-sources.zip.
+
+What you listen to or save with it is between you and whoever has the rights to it, and the terms of the service it is from.
+Helitone is not made, checked or supported by TrimUI, Anbernic, NX Redux, NextUI, Apple, Google or any other service it can talk to; their names
+belong to them.
+
+It comes as it is, without any warranty, and the author is not liable for damage that comes of using it, as far as the law
+allows that.
