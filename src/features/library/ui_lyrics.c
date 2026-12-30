@@ -6,17 +6,18 @@
 #include <string.h>
 
 #include "platform/platform.h"
+#include "line_break.h"
 #include "lyrics.h"
 #include "page.h"
 #include "settings.h"
 #include "nxui/app/ui_player_layers.h"
-#include "nxui/app/ui_text_fit.h"
 #include "nxui/app/ui_sprites.h"
 
 #define TEXT_DP 17
 #define MEANING_DP 12 /* the same in another language, under it */
 #define ROWS 14		  /* on the page or just outside it */
 #define PARTS 3		  /* rows of text one line may take */
+#define MEANINGS 2	  /* and its meaning */
 #define ANCHOR 0.36f  /* of the height: more of what comes than of what was */
 #define INTRO_MS 4000 /* silence worth counting down */
 #define BREAK_MS 6500
@@ -34,7 +35,7 @@ typedef struct {
 	int start_ms, end_ms;
 	int line;	  /* -1: a break */
 	int parts;	  /* rows of text, 0 while nobody has measured it */
-	bool meaning; /* and one under them */
+	int meanings; /* and under them */
 } Item;
 
 static Item* items;
@@ -64,8 +65,8 @@ static void load_items(void) {
 		if (!Lyrics_getLine(i, &line))
 			break;
 		if (!untimed && line.start_ms - silent_from >= (i ? BREAK_MS : INTRO_MS))
-			items[item_count++] = (Item){silent_from, line.start_ms, -1, 0, false};
-		items[item_count++] = (Item){line.start_ms, line.end_ms, i, 0, line.meaning[0] != '\0'};
+			items[item_count++] = (Item){silent_from, line.start_ms, -1, 0, 0};
+		items[item_count++] = (Item){line.start_ms, line.end_ms, i, 0, 0};
 		silent_from = sung_until(&line);
 	}
 }
@@ -110,112 +111,33 @@ static TTF_Font* meaning_font(void) {
 }
 
 static const char* whole = ""; /* the line that is measured, for its parts have to be in one font */
+static TTF_Font* measured;
 
 static int width_of(const char* text, size_t length) {
 	char part[sizeof(((LyricLine*)0)->text)];
 	memcpy(part, text, length);
 	part[length] = '\0';
-	return length ? Text_widthOfPart(text_font(), whole, part) : 0;
+	return length ? Text_widthOfPart(measured, whole, part) : 0;
 }
 
-typedef struct {
-	int from, to;
-} Part;
-
-/* What a line can be broken between: words, or single characters of a script that
- * writes none. `gap` is the space before it. */
-typedef struct {
-	int from, to, width, gap;
-} Word;
-
-#define WORDS_MAX 96
-
-static int split_words(const char* text, Word words[WORDS_MAX]) {
+static int break_text(TTF_Font* face, const char* text, LinePart* parts, int most) {
 	whole = text;
-	const int space = width_of("n n", 3) - width_of("nn", 2);
-	int count = 0, gap = 0;
-	for (int at = 0; text[at] && count < WORDS_MAX;) {
-		if (text[at] == ' ') {
-			gap = space;
-			at++;
-			continue;
-		}
-		int to = at;
-		while (text[to] && text[to] != ' ') {
-			const unsigned char lead = (unsigned char)text[to];
-			int next = to + 1;
-			while (((unsigned char)text[next] & 0xC0) == 0x80)
-				next++;
-			const bool alone = lead >= 0xE2 && !(lead == 0xE2 && (unsigned char)text[to + 1] < 0xBA);
-			if (alone && to > at)
-				break; /* the word before it */
-			to = next;
-			if (alone)
-				break;
-		}
-		int width = width_of(text + at, (size_t)(to - at));
-		while (width > stage.w && to > at + 1) { /* longer than the page: as much as fits */
-			char fitted[sizeof(((LyricLine*)0)->text) + 4];
-			const int some = (int)UITextFit_prefix(text_font(), text + at, stage.w, "", fitted, sizeof(fitted));
-			if (some <= 0 || at + some >= to)
-				break;
-			to = at + some;
-			width = width_of(text + at, (size_t)some);
-		}
-		words[count++] = (Word){at, to, width, gap};
-		gap = 0;
-		at = to;
-	}
-	return count;
+	measured = face;
+	return LineBreak_rows(text, stage.w, width_of, parts, most);
 }
 
-/* The words into parts no wider than `width`; how many that takes. */
-static int fill_parts(const Word* words, int count, int width, Part parts[PARTS]) {
-	int n = 0, filled = 0;
-	for (int i = 0; i < count; i++) {
-		if (n == 0 || filled + words[i].gap + words[i].width > width) {
-			if (n < PARTS)
-				parts[n] = (Part){words[i].from, words[i].to};
-			n++;
-			filled = words[i].width;
-		} else {
-			filled += words[i].gap + words[i].width;
-			if (n <= PARTS)
-				parts[n - 1].to = words[i].to;
-		}
-	}
-	return n;
-}
-
-/* Breaks a line where it has to be broken, into parts of about the same length: no
- * word is left alone on a row of its own. */
-static int break_text(const char* text, Part parts[PARTS]) {
-	Word words[WORDS_MAX];
-	const int count = split_words(text, words);
-	const int needed = fill_parts(words, count, stage.w, parts);
-	if (needed > 1 && needed <= PARTS) {
-		int narrow = stage.w / 3, wide = stage.w;
-		while (wide - narrow > 4) {
-			const int middle = (narrow + wide) / 2;
-			if (fill_parts(words, count, middle, parts) > needed)
-				narrow = middle;
-			else
-				wide = middle;
-		}
-		(void)fill_parts(words, count, wide, parts);
-	}
-	return needed < PARTS ? needed : PARTS;
-}
-
-static int parts_of(int item) {
+/* How many rows it takes, with its meaning: from when it is first asked for */
+static const Item* measure(int item) {
 	Item* i = &items[item];
 	if (i->line >= 0 && i->parts == 0) {
-		LyricLine line;
-		Part parts[PARTS];
-		i->parts = Lyrics_getLine(i->line, &line) ? break_text(line.text, parts) : 0;
+		LyricLine line = {0};
+		LinePart parts[PARTS];
+		const bool there = Lyrics_getLine(i->line, &line);
+		i->parts = there ? break_text(text_font(), line.text, parts, PARTS) : 1;
 		i->parts = i->parts < 1 ? 1 : i->parts;
+		i->meanings = there ? break_text(meaning_font(), line.meaning, parts, MEANINGS) : 0;
 	}
-	return i->parts;
+	return i;
 }
 
 /* ------------------------------------------------------------- the page */
@@ -285,44 +207,50 @@ static Row* row_of(int item) {
 static int height_of(int item) {
 	if (items[item].line < 0) /* a break takes room only while it lasts */
 		return item == focus ? DP(16) : 0;
-	return parts_of(item) * part_height() + (items[item].meaning ? TTF_FontHeight(meaning_font()) : 0);
+	const Item* i = measure(item);
+	return i->parts * part_height() + i->meanings * TTF_FontHeight(meaning_font());
 }
 
 static int gap_after(int item) {
 	return height_of(item) > 0 ? DP(10) : 0;
 }
 
+/* A text in its rows as one picture; `widths` of them */
+static SDL_Surface* painted(TTF_Font* face, const char* text, int height, const LinePart* parts, int count, int widths[PARTS]) {
+	SDL_Surface* rendered[PARTS] = {NULL};
+	int width = 1;
+	for (int i = 0; i < count; i++) {
+		char part[sizeof(((LyricLine*)0)->text)];
+		const size_t length = (size_t)(parts[i].to - parts[i].from);
+		memcpy(part, text + parts[i].from, length);
+		part[length] = '\0';
+		rendered[i] = Text_renderPart(face, text, part, white);
+		widths[i] = rendered[i] ? rendered[i]->w : 0;
+		width = widths[i] > width ? widths[i] : width;
+	}
+	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, width, height * (count > 0 ? count : 1), 32, SDL_PIXELFORMAT_ARGB8888);
+	for (int i = 0; i < count; i++) {
+		if (rendered[i] && s) {
+			SDL_SetSurfaceBlendMode(rendered[i], SDL_BLENDMODE_NONE);
+			SDL_BlitSurface(rendered[i], NULL, s, &(SDL_Rect){0, i * height, 0, 0});
+		}
+		SDL_FreeSurface(rendered[i]);
+	}
+	return s;
+}
+
 static void paint(Row* row) {
 	LyricLine line;
-	Part parts[PARTS];
-	SDL_Surface* rendered[PARTS] = {NULL};
+	LinePart parts[PARTS];
 	if (row->text || items[row->item].line < 0 || !Lyrics_getLine(items[row->item].line, &line))
 		return;
-	row->parts = break_text(line.text, parts);
-	int width = 1;
-	for (int i = 0; i < row->parts; i++) {
-		char text[sizeof(line.text)];
-		const int length = parts[i].to - parts[i].from;
-		memcpy(text, line.text + parts[i].from, (size_t)length);
-		text[length] = '\0';
-		rendered[i] = Text_renderPart(text_font(), line.text, text, white);
-		row->widths[i] = rendered[i] ? rendered[i]->w : 0;
-		width = row->widths[i] > width ? row->widths[i] : width;
-	}
-	row->text = SDL_CreateRGBSurfaceWithFormat(0, width, part_height() * (row->parts > 0 ? row->parts : 1),
-											   32, SDL_PIXELFORMAT_ARGB8888);
-	for (int i = 0; i < row->parts; i++)
-		if (rendered[i] && row->text) {
-			SDL_SetSurfaceBlendMode(rendered[i], SDL_BLENDMODE_NONE);
-			SDL_BlitSurface(rendered[i], NULL, row->text, &(SDL_Rect){0, i * part_height(), 0, 0});
-		}
-	for (int i = 0; i < PARTS; i++)
-		SDL_FreeSurface(rendered[i]);
 	if (line.meaning[0]) {
-		char fitted[sizeof(line.meaning)];
-		UITextFit_copy(meaning_font(), line.meaning, stage.w, fitted, sizeof(fitted));
-		row->meaning = Text_render(meaning_font(), fitted, white);
+		int widths[PARTS];
+		const int count = break_text(meaning_font(), line.meaning, parts, MEANINGS);
+		row->meaning = count ? painted(meaning_font(), line.meaning, TTF_FontHeight(meaning_font()), parts, count, widths) : NULL;
 	}
+	row->parts = break_text(text_font(), line.text, parts, PARTS);
+	row->text = painted(text_font(), line.text, part_height(), parts, row->parts, row->widths);
 	/* where each word begins */
 	row->words = 0;
 	for (int w = 0; w < line.word_count; w++) {
@@ -496,7 +424,7 @@ static bool move_row(Row* row, float dt) {
 /* ------------------------------------------------------------- sprites */
 
 static SDL_Surface* dot; /* one of the three */
-#define BARS (PARTS * 2)
+#define BARS (PARTS * (MEANINGS + 1))
 static SDL_Surface* bars[BARS]; /* the glass under a browsed line, by its rows of text; and those with a meaning */
 
 /* A white shape with round corners, `alpha` strong and a little brighter at its top edge. */
@@ -608,7 +536,7 @@ static void list_sprites(void) {
 	/* The glass stays where it is and the lines glide under it. */
 	if (bar_light > 0.01f && focus >= 0 && items[focus].line >= 0) {
 		const int pad = DP(5), h = height_of(focus) + pad * 2;
-		SDL_Surface** bar = &bars[parts_of(focus) - 1 + (items[focus].meaning ? PARTS : 0)];
+		SDL_Surface** bar = &bars[items[focus].parts - 1 + items[focus].meanings * PARTS];
 		if (!*bar)
 			*bar = rounded(stage.w + pad * 2, h, (float)DP(11), 30.0f, 34.0f);
 		if (*bar)
