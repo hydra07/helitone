@@ -156,8 +156,6 @@ static int menu_of(MenuItem* items, int most) {
 	if (!PlaybackService_readSnapshot(PlaybackService_global(), &now) || now.source != PLAYBACK_SOURCE_LOCAL)
 		return 0;
 	Page_addChoiceOf(items, &count, most, "Up Next", MENU_QUEUE);
-	if (now.secondary_title[0])
-		Page_addChoiceOf(items, &count, most, "More by This Singer", MENU_SINGER);
 	if (OnlineSong_is(now.uri)) {
 		OnlineRows_menu(now.uri, items, &count, most);
 	} else {
@@ -165,6 +163,8 @@ static int menu_of(MenuItem* items, int most) {
 			Page_addChoiceOf(items, &count, most, "Go On With Songs Like This", MENU_ALIKE);
 		Page_addChoiceOf(items, &count, most, "Add to Playlist", MENU_LIST);
 	}
+	if (now.secondary_title[0])
+		Page_addChoiceOf(items, &count, most, "More by This Singer", MENU_SINGER);
 	Page_addChoiceOf(items, &count, most, "Playback Controls", CHOICE_BUTTONS);
 	return count;
 }
