@@ -34,6 +34,7 @@ static const struct {
 	[SET_PORT_DAC] = {"usb_port_dac", 0, 2, {0, 1}, {N_("Charging"), "DAC"}},
 	[SET_KEEP_PLAYING] = {"keep_playing", 0, 2, {0, 1}, {N_("Off"), N_("On")}},
 	[SET_PHONE] = {"phone", 0, 2, {0, 1}, {N_("Off"), N_("On")}},
+	[SET_WIFI_RESTS] = {"wifi_rests", 0, 2, {0, 1}, {N_("Off"), N_("On")}},
 };
 
 static int places[SETTINGS]; /* which one of its values each has */

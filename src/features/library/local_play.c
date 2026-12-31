@@ -1,4 +1,5 @@
 #include "local_play.h"
+#include "ahead.h"
 
 #include <pthread.h>
 #include <string.h>
@@ -11,13 +12,16 @@
 #include "news.h"
 #include "page.h"
 #include "online.h"
+#include "goes_with.h"
 #include "online_song.h"
 #include "player.h"
 #include "player_seek.h"
 #include "playlist_file.h"
 #include "settings.h"
 #include "spectrum.h"
+#include "wifi_rest.h"
 #include "nxav/cue_sheet.h"
+#include "nxnet/net_file.h"
 #include "nxui/app/ui_language.h"
 #include "playback/playback_service.h"
 
@@ -112,6 +116,18 @@ static void remember_heard(const char* path) {
 	snprintf(play.heard[play.heard_count++], sizeof(play.heard[0]), "%s", path);
 }
 
+/* How far the song that plays has come, as it was seen last: once it is left nobody can say any more. */
+static struct {
+	char path[512];
+	float part;
+} heard_of;
+
+static void song_left(void) {
+	if (heard_of.path[0])
+		GoesWith_left(heard_of.path, heard_of.part);
+	heard_of.path[0] = '\0';
+}
+
 /* Opens it here and now, and plays it. With several skips in a row each one moves the place in the queue, but only the
  * last one is opened, and one that has been replaced already makes no sound. Nothing for the eye belongs in here: this
  * happens in the dark as well.
@@ -135,6 +151,7 @@ static bool open_song(const char* of_the_queue, int position_ms, bool goes_back)
 		return false;
 	if (play.path[0] && !goes_back && strcmp(play.path, path) != 0)
 		remember_heard(play.path);
+	song_left();
 	snprintf(play.path, sizeof(play.path), "%s", path);
 	Player_play();
 	PlaybackService_setActiveSource(service, PLAYBACK_SOURCE_LOCAL);
@@ -247,6 +264,7 @@ bool LocalPlay_online(const char* path, int position_ms) {
 	lock();
 	const bool there = take_songs(&song, 1, 0);
 	made_of("", "", true);
+	GoesWith_begin(path);
 	return finish(there && begin(position_ms), path);
 }
 
@@ -501,7 +519,7 @@ int LocalPlay_queue(QueueSong* songs, int most, int* now) {
 int LocalPlay_comesNext(QueueSong* songs, int* index, int most) {
 	int count = 0;
 	lock();
-	for (const int known = play.shuffle && most > 1 ? 1 : most; count < known; count++) {
+	for (; count < most; count++) {
 		index[count] = Queue_look(&play.queue, count + 1, play.shuffle);
 		if (index[count] < 0)
 			break;
@@ -551,6 +569,18 @@ bool LocalPlay_addNext(const char* path, const char* name) {
 	return added;
 }
 
+/* What is fetched ahead in the dark: fetch_ahead() */
+static struct {
+	Ahead plan;
+	uint32_t silent_since; /* 0: the net answers */
+	int lasts_s;		   /* so long there is music without it */
+	bool wants;			   /* something is to be fetched now or soon */
+} ahead;
+
+bool LocalPlay_wantsNet(void) {
+	return __atomic_load_n(&ahead.wants, __ATOMIC_ACQUIRE);
+}
+
 /* ------------------------------------------------------------- songs that go with this one */
 
 bool LocalPlay_goesOnAlike(void) {
@@ -560,18 +590,28 @@ bool LocalPlay_goesOnAlike(void) {
 void LocalPlay_goOnAlike(void) {
 	lock();
 	if (play.queue.count) {
-		play.queue.count = play.queue.at + 1;
-		play.queue.drawn = 0;
+		Queue_cut(&play.queue);
+		char about[700];
+		PlaybackSnapshot now;
+		const char* path = play.queue.songs[play.queue.at].path;
+		const bool known = !OnlineSong_is(path) && song_now(&now); /* one of the card is found by its name */
+		snprintf(about, sizeof(about), known ? "%s %s" : "%s", known ? now.title : path, known ? now.secondary_title : "");
+		GoesWith_begin(about);
 		set_grows(true);
 		changed();
 	}
 	unlock();
 }
 
+#define NEARLY_OVER 2		 /* songs are left: it is time for more */
+#define AHEAD_IN_THE_DARK 13 /* while the net is there anyway: as many as are fetched for (core/ahead.h) */
+#define HEARD_KEPT 30		 /* so many stay, to go back to */
+
 /* The last one of a queue that grows, when it is there or nearly so */
 static const char* end_of_queue(void) {
 	const Queue* q = &play.queue;
-	return play.grows && q->count > 0 && q->count < QUEUE_MOST && q->at >= q->count - 2 ? q->songs[q->count - 1].path : NULL;
+	const int left = q->count - 1 - q->at, few = Dark_is() && ahead.plan.fetches && LocalPlay_wantsNet() ? AHEAD_IN_THE_DARK : NEARLY_OVER;
+	return play.grows && q->count > 0 && q->count < QUEUE_MOST && left < few ? q->songs[q->count - 1].path : NULL;
 }
 
 static bool is_in_queue(const char* id) {
@@ -584,29 +624,38 @@ static bool is_in_queue(const char* id) {
 
 /* The net is asked without the lock. */
 static void grow(void) {
-	static QueueSong more[64];
+	static QueueSong more[GOES_WITH_MOST], before[QUEUE_MOST];
 	char last[512], about[512], id[ONLINE_SONG_ID];
 	PlaybackSnapshot now;
+	int before_count = 0;
 	lock();
 	const char* end = end_of_queue();
 	snprintf(last, sizeof(last), "%s", end ? end : "");
+	if (end)
+		memcpy(before, play.queue.songs, sizeof(before[0]) * (size_t)(before_count = play.queue.count));
 	unlock();
 	if (!last[0])
 		return;
 	snprintf(about, sizeof(about), "%s", last);
 	if (!OnlineSong_is(last)) /* one of the card is found by its name */
 		snprintf(about, sizeof(about), "%s %s", song_now(&now) ? now.title : "", now.secondary_title);
-	const int count = Online_more(about, more, 64);
+	if (!WifiRest_isThere()) {
+		WifiRest_wanted();
+		return;
+	}
+	const int count = GoesWith_more(about, before, before_count, more, GOES_WITH_MOST);
 	if (!count)
 		return;
 	lock();
 	end = end_of_queue();
 	if (end && strcmp(end, last) == 0) { /* nobody has chosen another queue meanwhile */
-		const int before = play.queue.count;
+		const int was = play.queue.count;
 		for (int i = 0; i < count; i++)
 			if (OnlineSong_id(more[i].path, id) && !is_in_queue(id))
 				(void)Queue_add(&play.queue, more[i].path, more[i].name, more[i].format);
-		set_grows(play.queue.count > before);
+		set_grows(play.queue.count > was);
+		ahead.plan.fetches = true; /* and their sound with them, now that the net is there */
+		Queue_forgetHeard(&play.queue, HEARD_KEPT);
 		changed();
 	}
 	unlock();
@@ -619,31 +668,61 @@ static void grow(void) {
 #define JOIN_MS 62000	/* and when it is mixed in, both are listened to before */
 #define PREPARE_MS 8000 /* so far into a song it is not one of many that are skipped over */
 
-/* In the dark nobody skips about, and the Wi-Fi is most of what is left to save: songs from the net are fetched four at
- * a time, one after the other, and then none until the last of them plays: it rests for the length of these, not of
- * one. */
-#define DARK_AHEAD 4 /* with this one and the last one as many as NetFile keeps */
+/* In the dark nobody skips about, and songs from the net are fetched for the better part of an hour at once (ahead.h). With the
+ * lock held; the net is only told what is wanted. */
+#define RETRY_MS 45000u				/* nobody has answered: the Wi-Fi is not to be awake for that all the time */
+#define ROOM_FOR_OTHERS (12u << 20) /* this song and the last one */
 
-static void fetch_in_the_dark(void) {
-	static bool filling = true;
-	if (!Dark_is() || play.shuffle || play.repeat) {
-		filling = true; /* the first time as soon as it gets dark */
-		return;
-	}
-	int there = 0;
-	const QueueSong* missing = NULL;
-	while (there < DARK_AHEAD && !missing) {
-		const QueueSong* song = Queue_song(&play.queue, Queue_look(&play.queue, there + 1, false));
+static void fetch_ahead(const PlaybackSnapshot* now) {
+	AheadSong songs[AHEAD_SONGS];
+	int index[AHEAD_SONGS], count = 0;
+	const bool dark = Dark_is() && !play.repeat;
+	for (; dark && count < AHEAD_SONGS; count++) {
+		index[count] = Queue_look(&play.queue, count + 1, play.shuffle);
+		const QueueSong* song = Queue_song(&play.queue, index[count]);
 		if (!song)
 			break; /* the queue ends here, for now */
-		if (OnlineSong_is(song->path) && !Online_isWhole(song->path))
-			missing = song;
-		else
-			there++;
+		songs[count] = (AheadSong){.here = true, .online = OnlineSong_is(song->path)};
+		if (songs[count].online) {
+			songs[count].here = Online_isWhole(song->path);
+			songs[count].bytes = Online_sizeOf(song->path);
+		}
 	}
-	filling = missing && (filling || there < 1);
-	if (filling)
-		(void)Online_prepare(missing->path);
+	const int left_s = (now->duration_ms - now->position_ms) / 1000;
+	const bool fetched = ahead.plan.fetches;
+	const int which = dark ? Ahead_choose(&ahead.plan, songs, count, left_s, (int64_t)Online_memory() - ROOM_FOR_OTHERS, NetFile_waits()) : -1;
+	if (!dark)
+		ahead.plan.fetches = true; /* the first time as soon as it gets dark: the Wi-Fi is awake then anyway */
+	ahead.lasts_s = Ahead_lasts(songs, count, left_s);
+	__atomic_store_n(&ahead.wants, which >= 0, __ATOMIC_RELEASE);
+	if (fetched && !ahead.plan.fetches)
+		ahead.silent_since = 0;
+	if (which < 0 || !WifiRest_isThere())
+		return;
+	const char* path = Queue_song(&play.queue, index[which])->path;
+	const uint32_t ticks = SDL_GetTicks();
+	const bool again = ahead.silent_since && ticks - ahead.silent_since > RETRY_MS;
+	const OnlineReady is = again ? Online_again(path) : Online_prepare(path);
+	if (is == ONLINE_GONE) {
+		LocalPlay_removeAt(index[which]); /* the one after it gets its turn */
+	} else if (is == ONLINE_SILENT) {
+		ahead.silent_since = !ahead.silent_since || again ? ticks | 1 : ahead.silent_since;
+	}
+}
+
+/* The next one, if it can be opened ahead without waiting for the net; one from there is fetched meanwhile. */
+static const QueueSong* ready_or_fetched(int index) {
+	const QueueSong* next = Queue_song(&play.queue, index);
+	if (!next || !OnlineSong_is(next->path) || Online_isWhole(next->path))
+		return next;
+	if (!WifiRest_isThere()) {
+		WifiRest_wanted();
+		return NULL;
+	}
+	const OnlineReady is = Online_prepare(next->path);
+	if (is == ONLINE_GONE)
+		LocalPlay_removeAt(index); /* the one after it gets its turn */
+	return is == ONLINE_READY ? next : NULL;
 }
 
 static void look_ahead(const PlaybackSnapshot* now) {
@@ -655,17 +734,10 @@ static void look_ahead(const PlaybackSnapshot* now) {
 	int index = -1;
 	if (soon || settled)
 		index = play.repeat ? play.queue.at : Queue_look(&play.queue, 1, play.shuffle);
-	const QueueSong* next = Queue_song(&play.queue, index);
-	/* One from the net is fetched early on, together with this one: then the radio can rest. It is only opened ahead
-	 * when that takes no time. */
-	if (next && OnlineSong_is(next->path)) {
-		const OnlineReady is = Online_prepare(next->path);
-		if (is == ONLINE_GONE)
-			LocalPlay_removeAt(index); /* the one after it gets its turn */
-		next = is == ONLINE_READY ? next : NULL;
-	}
+	/* One from the net is fetched early on, together with this one: then the radio can rest. */
+	const QueueSong* next = ready_or_fetched(index);
 	if (settled)
-		fetch_in_the_dark();
+		fetch_ahead(now);
 	Player_expect(next && soon ? next->path : NULL);
 	/* once it is open, and they are to be joined on the beat: where are the words, not to cut them off */
 	const int next_ms = join == JOIN_BEAT && next && soon ? Player_expectedMs(next->path) : 0;
@@ -678,6 +750,7 @@ static void look_ahead(const PlaybackSnapshot* now) {
 
 static void end_song(void) {
 	PlaybackService* service = PlaybackService_global();
+	heard_of.part = 1.0f;
 	const unsigned before = stops();
 	/* one that follows by itself is there already: nothing to show between the two */
 	const bool shown = !Player_follows() && PlaybackService_beginTransition(service, PLAYBACK_SOURCE_LOCAL, PLAYBACK_CMD_NEXT);
@@ -714,6 +787,10 @@ void LocalPlay_tick(bool song_ended) {
 	if (!plays)
 		return;
 	moved = true;
+	if (OnlineSong_is(now.uri) && now.duration_ms > 0) {
+		snprintf(heard_of.path, sizeof(heard_of.path), "%s", now.uri);
+		heard_of.part = (float)now.position_ms / (float)now.duration_ms;
+	}
 	grow();
 	if (now.state == PLAYBACK_STATE_PLAYING)
 		look_ahead(&now);

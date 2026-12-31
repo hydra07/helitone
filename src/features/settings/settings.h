@@ -23,6 +23,7 @@ typedef enum {
 	SET_PORT_DAC,	  /* the bottom port is for a DAC while the app is open (nxav/usb_dac_port.h) */
 	SET_KEEP_PLAYING, /* the system's player goes on when the app is left (core/background.h) */
 	SET_PHONE,		  /* a phone nearby may play here (features/phone) */
+	SET_WIFI_RESTS,	  /* in the dark, while nobody needs it (common/wifi_rest.h) */
 	SETTINGS
 } Setting;
 

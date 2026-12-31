@@ -11,6 +11,7 @@ typedef enum {
 	SETTINGS_ITEM_SLEEP_TIMER,
 	SETTINGS_ITEM_KEEP_PLAYING, /* only where Background_available() */
 	SETTINGS_ITEM_PHONE,		/* only where PhoneSource_available() */
+	SETTINGS_ITEM_WIFI_RESTS,	/* only where somebody can tell the Wi-Fi to */
 	SETTINGS_ITEM_POWER_MODE,
 	SETTINGS_ITEM_LANGUAGE,
 	SETTINGS_ITEM_APPEARANCE,

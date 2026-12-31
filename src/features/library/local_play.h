@@ -44,7 +44,7 @@ void LocalPlay_place(int* number, int* count); /* "3 / 12" */
 unsigned LocalPlay_stamp(void);
 unsigned LocalPlay_revision(void); /* only of the queue itself; does not wait */
 int LocalPlay_queue(QueueSong* songs, int most, int* now);
-/* Only those that really come after this one, the next one first; with shuffle on nobody knows more than that. */
+/* Only those that really come after this one, the next one first; with shuffle on as far as it has drawn them. */
 int LocalPlay_comesNext(QueueSong* songs, int* index, int most);
 /* The two that the skip buttons lead to; "": none. False: the lock is held, ask again. */
 bool LocalPlay_around(char* previous, char* next, size_t size);
@@ -58,6 +58,8 @@ void LocalPlay_goOnAlike(void);
 /* ---- for the playback service, on its thread */
 void LocalPlay_command(const PlaybackCommand* command);
 void LocalPlay_tick(bool song_ended);
+/* Songs of its queue are to be fetched now (core/ahead.h). Any thread */
+bool LocalPlay_wantsNet(void);
 /* Something else is going to play: the place in the song is written down. */
 void LocalPlay_stop(void);
 

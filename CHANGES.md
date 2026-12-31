@@ -27,6 +27,11 @@ The first one that was gone through page by page on a TrimUI Brick.
   phrase ends.
 - Lyrics, covers and everything else from the net are only taken from servers that can show who they are, so nobody on the
   same Wi-Fi can slip in something of their own.
+- What comes after a song from the net is chosen with more care: no song twice in another version, singers take turns, and it learns from
+  what you skip and what you hear to the end. What it knows stays on your handheld, and goes when you clear the list of what was played.
+- Shuffle goes through all of your songs before one comes again, and Home shows what it has drawn.
+- With the screen off, songs from the net are fetched for the better part of an hour at once, so that the Wi-Fi has less to do.
+- Rest Wi-Fi in the Dark, in Settings: it lets go of the network while the screen is off and nothing needs it.
 - What stands still on the player's page is drawn once and not with every frame, and light, curves and the turning record are left to the
   graphics chip: a song with its lyrics or visualizer on the screen is much less work now.
 - A page at rest leaves the processor alone, and answers a button sooner.

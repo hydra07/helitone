@@ -1,4 +1,5 @@
 #include "online.h"
+#include "goes_with.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,7 +21,11 @@
 #define RECENT_FILE FOLDER "/online.txt" /* a line each: seconds, a space, the path */
 #define VISITOR_FILE FOLDER "/visitor.txt"
 #define RECENT_MOST 60
-#define MEMORY (40 << 20) /* for the songs on their way: this one, the next and the last */
+/* For the songs on their way. On a device with 1 GB some 90 MB, which is an hour and a half of music; the least does for
+ * this one, the next and the last. */
+#define MEMORY_LEAST (40u << 20)
+#define MEMORY_MOST (96u << 20)
+#define MEMORY_PART 6 /* and no more than a sixth of what is free */
 
 static OnlineItem recent[RECENT_MOST];
 static int recent_count;
@@ -64,17 +69,35 @@ static FILE* open_song(const char* path) {
 	return OnlineSong_id(path, id) && name_of(id, file, sizeof(file)) ? NetFile_open(file) : NULL;
 }
 
+static size_t memory = MEMORY_LEAST;
+
+static size_t memory_for_songs(void) {
+	char line[128];
+	unsigned long long free_kb = 0;
+	FILE* file = fopen("/proc/meminfo", "r");
+	while (file && !free_kb && fgets(line, sizeof(line), file))
+		(void)sscanf(line, "MemAvailable: %llu", &free_kb);
+	if (file)
+		fclose(file);
+	const unsigned long long part = free_kb * 1024 / MEMORY_PART;
+	return part < MEMORY_LEAST ? MEMORY_LEAST : part > MEMORY_MOST ? MEMORY_MOST
+																   : (size_t)part;
+}
+
+size_t Online_memory(void) {
+	return memory;
+}
+
 void Online_init(void) {
 	Yt_setVisitorFile(VISITOR_FILE);
-	NetFile_init(find_sound, Player_givesUpWaiting, MEMORY);
+	memory = memory_for_songs();
+	NetFile_init(find_sound, Player_givesUpWaiting, memory);
 	SongFile_setOpener(open_song);
 }
 
-static Job* asked; /* what goes with a song (Online_more) */
-
 void Online_quit(void) {
 	Online_keepRecent();
-	Job_leave(&asked);
+	GoesWith_quit();
 	NetFile_forget();
 }
 
@@ -135,7 +158,7 @@ static void speak(void) {
 	Yt_setLanguage(UILanguage_chosen()[0] ? UILanguage_chosen() : UILanguage_ofCountry(country), country);
 }
 
-Job* Online_ask(OnlineWhat what, const char* words) {
+static OnlineAnswer* question(OnlineWhat what, const char* words) {
 	OnlineAnswer* answer = calloc(1, sizeof(*answer));
 	if (!answer)
 		return NULL;
@@ -147,7 +170,19 @@ Job* Online_ask(OnlineWhat what, const char* words) {
 		if (OnlineSong_id(words, id))
 			(void)OnlineSong_path(answer->words, sizeof(answer->words), id, "", "", false);
 	}
-	return Job_start(ask, answer, Online_drop);
+	return answer;
+}
+
+Job* Online_ask(OnlineWhat what, const char* words) {
+	OnlineAnswer* answer = question(what, words);
+	return answer ? Job_start(ask, answer, Online_drop) : NULL;
+}
+
+OnlineAnswer* Online_answer(OnlineWhat what, const char* words, volatile bool* stop) {
+	OnlineAnswer* answer = question(what, words);
+	if (answer)
+		ask(answer, stop);
+	return answer;
 }
 
 void Online_picture(const char* id, char* file, size_t file_size, char* url, size_t url_size) {
@@ -156,34 +191,6 @@ void Online_picture(const char* id, char* file, size_t file_size, char* url, siz
 }
 
 // ------------------------------------------------------------------ what comes next
-
-#define AGAIN_S 20 /* after a question nobody answered */
-
-int Online_more(const char* song, QueueSong* tracks, int most) {
-	static char about[512];
-	static time_t not_before;
-	int count = 0;
-	if (asked && strcmp(about, song) != 0)
-		Job_leave(&asked);
-	if (!asked) {
-		if (strcmp(about, song) == 0 && time(NULL) < not_before)
-			return 0;
-		snprintf(about, sizeof(about), "%s", song);
-		not_before = time(NULL) + AGAIN_S;
-		asked = Online_ask(ONLINE_LIKE_THIS, song);
-		return 0;
-	}
-	if (!Job_done(asked))
-		return 0;
-	OnlineAnswer* answer = Job_take(&asked);
-	const bool answered = answer->answered;
-	for (int i = 0; i < answer->count && count < most; i++)
-		Online_track(&answer->items[i], &tracks[count++]);
-	Online_drop(answer);
-	if (count)
-		about[0] = '\0';
-	return count || !answered ? count : -1;
-}
 
 OnlineReady Online_prepare(const char* path) {
 	char id[ONLINE_SONG_ID], name[64];
@@ -194,9 +201,24 @@ OnlineReady Online_prepare(const char* path) {
 		return ONLINE_READY;
 	if (NetFile_look(name, &state) && (state.ready || state.gone))
 		return state.ready ? ONLINE_READY : ONLINE_GONE;
-	if (!state.failed) /* there is no net: when it is its turn it is tried again */
-		NetFile_prepare(name);
+	if (state.failed)
+		return ONLINE_SILENT;
+	NetFile_prepare(name);
 	return ONLINE_COMING;
+}
+
+OnlineReady Online_again(const char* path) {
+	char id[ONLINE_SONG_ID], name[64];
+	const OnlineReady is = Online_prepare(path);
+	if (is == ONLINE_SILENT && OnlineSong_id(path, id) && name_of(id, name, sizeof(name)))
+		NetFile_prepare(name); /* the one that failed goes, and it begins anew */
+	return is;
+}
+
+int64_t Online_sizeOf(const char* path) {
+	char id[ONLINE_SONG_ID], name[64];
+	NetFileState state;
+	return OnlineSong_id(path, id) && name_of(id, name, sizeof(name)) && NetFile_look(name, &state) && state.size > 0 ? state.size : 0;
 }
 
 static bool is_in_memory(const char* id, char* name, size_t size) {
@@ -273,12 +295,14 @@ void Online_played(const OnlineItem* item) {
 }
 
 void Online_forgetRecent(void) {
+	GoesWith_forget();
 	read_recent();
 	recent_changed = recent_changed || recent_count;
 	recent_count = 0;
 }
 
 void Online_keepRecent(void) {
+	GoesWith_keep();
 	if (!recent_changed)
 		return;
 	mkdir(FOLDER, 0755);

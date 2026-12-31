@@ -971,3 +971,7 @@ Only music, lyrics and covers. Ready for more
 	只接收音乐、歌词和封面，可以重新发送
 %d failed. Ready for more
 	%d 个失败，可以继续发送
+Rest Wi-Fi in the Dark
+	熄屏时让 Wi-Fi 休息
+Off the network while the screen is off and nothing needs it; back in time for the next songs
+	熄屏且无需网络时断开连接，在需要下一批歌曲前自动恢复

@@ -10,6 +10,7 @@
 #include "equalizer.h"
 #include "settings.h"
 #include "sleep_timer.h"
+#include "wifi_rest.h"
 #include "timer_panel.h"
 #include "typing_page.h"
 #include "ui_player.h"
@@ -322,6 +323,7 @@ PageStation Page_tickWifi(void) {
 	if (waited != (is == STATION_AWAITED))
 		WifiPower_hurry(!waited);
 	WifiPower_tick();
+	WifiRest_tick();
 	return is;
 }
 

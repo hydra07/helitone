@@ -21,8 +21,11 @@
 #include "storage.h"
 #include "thumbs.h"
 #include "ui_settings.h"
+#include "wifi_rest.h"
 #include "youtube_podcast.h"
 #include "ytdlp_updater.h"
+#include "online.h"
+#include "nxnet/net_file.h"
 #include "nxui/app/ui_action_sheet.h"
 #include "nxui/app/ui_panel.h"
 #include "nxui/app/ui_player_layers.h"
@@ -116,6 +119,7 @@ static void tell_all(bool on) {
 		all[i](on);
 	State_every(on ? STATE_DARK_S : STATE_S, !on);
 	System_pace(on ? BRIDGE_DARK_MS : BRIDGE_MS);
+	NetFile_ahead(on ? Online_memory() / 4 * 3 : 0); /* an episode of an hour, too, in one go */
 }
 
 void Dark_begin(void) {
@@ -140,6 +144,7 @@ void Dark_end(void) {
 	unlit = true;
 	__atomic_store_n(&dark, false, __ATOMIC_RELEASE);
 	tell_all(false);
+	WifiRest_tick(); /* it is on its way before anybody asks for something */
 	Awake_lightAgain();
 }
 

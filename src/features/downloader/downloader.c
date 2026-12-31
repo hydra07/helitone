@@ -13,6 +13,7 @@
 
 #include "platform/platform.h"
 #include "page.h"
+#include "goes_with.h"
 #include "news.h"
 #include "save_song.h"
 #include "yt_dlp.h"
@@ -413,6 +414,7 @@ int Downloader_queueAdd(const char* id, const char* title) {
 	pthread_mutex_unlock(&lock);
 	save_queue();
 	start_download();
+	GoesWith_kept(id);
 	return 1;
 }
 

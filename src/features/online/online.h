@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 
 #include "nxnet/job.h"
@@ -15,18 +16,18 @@
 void Online_init(void); /* before the first song */
 void Online_quit(void); /* after the last one */
 
-/* The rest of a queue: what goes with a song, which is told by its path or, one of the card, by its
- * name and singer. Asks beside whoever calls,
- * who comes again: 0: nothing yet; -1: there is nothing more. For the service's thread. */
-int Online_more(const char* song, QueueSong* tracks, int most);
 /* It is the next one. ONLINE_READY: it could begin without anybody waiting for the net; ONLINE_GONE: it
  * never will, and need not stay in a queue. */
 typedef enum { ONLINE_COMING,
 			   ONLINE_READY,
-			   ONLINE_GONE } OnlineReady;
+			   ONLINE_GONE,
+			   ONLINE_SILENT /* nobody has answered: later it may be there. Asked for again by Online_again */ } OnlineReady;
 OnlineReady Online_prepare(const char* path);
-bool Online_isWhole(const char* path);	/* all of it is here: it needs no net any more */
-FILE* Online_openWhole(const char* id); /* out of memory, if it is; NULL */
+OnlineReady Online_again(const char* path);
+size_t Online_memory(void);				 /* for all that wait together */
+int64_t Online_sizeOf(const char* path); /* in bytes, 0: not known yet */
+bool Online_isWhole(const char* path);	 /* all of it is here: it needs no net any more */
+FILE* Online_openWhole(const char* id);	 /* out of memory, if it is; NULL */
 
 typedef enum {
 	ONLINE_SONGS,	  /* as they were published */
@@ -50,6 +51,7 @@ typedef struct {
 
 /* Job_take gives an OnlineAnswer*, to be let go of with Online_drop. */
 Job* Online_ask(OnlineWhat what, const char* words);
+OnlineAnswer* Online_answer(OnlineWhat what, const char* words, volatile bool* stop); /* the same, and waits for it */
 void Online_drop(void* answer);
 void Online_track(const OnlineItem* item, QueueSong* track); /* as a queue has it */
 

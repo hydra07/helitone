@@ -81,6 +81,8 @@ static bool is_there(SettingsItem item) {
 		return Background_available();
 	case SETTINGS_ITEM_PHONE:
 		return PhoneSource_available();
+	case SETTINGS_ITEM_WIFI_RESTS:
+		return System_can("wifi");
 	default:
 		return true;
 	}
@@ -177,6 +179,7 @@ void render_settings_menu(SDL_Surface* screen, StatusSign show_setting, int menu
 		[SETTINGS_ITEM_SLEEP_TIMER] = {"Sleep Timer", said.timer, "Fades the music out after this time, then lets the device sleep"},
 		[SETTINGS_ITEM_KEEP_PLAYING] = {"Keep Playing in Games", Settings_label(SET_KEEP_PLAYING), "Leave the app with START: the player of NX Redux goes on with the song or station"},
 		[SETTINGS_ITEM_PHONE] = {"Music from a Phone", Settings_label(SET_PHONE), describe_phone()},
+		[SETTINGS_ITEM_WIFI_RESTS] = {"Rest Wi-Fi in the Dark", Settings_label(SET_WIFI_RESTS), "Off the network while the screen is off and nothing needs it; back in time for the next songs"},
 		[SETTINGS_ITEM_POWER_MODE] = {"Power Mode", Settings_label(SET_FAST), Settings_get(SET_FAST) ? "As smooth as it can be; uses more battery" : "Saves battery, and is faster by itself when there is much to do"},
 		[SETTINGS_ITEM_LANGUAGE] = {"Language", UILanguage_label(language, sizeof(language)), "For all NX apps", "Look"},
 		[SETTINGS_ITEM_APPEARANCE] = {"Appearance", Settings_label(SET_LIGHT), "Of the menus and lists; the player takes the colours of the cover"},
