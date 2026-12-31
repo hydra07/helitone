@@ -15,7 +15,7 @@
  *
  * Bars, Blocks, Wave, Pulse and Comets are GPU sprites cut from one small picture, so a
  * frame of them costs an FFT and a list of rectangles: nothing is painted and nothing
- * uploaded. Line, Mirror, Aurora and Scope are curves and are painted into one small texture.
+ * uploaded. Line, Mirror, Aurora and Scope are curves, which the GPU draws from their corners (spectrum_curves.h).
  */
 typedef enum {
 	SPECTRUM_TYPE_BARS = 0, // from the ground up, with caps that hang in the air

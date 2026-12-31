@@ -27,6 +27,8 @@ The first one that was gone through page by page on a TrimUI Brick.
   phrase ends.
 - Lyrics, covers and everything else from the net are only taken from servers that can show who they are, so nobody on the
   same Wi-Fi can slip in something of their own.
+- What stands still on the player's page is drawn once and not with every frame, and light, curves and the turning record are left to the
+  graphics chip: a song with its lyrics or visualizer on the screen is much less work now.
 - A page at rest leaves the processor alone, and answers a button sooner.
 
 ## 0.9.0

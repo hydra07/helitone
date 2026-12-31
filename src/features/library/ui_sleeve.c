@@ -26,7 +26,8 @@ typedef struct {
 } Artwork;
 
 static Artwork current, previous;
-static SDL_Surface *sheen, *edge;	/* painted into the strip */
+static SDL_Surface *sheen, *edge;	/* the light on a record, and the shade of the sleeve it comes out of */
+static SDL_Surface* under;			/* the shade a record throws, where the GPU turns it */
 static SDL_Surface *shadow, *small; /* sprites: under the sleeve, and the cover beside the lyrics */
 static char current_id[24];
 static bool has_record;
@@ -40,7 +41,7 @@ static float direction = 1.0f;
 static UIMotionTween playing_out;
 static float shown_out, shown_angle, previous_angle;
 
-/* The strip of the page the record shows in, and what is painted there. */
+/* Where the GPU cannot turn a picture (GPU_TURNS): the strip of the page the record shows in, and what is painted there. */
 static SDL_Surface* strip;
 static struct {
 	unsigned record, before; /* Artwork.number, 0 without a record */
@@ -93,8 +94,7 @@ static float change_progress(uint32_t now) {
 
 static void artwork_free(Artwork* artwork) {
 	UISprites_dropPicture(&artwork->sleeve);
-	SDL_FreeSurface(artwork->record);
-	artwork->record = NULL;
+	UISprites_dropPicture(&artwork->record);
 }
 
 static void begin(bool cover, uint32_t now) {
@@ -197,8 +197,9 @@ static bool take_artwork(SDL_Surface* source, const char* id, int side, uint32_t
 static bool finish_artwork(uint32_t now) {
 	const int size = current_side * 94 / 100, whole = current.sleeve->w;
 	if (has_record && (!edge || edge->h != current_side)) {
-		SDL_FreeSurface(sheen);
-		SDL_FreeSurface(edge);
+		UISprites_dropPicture(&sheen);
+		UISprites_dropPicture(&edge);
+		UISprites_dropPicture(&under);
 		sheen = UIDisc_buildSheen(size);
 		edge = build_edge(current_side);
 		return edge != NULL;
@@ -267,6 +268,32 @@ static void paint_strip(int shows, int showed, float angle, bool turning) {
 	strip_shows.turning = turning;
 }
 
+/* The same as sprites: each picture goes up to the GPU once, and a turn is four corners. `sleeve`: where that is on the page now,
+ * `k` how much smaller than it was made. */
+static void list_record(SDL_Surface* record, int shows, float angle, SDL_Rect sleeve, float k, float strength) {
+	if (!record || shows <= 0)
+		return;
+	if (!under && (under = UISprites_beginPicture(record->w + DP(9), record->w + DP(9)))) {
+		UIDisc_drawShadow(under, under->w / 2, under->h / 2, record->w, 70);
+		UISprites_endPicture(under);
+	}
+	const float right = (float)(sleeve.x + sleeve.w), cx = right + ((float)shows - (float)record->w * 0.5f) * k, cy = (float)sleeve.y + (float)(current_side / 2) * k;
+	const SDL_Rect seen = {(int)lroundf(right - (float)corner() * k), sleeve.y, (int)lroundf((float)(corner() + shows + DP(5)) * k), (int)lroundf((float)(current_side + DP(6)) * k)};
+	SDL_Surface* const layers[] = {under, record, sheen};
+	for (int i = 0; i < 3; i++) {
+		if (!layers[i])
+			continue;
+		const float side = (float)layers[i]->w * k;
+		const SDL_Rect at = {(int)lroundf(cx - side * 0.5f), (int)lroundf(cy - side * 0.5f), (int)lroundf(side), (int)lroundf(side)};
+		if (i == 1)
+			(void)Gpu_addTurned(Gpu_texture(record), &at, angle, (Uint8)(255.0f * strength + 0.5f), &seen);
+		else
+			UISprites_add(layers[i], NULL, at, strength, &seen);
+	}
+	if (edge)
+		UISprites_add(edge, NULL, (SDL_Rect){(int)lroundf(right), sleeve.y, (int)lroundf((float)edge->w * k), (int)lroundf((float)edge->h * k)}, strength, &seen);
+}
+
 bool Sleeve_set(SDL_Surface* artwork, const char* id, bool keep, bool record, bool playing, int side,
 				int small_side) {
 	const uint32_t now = SDL_GetTicks();
@@ -309,7 +336,10 @@ bool Sleeve_list(SDL_Rect place, float record, float strength) {
 	shown_angle = pose.angle;
 
 	const int shows = (int)lroundf(shown_out * width), showed = (int)lroundf(pose.out_before * width);
-	if (shows > 0 || showed > 0) {
+	if (Gpu_can(GPU_TURNS)) {
+		list_record(previous.record, showed, previous_angle, place, k, strength);
+		list_record(current.record, shows, pose.angle, place, k, strength);
+	} else if (shows > 0 || showed > 0) {
 		paint_strip(shows, showed, pose.angle, t < 1.0f);
 		if (strip)
 			UISprites_add(strip, NULL, (SDL_Rect){place.x + place.w - (int)lroundf((float)corner() * k), place.y, (int)lroundf((float)strip->w * k), (int)lroundf((float)strip->h * k)}, strength, NULL);

@@ -17,7 +17,7 @@
 #define PRESSED_MS 80 /* a button changes the page: that is half a frame's work or more, all at once */
 #define PRESSED_MHZ 1600
 #define STILL_PASSES 10		/* so many without a frame: nothing moves on this page */
-#define STILL_MS 40			/* then it is looked at so often, and at once when a button is touched */
+#define STILL_MS 80			/* then it is looked at so often, and at once when a button is touched */
 #define QUIET_AFTER_MS 2000 /* then what still moves does so by itself, and for long: bars, words that are sung */
 
 static NxCpuGovernor governor;

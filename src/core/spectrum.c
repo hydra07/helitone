@@ -1,4 +1,5 @@
 #include "spectrum.h"
+#include "spectrum_curves.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -16,9 +17,7 @@
 #define SETTINGS_FILE SHARED_PATH "/spectrum_settings.txt"
 #define SETTINGS_VERSION 2 /* 1 had no line for it, and only ever wrote white */
 
-typedef struct {
-	float r, g, b;
-} Colour;
+typedef SpectrumColour Colour;
 
 static SpectrumType current_type = SPECTRUM_TYPE_WAVE;
 static SpectrumColor current_color = SPECTRUM_COLOR_COVER;
@@ -152,6 +151,22 @@ static bool is_curve(SpectrumType type) {
 	return type == SPECTRUM_TYPE_LINE || type == SPECTRUM_TYPE_MIRROR || type == SPECTRUM_TYPE_AURORA || type == SPECTRUM_TYPE_SCOPE;
 }
 
+/* The curves as they are now */
+static Curves curves_now(void) {
+	const SpectrumType type = current_type;
+	return (Curves){.kind = type == SPECTRUM_TYPE_MIRROR ? CURVE_MIRROR : type == SPECTRUM_TYPE_AURORA ? CURVE_VEILS
+																	  : type == SPECTRUM_TYPE_SCOPE	   ? CURVE_SCOPE
+																									   : CURVE_LINE,
+					.w = place.w,
+					.h = place.h & ~1,
+					.heard = playhead < 0 ? place.w : clamp(playhead - place.x, 0, place.w),
+					.seconds = (float)(last_tick % 600000u) * 0.001f,
+					.bars = bars,
+					.bar_count = bar_count,
+					.trace = trace,
+					.colour_at = colour_at};
+}
+
 static void drop_picture(void) {
 	if (!picture)
 		return;
@@ -223,141 +238,10 @@ static void draw_comet_picture(void) {
 	}
 }
 
-/* The bars as a smooth line, at `x` of 0..1. */
-static float curve_at(float x) {
-	const float at = x * (float)(bar_count - 1);
-	const int i = (int)at < bar_count - 2 ? (int)at : bar_count - 2;
-	const float t = at - (float)i;
-	const float p1 = bars[i].level, p2 = bars[i + 1].level;
-	const float p0 = i > 0 ? bars[i - 1].level : p1, p3 = i + 2 < bar_count ? bars[i + 2].level : p2;
-	const float v = 0.5f * (2.0f * p1 + (p2 - p0) * t + (2.0f * p0 - 5.0f * p1 + 4.0f * p2 - p3) * t * t +
-							(3.0f * p1 - p0 - 3.0f * p2 + p3) * t * t * t);
-	/* it leaves and meets the ground at the ends */
-	const float edge = fminf(1.0f, fminf(x, 1.0f - x) * 12.0f);
-	return fmaxf(0.0f, fminf(1.0f, v)) * edge * (2.0f - edge);
-}
-
 /* What has been heard has its colour, what is still to come is white. */
 static Colour lit_colour(float t, float heard) {
 	const Colour c = colour_at(t);
 	return (Colour){255.0f + (c.r - 255.0f) * heard, 255.0f + (c.g - 255.0f) * heard, 255.0f + (c.b - 255.0f) * heard};
-}
-
-static void draw_curve_picture(void) {
-	const int w = picture->w, h = picture->h;
-	const bool mirror = picture_type == SPECTRUM_TYPE_MIRROR;
-	const float ground = mirror ? (float)h * 0.5f : (float)(h - DP(1));
-	const int foot = mirror ? (int)ground : h;
-	const float reach = ground - (float)DP(2), half = (float)DP(1) * 0.55f;
-	SDL_FillRect(picture, NULL, 0);
-	float before = curve_at(0.0f);
-	for (int x = 0; x < w; x++) {
-		const float t = (float)x / (float)(w - 1), v = curve_at(t);
-		const float heard = playhead < 0 || place.x + x < playhead ? 1.0f : 0.0f;
-		const float light = heard > 0.0f ? 1.0f : (AHEAD + AHEAD_LOUD) * 0.5f;
-		/* where it is quiet the line and its image are one line */
-		const float image = 1.0f - 0.55f * fminf(1.0f, v * 6.0f);
-		const Colour c = lit_colour(t, heard);
-		const uint32_t rgb = (uint32_t)c.r << 16 | (uint32_t)c.g << 8 | (uint32_t)c.b;
-		/* a steep line covers more of a column: measure across it */
-		const float slope = (v - before) * reach, across = 1.0f / sqrtf(1.0f + slope * slope);
-		const float thick = half * (heard > 0.0f ? 1.35f : 1.0f);
-		const float top = ground - v * reach;
-		const int first = (int)fmaxf(0.0f, top - 6.0f);
-		before = v;
-		for (int y = first; y < foot; y++) {
-			const float d = (float)y + 0.5f - top, off = fabsf(d) * across;
-			const float line = fmaxf(0.0f, fminf(1.0f, thick + 0.5f - off));
-			const float glow = 0.22f * fmaxf(0.0f, 1.0f - off / 6.0f);
-			const float body = d > 0.0f ? (heard > 0.0f ? 0.62f : 0.34f) * (1.0f - d / fmaxf(1.0f, ground - top)) : 0.0f;
-			const float alpha = light * fmaxf(line, fmaxf(glow, body));
-			row_of(y)[x] = with_alpha(rgb, alpha);
-			if (mirror) /* the lower half is its fainter image */
-				row_of(h - 1 - y)[x] = with_alpha(rgb, image * alpha);
-		}
-	}
-}
-
-static uint32_t rgb_of(Colour c) {
-	return (uint32_t)c.r << 16 | (uint32_t)c.g << 8 | (uint32_t)c.b;
-}
-
-static bool is_heard(int x) {
-	return playhead < 0 || place.x + x < playhead;
-}
-
-/* Three veils, each of them hanging a little beside the one before and in a colour of its own. They
- * drift, so that something moves in a long note as well. */
-static void draw_aurora_picture(void) {
-	enum { VEILS = 3 };
-	static const float reach[VEILS] = {1.0f, 0.78f, 0.58f}, side[VEILS] = {0.0f, 0.045f, -0.05f};
-	const int w = picture->w, h = picture->h;
-	const float ground = (float)(h - DP(1)), now = (float)(last_tick % 600000u) * 0.001f;
-	const float highest = ground - (float)DP(2);
-	SDL_FillRect(picture, NULL, 0);
-	for (int x = 0; x < w; x++) {
-		const float t = (float)x / (float)(w - 1), heard = is_heard(x) ? 1.0f : 0.0f;
-		const float light = heard > 0.0f ? 1.0f : (AHEAD + AHEAD_LOUD) * 0.5f;
-		float top[VEILS], r[VEILS], g[VEILS], b[VEILS];
-		int first = h;
-		for (int k = 0; k < VEILS; k++) {
-			const float drift = side[k] + 0.018f * sinf(now * (0.7f + 0.23f * (float)k) + (float)k * 2.1f);
-			const float v = curve_at(fmaxf(0.0f, fminf(1.0f, t + drift * sinf((float)M_PI * t))));
-			top[k] = ground - v * reach[k] * highest;
-			const float across = t * 0.5f + (float)k * 0.25f;
-			const Colour c = lit_colour(across > 1.0f ? 1.0f : across, heard);
-			r[k] = c.r, g[k] = c.g, b[k] = c.b;
-			first = (int)top[k] < first ? (int)top[k] : first;
-		}
-		for (int y = first > 0 ? first : 0; y < h; y++) {
-			float left = 1.0f, red = 0.0f, green = 0.0f, blue = 0.0f;
-			for (int k = 0; k < VEILS; k++) {
-				const float d = (float)y + 0.5f - top[k], tall = ground - top[k];
-				if (d <= 0.0f)
-					continue;
-				/* brightest at its hem, which is soft; on the ground a line is left of all of them */
-				const float hem = fminf(1.0f, d * 0.5f), down = fminf(1.0f, d / fmaxf(1.0f, tall));
-				const float a = hem * (0.16f + 0.5f * (1.0f - down) * (1.0f - down)) * left;
-				red += r[k] * a, green += g[k] * a, blue += b[k] * a;
-				left -= a;
-			}
-			const float low = (float)y >= ground - 1.0f ? 0.8f : 0.0f; /* the timeline */
-			if (low > 0.0f) {
-				red += r[0] * low * left, green += g[0] * low * left, blue += b[0] * low * left;
-				left -= low * left;
-			}
-			const float a = 1.0f - left;
-			if (a > 0.004f)
-				row_of(y)[x] = with_alpha(rgb_of((Colour){fminf(255.0f, red / a), fminf(255.0f, green / a), fminf(255.0f, blue / a)}), a * light);
-		}
-	}
-}
-
-static void draw_scope_picture(void) {
-	const int w = picture->w, h = picture->h;
-	const float middle = (float)h * 0.5f, reach = middle - (float)DP(2), half = (float)DP(1) * 0.55f;
-	SDL_FillRect(picture, NULL, 0);
-	float before = 0.0f;
-	for (int x = 0; x < w; x++) {
-		const float t = (float)x / (float)(w - 1), at = t * (float)(SOUND_EAR_POINTS - 1);
-		const int i = (int)at < SOUND_EAR_POINTS - 2 ? (int)at : SOUND_EAR_POINTS - 2;
-		const float edge = fminf(1.0f, fminf(t, 1.0f - t) * 10.0f); /* it is tied to the ends */
-		const float v = (trace[i] + (trace[i + 1] - trace[i]) * (at - (float)i)) * edge * (2.0f - edge);
-		const bool heard = is_heard(x);
-		const float light = heard ? 1.0f : (AHEAD + AHEAD_LOUD) * 0.5f, thick = half * (heard ? 1.35f : 1.0f);
-		const uint32_t rgb = rgb_of(lit_colour(t, heard ? 1.0f : 0.0f));
-		const float y0 = middle - before * reach, y1 = middle - v * reach;
-		/* from the last point to this one: what is steep is a stroke, not a gap */
-		const float low = fminf(y0, y1), high = fmaxf(y0, y1);
-		before = v;
-		const int from = (int)fmaxf(0.0f, low - 6.0f), to = (int)fminf((float)h, high + 7.0f);
-		for (int y = from; y < to; y++) {
-			const float c = (float)y + 0.5f, off = c < low ? low - c : c > high ? c - high
-																				: 0.0f;
-			const float line = fmaxf(0.0f, fminf(1.0f, thick + 0.5f - off)), glow = 0.2f * fmaxf(0.0f, 1.0f - off / 6.0f);
-			row_of(y)[x] = with_alpha(rgb, light * fmaxf(line, glow));
-		}
-	}
 }
 
 /* Everything that depends on the place and the shape. */
@@ -379,10 +263,10 @@ static bool ensure_picture(void) {
 	const int h = place.h & ~1, w = is_curve(current_type) ? place.w : width;
 	if (picture && (picture->w != w || picture->h != h || picture_type != current_type))
 		drop_picture();
-	if (picture)
-		return true;
 	if (w < 1 || h < 8)
 		return false;
+	if (picture || (is_curve(current_type) && Gpu_can(GPU_SHAPES)))
+		return true;
 	picture = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_ARGB8888);
 	if (!picture)
 		return false;
@@ -427,17 +311,21 @@ static void cut(int from, int h, int x, int y, Colour c, float alpha) {
 }
 
 static void list_curve(void) {
-	Gpu_add(Gpu_texture(picture), NULL, &(SDL_Rect){place.x, place.y, picture->w, picture->h},
-			(Uint8)(255.0f * appear * strength), NULL);
+	const Curves c = curves_now();
+	const Uint8 alpha = (Uint8)(255.0f * appear * strength);
+	if (!Curves_list(&c, place.x, place.y, alpha) && picture)
+		Gpu_add(Gpu_texture(picture), NULL, &(SDL_Rect){place.x, place.y, picture->w, picture->h}, alpha, NULL);
 }
 
 static void list_sprites(void) {
-	if (!placed || !picture || appear * strength <= 0.0f)
+	if (!placed || appear * strength <= 0.0f)
 		return;
-	if (is_curve(picture_type)) {
+	if (is_curve(current_type) && bar_count) {
 		list_curve();
 		return;
 	}
+	if (!picture || is_curve(picture_type))
+		return;
 	const int h = picture->h, line = place.y + line_in(picture_type, place.h);
 	for (int i = 0; i < bar_count; i++) {
 		const SoundBar* b = &bars[i];
@@ -609,13 +497,9 @@ void Spectrum_renderGPU_NoPresent(void) {
 		bars_moving = SoundEar_trace(trace, heard, dt) || bars_moving;
 	bars_moving = move_colours(dt) || bars_moving;
 	appear = fminf(1.0f, appear + dt / 0.3f);
-	if (is_curve(current_type)) {
-		if (current_type == SPECTRUM_TYPE_AURORA)
-			draw_aurora_picture();
-		else if (current_type == SPECTRUM_TYPE_SCOPE)
-			draw_scope_picture();
-		else
-			draw_curve_picture();
+	if (is_curve(current_type) && picture) {
+		const Curves c = curves_now();
+		Curves_paint(&c, picture);
 		Gpu_refresh(picture);
 	}
 	UISprites_show(list_sprites, UI_SPRITES_CARDS);
