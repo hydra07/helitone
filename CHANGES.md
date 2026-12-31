@@ -10,6 +10,7 @@ The first one that was gone through page by page on a TrimUI Brick.
 - The page you leave sinks back, lifts off or makes way to the side while the next one comes in. Reduced Motion, in Settings, leaves that out.
 - Covers, menus and what is selected have the same corners everywhere, and all that moves on a page comes to rest at the same time.
 - What changes in a list changes softly: a setting's value, a cover that has just come in.
+- Home says in full what each section has, and their names stay in one place as you go along.
 - Opening a song from the net, or skipping through them, does not hold up the page any more.
 - On the Brick your songs reach speaker and headphones as they are, up to 24 bits and 192 kHz, instead of being made
   16 bits and 48 kHz of. It takes a third of the work for the processor, too. Settings, Sample Rate turns it off.

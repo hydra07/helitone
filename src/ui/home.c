@@ -425,20 +425,22 @@ static SDL_Rect cover_place(void) {
 	return (SDL_Rect){0, 0, home.stage.h, home.stage.h};
 }
 
-/* Lines beside the picture, in the middle of the room there is. */
+/* Lines beside the picture, in the middle of the room there is. What has nothing over its name has it at the same height as the others,
+ * whatever comes under it: from one section to the next only the words change. */
 static void paint_words(SDL_Surface* picture, SDL_Rect room, const char* over, const char* name, const char* about, const char* under) {
 	const UIKitPalette* p = UIKit_palette();
 	const bool fits = home_text_w(font.title, name) <= room.w; /* large, or smaller on two lines */
 	TTF_Font* name_font = fits ? font.title : font.large;
 	const int tiny = TTF_FontHeight(font.tiny), large = TTF_FontHeight(name_font), small = TTF_FontHeight(font.small), gap = DP(3);
-	const int lines = fits || home_text_w(name_font, name) <= room.w ? 1 : 2;
-	const int high = (over[0] ? tiny + gap : 0) + large * lines + (about[0] ? gap + small : 0) + (under[0] ? gap + tiny : 0);
+	const int lines = fits || home_text_w(name_font, name) <= room.w ? 1 : 2, says = !about[0] ? 0 : home_text_w(font.small, about) <= room.w ? 1
+																																			  : 2;
+	const int most = large + gap * 2 + small * 2 + tiny;
+	const int high = !over[0] && lines == 1 ? most : (over[0] ? tiny + gap : 0) + large * lines + (says ? gap + small * says : 0) + (under[0] ? gap + tiny : 0);
 	int y = room.y + (room.h - high) / 2;
 	home_text(picture, font.tiny, over, p->text2, room.x, y, room.w);
 	y += over[0] ? tiny + gap : 0;
 	y += UIApp_drawTextLines(picture, name_font, name, p->text, room.x, y, room.w, lines, 255) * large + gap;
-	home_text(picture, font.small, about, p->text2, room.x, y, room.w);
-	y += about[0] ? small + gap : 0;
+	y += UIApp_drawTextLines(picture, font.small, about, p->text2, room.x, y, room.w, says, 255) * small + (says ? gap : 0);
 	home_text(picture, font.tiny, under, p->text3, room.x, y, room.w);
 }
 
