@@ -8,9 +8,11 @@
 #include "ask.h"
 #include "equalizer.h"
 #include "equalizer_page.h"
+#include "folder_page.h"
 #include "lyrics.h"
 #include "module_storage.h"
 #include "phone_source.h"
+#include "receive_page.h"
 #include "settings.h"
 #include "sleep_timer.h"
 #include "spectrum.h"
@@ -63,6 +65,8 @@ static bool change(SDL_Surface* screen, SettingsItem item, int by) {
 }
 
 static PageEnd open_row(SDL_Surface* screen, SettingsItem item) {
+	if (item == SETTINGS_ITEM_RECEIVE)
+		return ReceivePage_run(screen, MUSIC_FOLDER "/" RECEIVE_FOLDER, NULL);
 	if (item == SETTINGS_ITEM_STORAGE)
 		return StorageModule_run(screen);
 	if (item == SETTINGS_ITEM_EQUALIZER)

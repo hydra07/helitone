@@ -13,6 +13,7 @@
 #include "module_search.h"
 #include "music_icons.h"
 #include "playlist_choice.h"
+#include "receive_page.h"
 #include "song_page.h"
 #include "ui_app_theme.h"
 #include "ui_utils.h"
@@ -25,7 +26,8 @@
 enum { MENU_NEXT = 1,
 	   MENU_RENAME,
 	   MENU_DELETE,
-	   MENU_LIST };
+	   MENU_LIST,
+	   MENU_RECEIVE };
 
 /* The rows: the way up, unless this is the top; what is in the folder; and all of it, when there are folders in it. */
 typedef enum { ROW_ABOVE,
@@ -195,7 +197,8 @@ static void show(SDL_Surface* screen) {
 	list->get_row = get_row;
 	list->list_id = at.folder.entries;
 	list->empty_title = "No music files found";
-	list->empty_subtitle = "Add music to /Music on your SD card";
+	list->empty_subtitle = "Copy some from a phone, or into Music on the card";
+	list->empty_btn_pairs = (char*[]){"B", "BACK", "Y", "SEARCH", "A", "COPY BY WI-FI", NULL};
 	list->max_width_override = 0; /* what an empty folder says has the whole page */
 	if (list->count) {
 		if (list->selected >= list->count)
@@ -255,6 +258,23 @@ static void delete_entry(SDL_Surface* screen, const FolderEntry* entry, const ch
 															 : 0; /* on the one that has moved up */
 }
 
+/* Into the folder that is open; what comes to the first one gets a folder of its own there. */
+static PageEnd receive(SDL_Surface* screen) {
+	char folder[600];
+	int came = 0;
+	snprintf(folder, sizeof(folder), is_top() ? "%s/" RECEIVE_FOLDER : "%s", at.path);
+	const PageEnd reason = ReceivePage_run(screen, folder, &came);
+	if (came) {
+		const bool top = is_top();
+		Covers_forget();
+		open_folder(at.path);
+		if (top)
+			put_cursor_on(folder);
+	}
+	at.dirty = true;
+	return reason;
+}
+
 static void menu_chosen(SDL_Surface* screen, int id) {
 	char path[512];
 	const FolderEntry* entry = entry_of(at.list.selected);
@@ -284,6 +304,7 @@ static int menu_of(MenuItem* items) {
 		}
 		Page_addChoiceOf(items, &count, 6, entry->is_folder ? "Add Folder to Playlist" : "Add to Playlist", MENU_LIST);
 	}
+	Page_addChoiceOf(items, &count, 6, "Copy Songs by Wi-Fi", MENU_RECEIVE);
 	Page_addChoiceOf(items, &count, 6, "Quit App", CHOICE_QUIT);
 	return count;
 }
@@ -333,6 +354,13 @@ PageEnd FolderPage_run(SDL_Surface* screen) {
 			break;
 		}
 		at.dirty |= global.dirty;
+		if (global.chosen == MENU_RECEIVE) {
+			if (receive(screen) == PAGE_QUIT) {
+				reason = PAGE_QUIT;
+				break;
+			}
+			continue;
+		}
 		if (global.chosen)
 			menu_chosen(screen, global.chosen);
 		if (global.taken) {
@@ -357,6 +385,8 @@ PageEnd FolderPage_run(SDL_Surface* screen) {
 			open_folder(above);
 		} else if (action.type == ROWLIST_ACTIVATED) {
 			after = activate(screen, action.index);
+		} else if (action.type == ROWLIST_BUTTON && action.btn == KEYS_A) { /* there is nothing yet */
+			after = receive(screen);
 		} else if (action.type == ROWLIST_BUTTON && action.btn == KEYS_X && LocalPlay_isActive()) {
 			after = see_song(screen);
 		} else if (action.type == ROWLIST_BUTTON && action.btn == KEYS_Y) {

@@ -923,3 +923,51 @@ The receiver does not start. Turn this off and on again
 	接收器无法启动。请关闭后重新打开
 There is no room for another podcast
 	无法再添加更多播客
+
+# songs from a phone, by Wi-Fi
+Copy Songs by Wi-Fi
+	Wi-Fi 传歌
+COPY BY WI-FI
+	WI-FI 传歌
+Copy some from a phone, or into Music on the card
+	可以从手机传歌，或放入存储卡的 Music 文件夹
+From a phone or a computer, without a cable or an app: scan a code and choose
+	从手机或电脑传歌，无需数据线和应用：扫码后选择即可
+Scan the code with a phone
+	用手机扫描二维码
+Ready for more
+	可以继续发送
+%d file has come
+	已接收 %d 个文件
+%d files have come
+	已接收 %d 个文件
+The card is full
+	存储卡已满
+Stop copying?
+	停止传输？
+What is coming now is not kept
+	正在传输的文件不会保留
+Wi-Fi is off
+	Wi-Fi 已关闭
+Turn it on in the system's settings
+	请在系统设置中打开
+This page goes on by itself once it is
+	连接后此页面会自动继续
+It does not work now
+	暂时无法使用
+Open this page again
+	请重新打开此页面
+It has to be on the same Wi-Fi. No app, no cable
+	手机需与本机连接同一 Wi-Fi，无需应用和数据线
+%.1f of %.1f MB
+	%.1f / %.1f MB
+Choose songs on the phone
+	请在手机上选择歌曲
+They come here one after the other
+	歌曲会逐个传到本机
+Nothing has come
+	没有收到文件
+Only music, lyrics and covers. Ready for more
+	只接收音乐、歌词和封面，可以重新发送
+%d failed. Ready for more
+	%d 个失败，可以继续发送

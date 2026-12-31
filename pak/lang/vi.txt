@@ -922,3 +922,51 @@ The receiver does not start. Turn this off and on again
 	Bộ thu không chạy được. Tắt rồi bật lại mục này
 There is no room for another podcast
 	Hết chỗ cho podcast mới
+
+# songs from a phone, by Wi-Fi
+Copy Songs by Wi-Fi
+	Chép nhạc qua Wi-Fi
+COPY BY WI-FI
+	CHÉP QUA WI-FI
+Copy some from a phone, or into Music on the card
+	Chép từ điện thoại, hoặc bỏ vào thư mục Music trên thẻ nhớ
+From a phone or a computer, without a cable or an app: scan a code and choose
+	Từ điện thoại hoặc máy tính, không cần cáp hay app: quét mã rồi chọn bài
+Scan the code with a phone
+	Quét mã bằng điện thoại
+Ready for more
+	Gửi thêm được nữa
+%d file has come
+	Đã nhận %d file
+%d files have come
+	Đã nhận %d file
+The card is full
+	Thẻ nhớ đầy
+Stop copying?
+	Dừng chép?
+What is coming now is not kept
+	File đang gửi dở sẽ không được giữ lại
+Wi-Fi is off
+	Wi-Fi đang tắt
+Turn it on in the system's settings
+	Hãy bật trong cài đặt của hệ thống
+This page goes on by itself once it is
+	Kết nối xong, trang này tự chạy tiếp
+It does not work now
+	Hiện không dùng được
+Open this page again
+	Hãy mở lại trang này
+It has to be on the same Wi-Fi. No app, no cable
+	Điện thoại phải cùng Wi-Fi với máy này. Không cần app hay cáp
+%.1f of %.1f MB
+	%.1f / %.1f MB
+Choose songs on the phone
+	Chọn bài trên điện thoại
+They come here one after the other
+	Từng bài sẽ lần lượt vào máy
+Nothing has come
+	Chưa nhận được file nào
+Only music, lyrics and covers. Ready for more
+	Chỉ nhận nhạc, lời bài hát và ảnh bìa. Cứ gửi lại
+%d failed. Ready for more
+	%d file lỗi. Gửi thêm được nữa

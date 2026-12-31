@@ -93,7 +93,7 @@ static void show(SDL_Surface* screen, StatusSign sign) {
 	static char* hints[] = {"B", "BACK", "L1/R1", "SOUND", "X", "FLAT", "UP/DOWN", "CHANGE", NULL};
 	const EqualizerWay way = Equalizer_wayNow();
 	UIApp_beginPage(screen, "Equalizer", sign);
-	const int top = UIKit_contentTop(), side = DP_EDGE;
+	const int top = UIKit_contentTop(), side = DP(DP_EDGE);
 	at = (SDL_Rect){side, top, screen->w - side * 2, screen->h - top - UIKit_hintStripHeight() - DP(8)};
 	uint64_t key = UISprites_key(0x65710000u + (uint64_t)band * 16u + (uint64_t)way, UILanguage_code());
 	key = key * 0x100000001b3ull ^ Equalizer_stamp() ^ (uint64_t)at.w << 32 ^ (uint64_t)at.h << 48;

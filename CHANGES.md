@@ -12,6 +12,8 @@ The first one that was gone through page by page on a TrimUI Brick.
 - The player's page says what is in the file: 16/44.1kHz, 24/96kHz.
 - Collection: your music by album, artist and genre, what came last, and all songs, beside the folders. L1 and R1 go from letter
   to letter in a long list; Chinese names stand where they are read.
+- Copy Songs by Wi-Fi: scan the code on the screen with a phone, or open the address below it on a computer, and choose. No
+  cable, no app, and nothing leaves your own network. In the menu of the library, and in Settings.
 - Monkey's Audio (.ape) and DSD (.dsf, .dff), bit for bit; and albums in one file with a .cue beside them show their songs,
   each to be played, searched and put on a list like any other.
 - Apple Lossless and AIFF files, and surround sound (5.1, 7.1) for two ears. A file that cannot be played is named instead
