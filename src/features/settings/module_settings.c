@@ -20,6 +20,7 @@
 #include "ui_settings.h"
 #include "yt_dlp.h"
 #include "ytdlp_updater.h"
+#include "update_page.h"
 #include "nxui/app/ui_action_sheet.h"
 #include "nxui/app/ui_language.h"
 
@@ -69,6 +70,8 @@ static PageEnd open_row(SDL_Surface* screen, SettingsItem item) {
 		return ReceivePage_run(screen, MUSIC_FOLDER "/" RECEIVE_FOLDER, NULL);
 	if (item == SETTINGS_ITEM_STORAGE)
 		return StorageModule_run(screen);
+	if (item == SETTINGS_ITEM_UPDATE)
+		return UpdatePage_run(screen);
 	if (item == SETTINGS_ITEM_EQUALIZER)
 		return EqualizerPage_run(screen);
 	if (item == SETTINGS_ITEM_CLEAR_CACHE && Ask_sure(screen, "Clear album art cache?", NULL, N_("CLEAR")))

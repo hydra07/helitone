@@ -32,6 +32,7 @@
 #include "module_podcast.h"
 #include "shows.h"
 #include "module_settings.h"
+#include "update.h"
 #include "downloader.h"
 #include "online.h"
 #include "covers.h"
@@ -316,6 +317,7 @@ static void close_sound(void) {
 }
 
 static void close_all(void) {
+	Update_close();
 	Shows_quit();
 	CollectionPage_quit();
 	Online_quit();
@@ -350,6 +352,7 @@ int main(int argc, char* argv[]) {
 	signal(SIGTERM, on_signal);
 	if (open_sound()) {
 		Page_start();
+		HomePage_say(Update_open());
 		const bool goes_on = Background_takeBack(&before, Settings_get(SET_KEEP_PLAYING));
 		Resume_open(&before.place);
 		if (Settings_get(SET_PORT_DAC) && System_can("port")) {
@@ -368,6 +371,7 @@ int main(int argc, char* argv[]) {
 		}
 		close_sound();
 	}
+	const bool again = Update_startsAgain();
 	close_all();
-	return EXIT_SUCCESS;
+	return again ? UPDATE_START_AGAIN : EXIT_SUCCESS;
 }

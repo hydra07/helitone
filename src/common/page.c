@@ -14,6 +14,7 @@
 #include "timer_panel.h"
 #include "typing_page.h"
 #include "ui_player.h"
+#include "update.h"
 #include "youtube_podcast.h"
 #include "nxnet/wifi_power.h"
 #include "nxui/app/ui_kit.h"
@@ -247,6 +248,7 @@ void Page_tend(bool* dirty, StatusSign* sign) {
 	if (Dark_is())
 		return; /* Dark_wait looks after it there */
 	Awake_tick(seen, dirty);
+	Update_tick();
 	*dirty |= Status_changed();
 	*sign = Status_sign();
 }

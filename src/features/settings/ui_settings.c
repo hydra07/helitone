@@ -15,6 +15,7 @@
 #include "spectrum.h"
 #include "yt_dlp.h"
 #include "ytdlp_updater.h"
+#include "update.h"
 #include "page.h"
 #include "nxnet/job.h"
 #include "nxui/app/ui_language.h"
@@ -171,6 +172,8 @@ void render_settings_menu(SDL_Surface* screen, StatusSign show_setting, int menu
 	format_cache_size(kept.lyrics, lyrics_size_str, sizeof(lyrics_size_str));
 	const YtdlpUpdaterStatus* ytdlp = YtdlpUpdater_getStatus();
 
+	char newer[48];
+	snprintf(newer, sizeof(newer), T("%s is out"), Update_known());
 	read_said();
 	Spectrum_init(); /* its choices are read with the first use */
 	/* Indexed by SettingsItem so the row order cannot drift from the input loop. */
@@ -205,6 +208,7 @@ void render_settings_menu(SDL_Surface* screen, StatusSign show_setting, int menu
 		[SETTINGS_ITEM_CLEAR_CACHE] = {"Clear Album Art", album_size, "Deletes the covers that were fetched; they come again when they are needed"},
 		[SETTINGS_ITEM_CLEAR_LYRICS] = {"Clear Lyrics", lyrics_size_str, "Deletes the lyrics that were fetched; they come again when they are needed"},
 		[SETTINGS_ITEM_STORAGE] = {"Music and Downloads", NULL, "How much room they take, and clearing them"},
+		[SETTINGS_ITEM_UPDATE] = {"Update", Update_known()[0] ? newer : APP_VERSION, "Looks for a newer version once a day. It is fetched and put in place only when you say so", "The App"},
 		[SETTINGS_ITEM_YTDLP_UPDATE] = {"Update yt-dlp", YTDLP_isAvailable() ? ytdlp->version : T("Not here yet"), "Saves from YouTube what the app cannot save itself, and sometimes has to be newer"},
 	};
 	for (int i = 0; i < SETTINGS_ITEM_COUNT; i++)

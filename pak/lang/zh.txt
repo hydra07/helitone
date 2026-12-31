@@ -982,3 +982,46 @@ TURN ON
 	开启
 UPDATE
 	更新
+# a newer version of the app
+Update
+	更新
+The App
+	应用
+%s is out
+	%s 已发布
+Version %s is out
+	%s 版已发布
+Looks for a newer version once a day. It is fetched and put in place only when you say so
+	每天查看一次有无新版本。只有你同意才会下载和安装
+Asking for the newest version
+	正在查询最新版本
+There is nothing newer
+	已是最新版本
+This is version %s
+	当前版本 %s
+ASK AGAIN
+	再次查询
+READ
+	阅读
+START IT
+	启动新版
+Version %s, %.1f MB
+	%s 版，%.1f MB
+What is new is on its page on GitHub
+	新内容请见 GitHub 页面
+Version %s is coming
+	正在下载 %s 版
+Version %s is ready
+	%s 版已就绪
+It starts now, or the next time you open the app
+	现在启动，或下次打开应用时启动
+It did not come whole. Try again
+	下载不完整，请重试
+There is no room for it on the card
+	存储卡空间不足
+%s did not start. The one before is back
+	%s 版无法启动，已恢复到上一版
+This is version %s now
+	现已更新到 %s 版
+LATER
+	稍后
