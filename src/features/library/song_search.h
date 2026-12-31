@@ -12,9 +12,10 @@ void SongSearch_begin(const char* root);
 bool SongSearch_changed(void); /* true once: there are others now */
 bool SongSearch_isLooking(void);
 
-/* While somebody types: lines like "Name · Folder", the best first; how many */
-int SongSearch_offer(const char* words, const char** lines, int most);
-/* The song of such a line; NULL when the words are only words */
+/* While somebody types: lines like "Name · Folder", and the songs they stand for, the best first; how many. A wrong letter, words written
+ * together and first letters alone will do. Good until SongSearch_changed. */
+int SongSearch_offer(const char* words, const char** lines, const char** paths, int most);
+/* The song of such a line that was kept from another day; NULL when the words are only words */
 const char* SongSearch_chosen(const char* words);
 
 /* All that go with the words, the best first; *list (NULL at first, to be freed) has their numbers,
