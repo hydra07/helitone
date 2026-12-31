@@ -981,3 +981,46 @@ TURN ON
 	BẬT
 UPDATE
 	CẬP NHẬT
+# a newer version of the app
+Update
+	Cập nhật
+The App
+	Ứng dụng
+%s is out
+	Có bản %s
+Version %s is out
+	Đã có bản %s
+Looks for a newer version once a day. It is fetched and put in place only when you say so
+	Mỗi ngày xem có bản mới một lần. Bạn đồng ý thì mới tải và cài
+Asking for the newest version
+	Đang hỏi bản mới nhất
+There is nothing newer
+	Đang là bản mới nhất
+This is version %s
+	Bản %s
+ASK AGAIN
+	XEM LẠI
+READ
+	ĐỌC
+START IT
+	MỞ BẢN MỚI
+Version %s, %.1f MB
+	Bản %s, %.1f MB
+What is new is on its page on GitHub
+	Có gì mới thì xem trên trang GitHub của app
+Version %s is coming
+	Đang tải bản %s
+Version %s is ready
+	Bản %s đã sẵn sàng
+It starts now, or the next time you open the app
+	Mở luôn bây giờ, hoặc để lần sau mở app
+It did not come whole. Try again
+	Tải bị lỗi. Thử lại nhé
+There is no room for it on the card
+	Thẻ nhớ không còn chỗ
+%s did not start. The one before is back
+	Bản %s không mở được. Đã quay về bản trước
+This is version %s now
+	Đã lên bản %s
+LATER
+	ĐỂ SAU

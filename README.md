@@ -98,7 +98,9 @@ NextUI, and Anbernic's handhelds with the H700, are being prepared for the next 
 <summary><b>Update, remove, and when it does not start</b></summary>
 <br>
 
-**Update:** delete the old `Helitone.pak` and put the new one there. Playlists, stations and settings stay: they are in another folder.
+**Update:** Settings, Update. Helitone looks for a newer version once a day, tells you what is new in it, and fetches it when you say so. If the new
+one does not start, the one before is back by itself. Or do it by hand: delete the old `Helitone.pak` and put the new one there. Playlists, stations and
+settings stay: they are in another folder.
 
 **Remove:** delete `Tools/Helitone.pak`. For its settings and playlists too, delete `.userdata/shared/helitone` (a hidden folder).
 

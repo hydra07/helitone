@@ -25,6 +25,7 @@
 #include "thumbs.h"
 #include "ui_player.h"
 #include "ui_utils.h"
+#include "update.h"
 #include "nxui/app/ui_dock.h"
 #include "nxui/app/ui_cover.h"
 #include "nxui/app/ui_cover_panel.h"
@@ -297,6 +298,8 @@ static void say_news(int what, char* out, size_t size) {
 			snprintf(out, size, TN(fresh, "%d new episode", "%d new episodes"), fresh);
 		else
 			snprintf(out, size, TN(Shows_count(), "%d show", "%d shows"), Shows_count());
+	} else if (what == SETTINGS && Update_known()[0]) {
+		snprintf(out, size, T("Version %s is out"), Update_known());
 	}
 }
 
