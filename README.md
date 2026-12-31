@@ -1,12 +1,18 @@
 <p align="center">
-  <img src="https://github.com/hydra07/helitone/raw/assets/helitone.webp" width="100%" alt="Helitone on a handheld: the cover of each song paints the whole room">
+  <img src="https://github.com/hydra07/helitone/raw/assets/helitone.webp" width="100%" alt="Helitone, a music player, on a TrimUI Brick: the cover of the song paints the whole screen, and a record turns beside it">
 </p>
 
 <h1 align="center">Helitone</h1>
 
 <p align="center">
   <b>Turn your TrimUI into a music player.</b><br>
-  Your songs, lyrics, podcasts, radio and AirPlay in one app. Free, and under 5 MB.
+  Your songs, lyrics, podcasts, radio and AirPlay in one app, for the TrimUI Brick, Brick Pro, Smart Pro and Smart Pro S with NX Redux. Free, and under 5 MB.
+</p>
+
+<p align="center">
+  <a href="https://github.com/hydra07/helitone/releases/latest"><img src="https://img.shields.io/github/v/release/hydra07/helitone?label=release&color=c0602f" alt="The newest version"></a>
+  <a href="https://github.com/hydra07/helitone/releases"><img src="https://img.shields.io/github/downloads/hydra07/helitone/total?color=c0602f" alt="Downloads"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial-c0602f" alt="Licence: PolyForm Noncommercial 1.0.0"></a>
 </p>
 
 <p align="center">
@@ -19,20 +25,20 @@
 
 ## Every cover paints the whole room
 
-<img src="https://github.com/hydra07/helitone/raw/assets/covers.webp" width="100%" alt="Four songs, four covers, four colours">
+<img src="https://github.com/hydra07/helitone/raw/assets/covers.webp" width="100%" alt="The Helitone player with four songs: each cover art gives the whole screen of the handheld its colours">
 
 Change the song and the whole screen changes with it. The record slides out of its sleeve and starts to spin, and nine
 visualizers move to what you hear.
 
 ## Sing along, word by word
 
-<img src="https://github.com/hydra07/helitone/raw/assets/lyrics.webp" width="100%" alt="Lyrics: the word being sung lights up">
+<img src="https://github.com/hydra07/helitone/raw/assets/lyrics.webp" width="100%" alt="Synced lyrics in Helitone, word by word: the word being sung lights up">
 
 Lyrics come by themselves. Many songs light up word by word, right as they are sung; the others go line by line.
 
 ## Two songs, one beat
 
-<img src="https://github.com/hydra07/helitone/raw/assets/beat.webp" width="100%" alt="Two records turn together while one song goes over into the next">
+<img src="https://github.com/hydra07/helitone/raw/assets/beat.webp" width="100%" alt="Beat matching in Helitone: two records turn together while one song mixes into the next">
 
 Turn on **Beat match** and one song rolls into the next like in a DJ set. Or leave it off, and albums play without a gap.
 
@@ -40,9 +46,9 @@ Turn on **Beat match** and one song rolls into the next like in a DJ set. Or lea
 
 | | |
 |:---:|:---:|
-| <img src="https://github.com/hydra07/helitone/raw/assets/search.webp" alt="Search"> | <img src="https://github.com/hydra07/helitone/raw/assets/podcasts.webp" alt="Podcasts"> |
+| <img src="https://github.com/hydra07/helitone/raw/assets/search.webp" alt="Searching for songs on the card and online"> | <img src="https://github.com/hydra07/helitone/raw/assets/podcasts.webp" alt="Podcasts and YouTube channels on the handheld"> |
 | **Any song.** Type a few letters, press play.<br>Like it? Keep it on your card. | **Podcasts and channels.** Each one goes on<br>right where you stopped. |
-| <img src="https://github.com/hydra07/helitone/raw/assets/radio.webp" alt="Radio"> | <img src="https://github.com/hydra07/helitone/raw/assets/airplay.webp" alt="AirPlay"> |
+| <img src="https://github.com/hydra07/helitone/raw/assets/radio.webp" alt="Internet radio stations from all over the world"> | <img src="https://github.com/hydra07/helitone/raw/assets/airplay.webp" alt="Music from an iPhone by AirPlay on a TrimUI handheld"> |
 | **Radio.** Live stations from all over the world,<br>country by country. | **AirPlay.** Your iPhone plays here,<br>and the buttons control it. |
 
 ## And it knows it lives on a handheld
@@ -59,7 +65,14 @@ Plays MP3, FLAC, Apple Lossless, APE, DSD, WAV, AIFF, OGG, Opus, M4A and AAC, in
 
 ## Get it
 
-For **[NX Redux](https://github.com/nx-redux/nx-handheld)** 2.1 or newer, on the TrimUI **Brick**, **Brick Pro**, **Smart Pro** and **Smart Pro S**.
+| Handheld | Model | System |
+|---|---|---|
+| **TrimUI Brick**, Brick Hammer | TG3040 | [NX Redux](https://github.com/nx-redux/nx-handheld) 2.1 or newer |
+| **TrimUI Brick Pro** | TG4040 | the same |
+| **TrimUI Smart Pro** | TG5040 | the same |
+| **TrimUI Smart Pro S** | TG5050 | the same |
+
+NextUI, and Anbernic's handhelds with the H700, are being prepared for the next version.
 
 1. Download **[Helitone.pak.zip](https://github.com/hydra07/helitone/releases/latest/download/Helitone.pak.zip)**.
 2. Switch the handheld off and put its SD card into your computer.
