@@ -23,6 +23,7 @@
 #include "name_cover.h"
 #include "home_page.h"
 #include "net_cover.h"
+#include "collection_page.h"
 #include "module_library.h"
 #include "local_play.h"
 #include "song_page.h"
@@ -316,6 +317,7 @@ static void close_sound(void) {
 
 static void close_all(void) {
 	Shows_quit();
+	CollectionPage_quit();
 	Online_quit();
 	Downloader_cleanup();
 	Thumbs_quit();

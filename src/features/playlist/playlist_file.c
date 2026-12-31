@@ -182,6 +182,21 @@ int Playlist_add(const char* path, const QueueSong* songs, int count) {
 	return added;
 }
 
+bool Playlist_set(const char* path, const QueueSong* songs, int count) {
+	char *made = NULL, *before = read_all(path);
+	size_t size = 0;
+	FILE* text = open_memstream(&made, &size);
+	if (text)
+		fputs("#EXTM3U\n", text);
+	for (int i = 0; text && i < count; i++)
+		fprintf(text, TITLE "0,%s\n%s\n", songs[i].name[0] ? songs[i].name : songs[i].path, songs[i].path);
+	bool fine = text && fclose(text) == 0 && made;
+	fine = fine && ((before && strcmp(before, made) == 0) || File_write(path, made));
+	free(made);
+	free(before);
+	return fine;
+}
+
 bool Playlist_remove(const char* path, int index) {
 	bool done = false;
 	char* text = read_all(path);

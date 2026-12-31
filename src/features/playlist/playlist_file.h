@@ -31,5 +31,7 @@ int Playlist_read(const char* path, QueueSong* songs, int most);
 int Playlist_add(const char* path, const QueueSong* songs, int count);
 /* `index` as Playlist_read counts them */
 bool Playlist_remove(const char* path, int index);
+/* A list that is made of these and nothing else. The card is left alone when it is that one already. */
+bool Playlist_set(const char* path, const QueueSong* songs, int count);
 
 #endif

@@ -10,6 +10,8 @@ The first one that was gone through page by page on a TrimUI Brick.
   16 bits and 48 kHz of. It takes a third of the work for the processor, too. Settings, Sample Rate turns it off.
 - The Wi-Fi shows how strong it is, and the battery looks and counts as everywhere else on the device.
 - The player's page says what is in the file: 16/44.1kHz, 24/96kHz.
+- Collection: your music by album, artist and genre, what came last, and all songs, beside the folders. L1 and R1 go from letter
+  to letter in a long list; Chinese names stand where they are read.
 - Monkey's Audio (.ape) and DSD (.dsf, .dff), bit for bit; and albums in one file with a .cue beside them show their songs,
   each to be played, searched and put on a list like any other.
 - Apple Lossless and AIFF files, and surround sound (5.1, 7.1) for two ears. A file that cannot be played is named instead

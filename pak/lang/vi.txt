@@ -633,10 +633,6 @@ For Bluetooth. The speaker and headphones have one of their own
 	Cho Bluetooth. Loa và tai nghe dây có bộ riêng
 Same Loudness
 	Cân độ to
-Songs
-	Từng bài
-Albums
-	Từng album
 Albums as loud as each other; within one it stays as it was made
 	Các album to như nhau; trong một album giữ như bản gốc
 Every song as loud as the others. One without such a tag is right from the second time on
@@ -681,6 +677,40 @@ SOUND
 	KIỂU
 FLAT
 	VỀ 0
+By Song
+	Từng bài
+By Album
+	Từng album
+Collection
+	Bộ sưu tập
+Albums
+	Album
+Artists
+	Nghệ sĩ
+Genres
+	Thể loại
+Lately Added
+	Mới thêm
+All Songs
+	Tất cả bài hát
+Songs without an album
+	Bài không có album
+Several artists
+	Nhiều nghệ sĩ
+%d album
+	%d album
+%d albums
+	%d album
+%d song so far
+	Đã đọc %d bài
+%d songs so far
+	Đã đọc %d bài
+Reading what your music is called
+	Đang đọc tên nhạc của bạn
+Only the first time; after that only new songs
+	Chỉ lâu lần đầu, sau đó chỉ đọc bài mới
+LETTER
+	CHỮ CÁI
 Bass Filter
 	Lọc âm trầm
 Takes out the deepest bass, which only makes a small speaker rattle

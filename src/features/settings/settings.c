@@ -24,7 +24,7 @@ static const struct {
 	[SET_SOURCE_RATE] = {"sample_rate_follow", 1, 2, {0, 1}, {N_("Device default"), N_("Follow source")}},
 	[SET_RESAMPLER] = {"resampler_quality", 0, 3, {0, 1, 2}, {N_("Fast"), N_("Medium"), N_("Best")}},
 	[SET_JOIN] = {"song_join", 0, 3, {JOIN_NONE, JOIN_FADE, JOIN_BEAT}, {N_("No gap"), N_("Crossfade"), N_("Beat match")}},
-	[SET_LEVEL] = {"song_level", 0, 3, {LEVEL_OFF, LEVEL_SONG, LEVEL_ALBUM}, {N_("Off"), N_("Songs"), N_("Albums")}},
+	[SET_LEVEL] = {"song_level", 0, 3, {LEVEL_OFF, LEVEL_SONG, LEVEL_ALBUM}, {N_("Off"), N_("By Song"), N_("By Album")}},
 	[SET_EARS] = {"headphone_image", 0, 3, {EARS_WIDE, EARS_NATURAL, EARS_MONO}, {N_("Stereo"), N_("Natural"), N_("Mono")}},
 	[SET_BUFFER] = {"buffer_frames", 1, 3, {1024, 2048, 4096}, {"1024", "2048", "4096"}},
 	[SET_EFFECTS] = {"effects_quality", 1, 4, {0, 1, 2, 3}, {N_("Off"), N_("Low"), N_("Balanced"), N_("High")}},

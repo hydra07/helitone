@@ -633,10 +633,6 @@ For Bluetooth. The speaker and headphones have one of their own
 	用于蓝牙。扬声器和耳机各有自己的设置
 Same Loudness
 	音量均衡
-Songs
-	按歌曲
-Albums
-	按专辑
 Albums as loud as each other; within one it stays as it was made
 	各专辑响度一致；专辑内部保持原样
 Every song as loud as the others. One without such a tag is right from the second time on
@@ -681,6 +677,40 @@ SOUND
 	音效
 FLAT
 	归零
+By Song
+	按歌曲
+By Album
+	按专辑
+Collection
+	音乐库
+Albums
+	专辑
+Artists
+	艺术家
+Genres
+	流派
+Lately Added
+	最近添加
+All Songs
+	全部歌曲
+Songs without an album
+	没有专辑的歌曲
+Several artists
+	群星
+%d album
+	%d 张专辑
+%d albums
+	%d 张专辑
+%d song so far
+	已读取 %d 首
+%d songs so far
+	已读取 %d 首
+Reading what your music is called
+	正在读取音乐信息
+Only the first time; after that only new songs
+	仅首次较慢，之后只读取新歌曲
+LETTER
+	字母
 Bass Filter
 	低音过滤
 Takes out the deepest bass, which only makes a small speaker rattle

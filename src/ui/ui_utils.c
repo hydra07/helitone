@@ -12,6 +12,7 @@
 #include "nxapi/youtube.h"
 #include "radio.h"
 #include "station_lists.h"
+#include "nxav/cue_sheet.h"
 #include "nxui/app/ui_language.h"
 
 // Get format name string
@@ -111,6 +112,11 @@ static const char* folder_of(const char* path) {
 /* The letters of a folder would say little: it has the note that its songs have in lists. */
 static SDL_Surface* album_cover(const char* folder, int side) {
 	return NameCover_get(folder, Icon_get(ICON_SONG, false), side, UICoverPanel_radius());
+}
+
+SDL_Surface* folder_cover(const char* path, int side) {
+	char room[1024];
+	return NameCover_get(folder_of(CueSheet_onCard(path, room, sizeof(room))), Icon_get(ICON_SONG, false), side, DP(5));
 }
 
 const CoverInfo* look_for_panel(SDL_Surface* screen, const char* path, bool song, UICoverPanel* panel) {

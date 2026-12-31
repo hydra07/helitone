@@ -27,6 +27,9 @@ const char* get_format_name(AudioFormat format);
  * shows the one that is made of a song's folder, or of the folder or playlist itself. */
 const CoverInfo* look_for_panel(SDL_Surface* screen, const char* path, bool song, UICoverPanel* panel);
 
+/* The one that is made of a song's folder, for a small picture in a row; from a cache */
+struct SDL_Surface* folder_cover(const char* path, int side);
+
 /* The picture of what is playing. A song on the card has its own or its folder's, a podcast
  * or a video the file kept for it, `side` wide; until that has been made it may be the
  * smaller one of the list the song was opened from. Anything else has what was fetched for
