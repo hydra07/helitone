@@ -21,6 +21,7 @@
 #include "nxui/app/ui_language.h"
 #include "nxui/app/ui_media_rows.h"
 #include "nxui/app/ui_shell.h"
+#include "nxui/app/ui_tokens.h"
 #include "playback/playback_service.h"
 
 #define KEPT_FILE APP_DATA "/music.txt"
@@ -295,7 +296,7 @@ static void show_top_row(What what, UIMediaRow* row) {
 	else
 		snprintf(text, sizeof(text), "%d", count);
 	row->text = text;
-	row->picture = picture_of(&m->songs[song], UIApp_mediaPictureSide(), DP(5));
+	row->picture = picture_of(&m->songs[song], UIApp_mediaPictureSide(), UI_RADIUS_THUMB);
 }
 
 static void show_song_row(const MusicSong* s, UIMediaRow* row) {
@@ -311,7 +312,7 @@ static void show_song_row(const MusicSong* s, UIMediaRow* row) {
 	row->chip = at.playing[0] && strcmp(s->path, at.playing) == 0 ? "NOW PLAYING" : NULL;
 	row->pictures = !album;
 	if (!album)
-		row->picture = picture_of(s, UIApp_mediaPictureSide(), DP(5));
+		row->picture = picture_of(s, UIApp_mediaPictureSide(), UI_RADIUS_THUMB);
 }
 
 static void show_row(void* unused, int i, UIMediaRow* row) {
@@ -330,7 +331,7 @@ static void show_row(void* unused, int i, UIMediaRow* row) {
 		about_group(g, text, sizeof(text));
 		row->title = g->name;
 		row->text = text;
-		row->picture = picture_of(&at.music->songs[(l->what == GENRES ? at.music->by_genre : at.music->by_artist)[g->first]], UIApp_mediaPictureSide(), DP(5));
+		row->picture = picture_of(&at.music->songs[(l->what == GENRES ? at.music->by_genre : at.music->by_artist)[g->first]], UIApp_mediaPictureSide(), UI_RADIUS_THUMB);
 	} else if (album_at(i) < 0) {
 		const MusicGroup* g = group_of(l);
 		snprintf(text, sizeof(text), TN(g->count, "%d song", "%d songs"), g->count);
@@ -342,7 +343,7 @@ static void show_row(void* unused, int i, UIMediaRow* row) {
 		about_album(a, text, sizeof(text), false);
 		row->title = album_title(a);
 		row->text = text;
-		row->picture = picture_of(first_song(a), UIApp_mediaPictureSide(), DP(5));
+		row->picture = picture_of(first_song(a), UIApp_mediaPictureSide(), UI_RADIUS_THUMB);
 	}
 }
 
@@ -385,7 +386,7 @@ static void show(SDL_Surface* screen) {
 			const MusicAlbum* a = &at.music->albums[l->of];
 			about_album(a, text, sizeof(text), false);
 			snprintf(about, sizeof(about), TN(a->count, "%d song", "%d songs"), a->count);
-			head = (UIMediaHead){picture_of(first_song(a), DP(84), DP(7)), album_title(a), text, about};
+			head = (UIMediaHead){picture_of(first_song(a), DP(84), UI_RADIUS_PICTURE), album_title(a), text, about};
 		}
 		l->selected = l->selected < count ? l->selected : count - 1;
 		char* what = has_songs() ? "PLAY" : "OPEN";

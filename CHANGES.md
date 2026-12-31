@@ -8,6 +8,7 @@ The first one that was gone through page by page on a TrimUI Brick.
   in the middle of a movement and it swings round, without a jerk.
 - Menus, questions and the sleep timer are of frosted glass: the page behind them shines through. With Player Effects off they are plain, as before.
 - The page you leave sinks back, lifts off or makes way to the side while the next one comes in. Reduced Motion, in Settings, leaves that out.
+- Covers, menus and what is selected have the same corners everywhere, and all that moves on a page comes to rest at the same time.
 - Opening a song from the net, or skipping through them, does not hold up the page any more.
 - On the Brick your songs reach speaker and headphones as they are, up to 24 bits and 192 kHz, instead of being made
   16 bits and 48 kHz of. It takes a third of the work for the processor, too. Settings, Sample Rate turns it off.

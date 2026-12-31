@@ -15,6 +15,7 @@
 #include "nxui/app/ui_media_rows.h"
 #include "nxui/app/ui_shell.h"
 #include "nxui/app/ui_language.h"
+#include "nxui/app/ui_tokens.h"
 
 typedef enum { STOPPED,
 			   CONNECTS,
@@ -55,7 +56,7 @@ static void join(char* out, size_t size, const char* a, const char* b) {
 /* No station has a picture of its own: it gets the one its player page shows. */
 static void set_station(UIMediaRow* row, const char* name, const char* about) {
 	row->pictures = true;
-	row->picture = NameCover_get(name, NULL, UIApp_mediaPictureSide(), DP(5));
+	row->picture = NameCover_get(name, NULL, UIApp_mediaPictureSide(), UI_RADIUS_THUMB);
 	row->title = name;
 	row->text = about;
 }

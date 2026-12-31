@@ -17,6 +17,7 @@
 #include "nxui/app/ui_language.h"
 #include "nxui/app/ui_media_rows.h"
 #include "nxui/app/ui_shell.h"
+#include "nxui/app/ui_tokens.h"
 #include "nxui/app/ui_typing.h"
 
 /*
@@ -231,7 +232,7 @@ const char* SongSearch_path(int song) {
 void SongSearch_row(int index, UIMediaRow* row) {
 	static char name[256];
 	const Song* song = &all->songs[index];
-	const CoverInfo* cover = Covers_look(song->path, UIApp_mediaPictureSide(), DP(5));
+	const CoverInfo* cover = Covers_look(song->path, UIApp_mediaPictureSide(), UI_RADIUS_THUMB);
 	snprintf(name, sizeof(name), "%.*s", song->name, song->line);
 	row->title = name;
 	row->text = song->line[song->name] ? song->line + song->name + strlen(UIKit_META_SEP) : "";

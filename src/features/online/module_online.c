@@ -15,6 +15,7 @@
 #include "nxui/app/ui_language.h"
 #include "nxui/app/ui_media_rows.h"
 #include "nxui/app/ui_shell.h"
+#include "nxui/app/ui_tokens.h"
 
 typedef enum { PAGE_RECENT,
 			   PAGE_QUEUE } Page;
@@ -68,7 +69,7 @@ static void queue_row(void* unused, int i, UIMediaRow* row) {
 	Online_picture(item->video_id, file, sizeof(file), url, sizeof(url));
 	row->title = item->title;
 	row->pictures = true;
-	row->picture = Thumbs_look(file, url, UIApp_mediaPictureSide(), DP(5));
+	row->picture = Thumbs_look(file, url, UIApp_mediaPictureSide(), UI_RADIUS_THUMB);
 	row->has_progress = item->state == DOWNLOADER_DOWNLOADING;
 	row->progress = (float)item->progress_percent / 100.0f;
 	if (row->has_progress)
