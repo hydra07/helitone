@@ -804,6 +804,8 @@ bool Home_handleInput(RowListAction* act) {
 			(void)LocalPlay_playAt(next.songs[chosen - 1].index);
 		next.chosen = 0;
 		return true;
+	} else if (songs && chosen && Keys_wentDown(KEYS_X)) {
+		/* the page's, and the hints of a song do not name it */
 	} else {
 		*act = UIDock_handleInput(&dock);
 		if (dock.selected != selected)
