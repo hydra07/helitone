@@ -29,7 +29,8 @@
 /* The place in the song is written to the card when it is paused, when the next one begins and when the app is left.
  * In between only for the case that the app dies or the battery is empty: every write wears the card. */
 #define WRITE_MS 300000
-#define TRIES 3 /* over songs that cannot be had (any more) */
+#define TRIES 3				  /* over songs that cannot be had (any more) */
+#define BREAKS_AGAIN_MS 10000 /* one that breaks off again sooner than that is left */
 
 static struct {
 	Queue queue;
@@ -50,6 +51,12 @@ static struct {
 	bool so;
 	char path[512];
 } failed;
+
+static struct {
+	char path[512];
+	bool now;  /* what there is of it is being heard */
+	int at_ms; /* so far it has come */
+} broken;
 
 static pthread_mutex_t mutex;
 static pthread_once_t once = PTHREAD_ONCE_INIT;
@@ -152,6 +159,7 @@ static bool open_song(const char* of_the_queue, int position_ms, bool goes_back)
 	if (play.path[0] && !goes_back && strcmp(play.path, path) != 0)
 		remember_heard(play.path);
 	song_left();
+	broken.now = false;
 	snprintf(play.path, sizeof(play.path), "%s", path);
 	Player_play();
 	PlaybackService_setActiveSource(service, PLAYBACK_SOURCE_LOCAL);
@@ -725,8 +733,41 @@ static const QueueSong* ready_or_fetched(int index) {
 	return is == ONLINE_READY ? next : NULL;
 }
 
+/* Under the lock. A song from the net that breaks off in its middle, and of which no more will come: what there is of it is heard, and then the rest,
+ * from wherever it can be had by then. */
+static bool breaks_off(const PlaybackSnapshot* now) {
+	const bool known = strcmp(broken.path, now->uri) == 0;
+	if (known && broken.now) {
+		broken.at_ms = now->position_ms;
+		return true;
+	}
+	if ((known && now->position_ms < broken.at_ms + BREAKS_AGAIN_MS) || !Online_breaksOff(now->uri))
+		return false;
+	snprintf(broken.path, sizeof(broken.path), "%s", now->uri);
+	broken.at_ms = now->position_ms;
+	broken.now = true;
+	return true;
+}
+
+/* Under the lock, when it has come to an end. False: that was the end of the song. */
+static bool take_up(void) {
+	const QueueSong* song = Queue_now(&play.queue);
+	const bool so = broken.now && !Player_follows() && song && strcmp(song->path, broken.path) == 0;
+	broken.now = false;
+	if (!so)
+		return false;
+	Log_info("it broke off at %d s: the rest of it from there\n", broken.at_ms / 1000);
+	heard_of.path[0] = '\0'; /* it is not over */
+	return open_song(broken.path, broken.at_ms, false);
+}
+
 static void look_ahead(const PlaybackSnapshot* now) {
 	lock();
+	if (breaks_off(now)) {
+		Player_expect(NULL);
+		unlock();
+		return;
+	}
 	const int join = Settings_get(SET_JOIN);
 	Player_setJoin(join);
 	const bool soon = now->duration_ms - now->position_ms < (join == JOIN_NONE ? EXPECT_MS : JOIN_MS) || Player_nearEnd();
@@ -755,7 +796,7 @@ static void end_song(void) {
 	/* one that follows by itself is there already: nothing to show between the two */
 	const bool shown = !Player_follows() && PlaybackService_beginTransition(service, PLAYBACK_SOURCE_LOCAL, PLAYBACK_CMD_NEXT);
 	lock();
-	const bool goes_on = go_on();
+	const bool goes_on = take_up() || go_on();
 	unlock();
 	if (goes_on) {
 		if (shown)

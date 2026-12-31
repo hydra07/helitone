@@ -23,6 +23,7 @@
 #define RECENT_FILE FOLDER "/online.txt" /* a line each: seconds, a space, the path */
 #define VISITOR_FILE FOLDER "/visitor.txt"
 #define RECENT_MOST 60
+#define REFUSED_MOST 2 /* addresses that are new and of no use */
 /* For the songs on their way. On a device with 1 GB some 90 MB, which is an hour and a half of music; the least does for
  * this one, the next and the last. */
 #define MEMORY_LEAST (40u << 20)
@@ -35,10 +36,16 @@ static bool recent_read, recent_changed;
 
 // ------------------------------------------------------------------ where the sound is
 
+/* SoundCloud is asked for one that YouTube does not give, and for one whose addresses it refuses itself. In the middle of a song it is too late for
+ * that: this one ends, and whoever plays it again hears it from there. */
 static NetFileFound find_sound(const char* path, char* url, size_t size, volatile bool* should_stop) {
 	char id[ONLINE_SONG_ID];
+	NetFileState state;
 	if (!OnlineSong_id(path, id))
 		return NET_FILE_GONE;
+	const bool begun = NetFile_look(path, &state) && state.size >= 0;
+	if (state.refused >= REFUSED_MOST && Cloud_missed(id, NET_FILE_NO_ANSWER))
+		return begun ? NET_FILE_GONE : NET_FILE_NO_ANSWER;
 	YtFilm* film = Yt_film(id, should_stop);
 	const YtStream* sound = film ? Yt_sound(film) : NULL;
 	const bool fits = sound && strlen(sound->url) < size;
@@ -47,7 +54,7 @@ static NetFileFound find_sound(const char* path, char* url, size_t size, volatil
 	if (fits)
 		strcpy(url, sound->url);
 	Yt_freeFilm(film);
-	if (!fits && !*should_stop && Cloud_missed(id, found))
+	if (!fits && !*should_stop && !(begun && found == NET_FILE_NO_ANSWER) && Cloud_missed(id, found) && !begun)
 		return NET_FILE_NO_ANSWER; /* it is asked for once more, and then it is looked for over there */
 	return found;
 }
@@ -250,6 +257,15 @@ OnlineReady Online_again(const char* path) {
 	if (is == ONLINE_SILENT && OnlineSong_id(path, id) && name_of(id, name, sizeof(name)))
 		NetFile_prepare(name); /* the one that failed goes, and it begins anew */
 	return is;
+}
+
+bool Online_breaksOff(const char* path) {
+	char id[ONLINE_SONG_ID], name[64];
+	NetFileState state;
+	if (!OnlineSong_id(path, id) || !name_of(id, name, sizeof(name)) || !NetFile_look(name, &state) || !state.failed || state.size < 0)
+		return false;
+	NetFile_prepare(name);
+	return true;
 }
 
 int64_t Online_sizeOfId(const char* id) {
