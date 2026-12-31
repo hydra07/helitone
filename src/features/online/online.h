@@ -27,7 +27,9 @@ OnlineReady Online_again(const char* path);
 size_t Online_memory(void);				 /* for all that wait together */
 int64_t Online_sizeOf(const char* path); /* in bytes, 0: not known yet */
 bool Online_isWhole(const char* path);	 /* all of it is here: it needs no net any more */
-FILE* Online_openWhole(const char* id);	 /* out of memory, if it is; NULL */
+/* It broke off in its middle, and that is all there will be of it. Then it is fetched anew, for whoever opens it now. */
+bool Online_breaksOff(const char* path);
+FILE* Online_openWhole(const char* id); /* out of memory, if it is; NULL */
 /* One of SoundCloud from beginning to end; what is in memory is not fetched again */
 FILE* Online_openToKeep(const char* id, volatile bool* should_stop);
 int64_t Online_sizeOfId(const char* id);					 /* as Online_sizeOf */
