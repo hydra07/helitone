@@ -6,13 +6,16 @@
 
 bool Ask_sure(SDL_Surface* screen, const char* title, const char* text, const char* yes) {
 	StatusSign sign = STATUS_NONE;
-	bool shown = false;
+	bool shown = false, dark = false;
 	while (1) {
 		bool dirty = !shown;
 		Keys_poll();
 		const PageInput global = Page_input(screen, &sign, 0, NULL, 0, false);
 		if (global.leave) /* the page before is told the same */
 			return false;
+		if (dark && !Dark_is()) /* nobody has answered before the screen went off, and the page under the question is gone: it is a no, and that page comes back */
+			return false;
+		dark = Dark_is();
 		dirty |= global.dirty;
 		if (!global.taken) {
 			if (shown && (Keys_wentDown(KEYS_A) || Keys_wentDown(KEYS_B)))
