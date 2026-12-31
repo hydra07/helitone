@@ -613,8 +613,8 @@ Low
 	Thấp
 High
 	Cao
-How much glass and blur the player has. Off saves battery
-	Độ mờ và hiệu ứng kính của trình phát. Tắt thì đỡ tốn pin
+How much glass and blur the player has. On High its light moves with the bass; Off saves battery
+	Độ kính và mờ của trình phát. Mức Cao thì nền sáng theo tiếng bass; tắt thì đỡ tốn pin
 Visualizer Color
 	Màu sóng nhạc
 Its shape changes with L2 on the player

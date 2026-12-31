@@ -994,6 +994,7 @@ static void drop_page(void) {
 }
 
 void PlayerUI_reset(void) {
+	UIEffects_liven(0.0f);
 	drop_page();
 	PlayerUI_clearFeedback();
 	PlayerUI_clearVisualSnapshot();
@@ -1304,6 +1305,7 @@ static bool tick(void) {
 		Spectrum_renderGPU_NoPresent();
 		present = true;
 	}
+	UIEffects_liven(Settings_get(SET_EFFECTS) == UI_EFFECTS_HIGH && !Settings_get(SET_STILL) ? Spectrum_pulse() : 0.0f);
 	if (shows.words) {
 		const char* message = lyrics_message(now);
 		present |= message != message_shown;
