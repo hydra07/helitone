@@ -529,6 +529,8 @@ fmstream.org has the addresses of many stations.
 	fmstream.org 上有许多电台的地址。
 
 # settings
+More
+	更多
 Playback
 	播放
 Auto Screen Off

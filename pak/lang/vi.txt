@@ -529,8 +529,10 @@ fmstream.org has the addresses of many stations.
 	fmstream.org có địa chỉ của rất nhiều đài.
 
 # settings
+More
+	Khác
 Playback
-	Phát nhạc
+	Phát
 Auto Screen Off
 	Tự tắt màn hình
 The screen goes dark by itself while music plays

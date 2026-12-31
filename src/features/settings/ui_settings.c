@@ -89,16 +89,24 @@ static bool is_there(SettingsItem item) {
 	}
 }
 
-int UISettings_rows(void) {
+const char* const UISettings_pages[SETTINGS_PAGES] = {N_("Playback"), N_("Look"), N_("Sound"), N_("More")};
+
+static SettingsPage page_of(SettingsItem item) {
+	return item < SETTINGS_ITEM_LANGUAGE ? SETTINGS_PLAYBACK : item < SETTINGS_ITEM_EQUALIZER ? SETTINGS_LOOK
+														   : item < SETTINGS_ITEM_RECEIVE	  ? SETTINGS_SOUND
+																							  : SETTINGS_APP;
+}
+
+int UISettings_rows(SettingsPage page) {
 	int rows = 0;
 	for (int item = 0; item < SETTINGS_ITEM_COUNT; item++)
-		rows += is_there(item);
+		rows += page_of(item) == page && is_there(item);
 	return rows;
 }
 
-SettingsItem UISettings_itemOfRow(int row) {
+SettingsItem UISettings_itemOfRow(SettingsPage page, int row) {
 	int item = 0;
-	while (item < SETTINGS_ITEM_COUNT - 1 && (!is_there(item) || row-- > 0))
+	while (item < SETTINGS_ITEM_COUNT - 1 && (page_of(item) != page || !is_there(item) || row-- > 0))
 		item++;
 	return item;
 }
@@ -163,8 +171,8 @@ static const char* describe_phone(void) {
 	return State_now().wifi_on ? N_("On the iPhone: Control Centre, AirPlay, then the name of this device") : N_("Wi-Fi is off: turn it on in the system's settings");
 }
 
-void render_settings_menu(SDL_Surface* screen, StatusSign show_setting, int menu_selected) {
-	UIApp_beginPage(screen, "Settings", show_setting);
+void render_settings_menu(SDL_Surface* screen, StatusSign show_setting, SettingsPage page, int menu_selected) {
+	UIApp_beginPage(screen, UISettings_pages[page], show_setting);
 
 	char album_size[32], lyrics_size_str[32], language[64], equalizer[128];
 	Equalizer_name(Equalizer_wayNow(), equalizer, sizeof(equalizer));
@@ -178,20 +186,19 @@ void render_settings_menu(SDL_Surface* screen, StatusSign show_setting, int menu
 	Spectrum_init(); /* its choices are read with the first use */
 	/* Indexed by SettingsItem so the row order cannot drift from the input loop. */
 	UIOption options[SETTINGS_ITEM_COUNT] = {
-		[SETTINGS_ITEM_SCREEN_OFF] = {"Auto Screen Off", Settings_label(SET_SCREEN_OFF), "The screen goes dark by itself while music plays", "Playback"},
+		[SETTINGS_ITEM_SCREEN_OFF] = {"Auto Screen Off", Settings_label(SET_SCREEN_OFF), "The screen goes dark by itself while music plays"},
 		[SETTINGS_ITEM_SLEEP_TIMER] = {"Sleep Timer", said.timer, "Fades the music out after this time, then lets the device sleep"},
 		[SETTINGS_ITEM_KEEP_PLAYING] = {"Keep Playing in Games", Settings_label(SET_KEEP_PLAYING), "Leave the app with START: the player of NX Redux goes on with the song or station"},
 		[SETTINGS_ITEM_PHONE] = {"Music from a Phone", Settings_label(SET_PHONE), describe_phone()},
 		[SETTINGS_ITEM_WIFI_RESTS] = {"Rest Wi-Fi in the Dark", Settings_label(SET_WIFI_RESTS), "Off the network while the screen is off and nothing needs it; back in time for the next songs"},
 		[SETTINGS_ITEM_POWER_MODE] = {"Power Mode", Settings_label(SET_FAST), Settings_get(SET_FAST) ? "As smooth as it can be; uses more battery" : "Saves battery, and is faster by itself when there is much to do"},
-		[SETTINGS_ITEM_LANGUAGE] = {"Language", UILanguage_label(language, sizeof(language)), "For all NX apps", "Look"},
+		[SETTINGS_ITEM_LANGUAGE] = {"Language", UILanguage_label(language, sizeof(language)), "For all NX apps"},
 		[SETTINGS_ITEM_APPEARANCE] = {"Appearance", Settings_label(SET_LIGHT), "Of the menus and lists; the player takes the colours of the cover"},
 		[SETTINGS_ITEM_EFFECTS] = {"Player Effects", Settings_label(SET_EFFECTS), "How much glass and blur the player has. Off saves battery"},
 		[SETTINGS_ITEM_VISUALIZER_COLOR] = {"Visualizer Color", Spectrum_getColorName(), "Its shape changes with L2 on the player"},
 		[SETTINGS_ITEM_REDUCED_MOTION] = {"Reduced Motion", Settings_label(SET_STILL), "Fewer things move; all else looks the same"},
 		[SETTINGS_ITEM_EQUALIZER] = {"Equalizer", equalizer, Equalizer_wayNow() == EQUALIZER_SPEAKER ? "For the speaker. Headphones and Bluetooth have one of their own" : Equalizer_wayNow() == EQUALIZER_WIRE ? "For headphones and a DAC. The speaker and Bluetooth have one of their own"
-																																																				: "For Bluetooth. The speaker and headphones have one of their own",
-									 "Sound"},
+																																																				: "For Bluetooth. The speaker and headphones have one of their own"},
 		[SETTINGS_ITEM_LEVEL] = {"Same Loudness", Settings_label(SET_LEVEL), Settings_get(SET_LEVEL) == LEVEL_ALBUM ? "Albums as loud as each other; within one it stays as it was made" : Settings_get(SET_LEVEL) == LEVEL_SONG ? "Every song as loud as the others. One without such a tag is right from the second time on"
 																																																								 : "Songs are as loud as they were made, bit for bit"},
 		[SETTINGS_ITEM_EARS] = {"Headphone Image", Settings_label(SET_EARS), Settings_get(SET_EARS) == EARS_NATURAL ? "A little of each side in the other ear, as from loudspeakers: easier for long" : Settings_get(SET_EARS) == EARS_MONO ? "Both sides in both ears, for one earphone alone"
@@ -213,14 +220,14 @@ void render_settings_menu(SDL_Surface* screen, StatusSign show_setting, int menu
 	};
 	for (int i = 0; i < SETTINGS_ITEM_COUNT; i++)
 		options[i].cycles = SettingsItem_isCycleable(i);
-	const int rows = UISettings_rows();
+	const int rows = UISettings_rows(page);
 	for (int row = 0; row < rows; row++)
-		options[row] = options[UISettings_itemOfRow(row)];
+		options[row] = options[UISettings_itemOfRow(page, row)];
 	static char* change[] = {"B", "BACK", "LEFT/RIGHT", "CHANGE", NULL}; // B comes first on every page
 	static char* open[] = {"B", "BACK", "A", "OPEN", NULL};
 	static char* both[] = {"B", "BACK", "LEFT/RIGHT", "CHANGE", "A", "OPEN", NULL};
-	static int first;
-	UIApp_renderOptions(screen, options, rows, menu_selected, &first,
-						UISettings_itemOfRow(menu_selected) == SETTINGS_ITEM_EQUALIZER ? both : SettingsItem_isCycleable(UISettings_itemOfRow(menu_selected)) ? change
-																																							  : open);
+	static int first[SETTINGS_PAGES];
+	UIApp_renderOptions(screen, options, rows, menu_selected, &first[page],
+						UISettings_itemOfRow(page, menu_selected) == SETTINGS_ITEM_EQUALIZER ? both : SettingsItem_isCycleable(UISettings_itemOfRow(page, menu_selected)) ? change
+																																										  : open);
 }
