@@ -53,6 +53,8 @@ static NetFileFound find_sound(const char* path, char* url, size_t size, volatil
 															: NET_FILE_NO_ANSWER;
 	if (fits)
 		strcpy(url, sound->url);
+	if (film)
+		Cloud_lasts(id, (int)((film->length_ms + 500) / 1000));
 	Yt_freeFilm(film);
 	if (!fits && !*should_stop && !(begun && found == NET_FILE_NO_ANSWER) && Cloud_missed(id, found) && !begun)
 		return NET_FILE_NO_ANSWER; /* it is asked for once more, and then it is looked for over there */
