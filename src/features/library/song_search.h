@@ -21,6 +21,8 @@ const char* SongSearch_chosen(const char* words);
 /* All that go with the words, the best first; *list (NULL at first, to be freed) has their numbers,
  * which are good until SongSearch_changed. */
 int SongSearch_find(const char* words, int** list);
+/* False: it is a guess, for the only word is somewhere inside of one of its words ("lac" in "FLAC"), or has another letter. */
+bool SongSearch_fitsWell(int song, const char* words);
 const char* SongSearch_path(int song);
 void SongSearch_row(int song, UIMediaRow* row);
 

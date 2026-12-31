@@ -52,7 +52,7 @@ static struct {
 	Place places[SEARCH_GROUPS];
 	int *card, card_count;
 	Net online, cloud;
-	bool card_known, dirty;
+	bool card_known, card_fits, dirty;
 	bool for_player, chosen; /* SearchModule_runFor, and one was */
 	StatusSign show_setting;
 	char toast[128];
@@ -274,6 +274,7 @@ static bool take_answers(void) {
 	const bool others = SongSearch_changed();
 	if (others || !at.card_known) { /* maybe not all of them yet, but at once */
 		at.card_count = SongSearch_find(at.words, &at.card);
+		at.card_fits = at.card_count > 0 && SongSearch_fitsWell(at.card[0], at.words);
 		at.card_known = news = true;
 	}
 	return news;
@@ -404,8 +405,8 @@ static PageEnd run(SDL_Surface* screen, SearchGroup first, const char* words) {
 		}
 
 		at.dirty |= take_answers();
-		if (!chosen && at.group == SEARCH_CARD && at.card_known && !at.card_count && !SongSearch_isLooking()) {
-			chosen = true; /* there is nothing on the card: then from the net */
+		if (!chosen && at.group == SEARCH_CARD && at.card_known && !at.card_fits && !SongSearch_isLooking()) {
+			chosen = true; /* there is nothing on the card, or only guesses: then from the net */
 			if (State_isOnline())
 				go_to(SEARCH_ONLINE);
 		}
