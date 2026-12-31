@@ -84,8 +84,6 @@ const char* OnlineRows_keep(const char* path) {
 	}
 	if (Downloader_fileOf(id, NULL, 0))
 		return N_("It is in the library, under Downloaded");
-	if (!Downloader_canKeep(id))
-		return N_("yt-dlp is missing");
 	OnlineSong_fileName(path, name, sizeof(name));
 	return Downloader_queueAdd(id, name) >= 0 ? N_("It is downloading; the music may go on") : N_("The queue is full");
 }
@@ -109,7 +107,7 @@ void OnlineRows_menu(const char* path, MenuItem* items, int* count, int most) {
 		return;
 	if (LocalPlay_hasQueue() && PlaybackService_readSnapshot(PlaybackService_global(), &now) && strcmp(now.uri, path) != 0)
 		Page_addChoiceOf(items, count, most, "Play Next", CTX_NEXT);
-	if (!Downloader_fileOf(id, NULL, 0) && Downloader_canKeep(id))
+	if (!Downloader_fileOf(id, NULL, 0))
 		Page_addChoiceOf(items, count, most, on_its_way(id) ? "Cancel the Download" : "Download", CTX_KEEP);
 	Page_addChoiceOf(items, count, most, "Add to Playlist", CTX_LIST);
 }

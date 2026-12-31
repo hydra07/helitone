@@ -352,7 +352,6 @@ int Downloader_init(void) {
 			start_download();
 		return 0;
 	}
-	const bool usable = YTDLP_init();
 	mkdir(APP_DATA, 0755);
 	load_queue();
 	read_card();
@@ -361,7 +360,7 @@ int Downloader_init(void) {
 	__atomic_store_n(&download_resume_requested, false, __ATOMIC_RELEASE);
 	__atomic_store_n(&download_cancel_current, false, __ATOMIC_RELEASE);
 	initialized = true;
-	if (usable && State_isOnline())
+	if (State_isOnline())
 		start_download();
 	return 0;
 }
@@ -370,9 +369,6 @@ void Downloader_cleanup(void) {
 	__atomic_store_n(&download_shutdown, true, __ATOMIC_RELEASE);
 	__atomic_store_n(&download_cancel_current, true, __ATOMIC_RELEASE);
 	save_queue();
-}
-bool Downloader_canKeep(const char* id) {
-	return OnlineSong_cloud(id) || YTDLP_isAvailable();
 }
 bool Downloader_isRunning(void) {
 	return __atomic_load_n(&download_running, __ATOMIC_ACQUIRE);

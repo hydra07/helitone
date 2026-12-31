@@ -7,6 +7,7 @@
   and one that you keep on the card may come from there too.
 - Covers from the net are of the song that plays, and never of another one that is only called something like it. Songs from Taiwan, Hong Kong, China, Japan and Vietnam find
   theirs more often. Wrong ones that were kept go by themselves.
+- Download needs nothing to be fetched first any more: before, it only said that yt-dlp is missing, on every handheld that had not got it.
 - Going far back in something that lasts hours does not hold it up any more.
 - Fewer pages between you and a song. X on the first page looks for one, and what is offered while you type are songs themselves: choose one and it plays.
 - A few letters will do. Words written together, first letters alone or a wrong letter are understood, and songs you have heard before come first.
