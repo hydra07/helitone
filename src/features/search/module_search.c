@@ -131,19 +131,30 @@ static void offer_net(const char* typed) {
 	}
 }
 
+static bool is_guess(const char* line, const char* typed) {
+	char plain[340];
+	fold_line(line, plain, sizeof(plain));
+	return !strchr(typed, ' ') && UITyping_far(plain, typed, true) >= UI_TYPING_INSIDE;
+}
+
 static int offer(const char* words, const char** lines, int most) {
 	const char *card_lines[CARD_OFFERS], *paths[CARD_OFFERS];
 	char typed[UI_TYPING_MOST * 2];
 	const int card = SongSearch_offer(words, card_lines, paths, CARD_OFFERS);
 	fold_line(words, typed, sizeof(typed));
 	offered_count = 0;
-	for (int i = 0; i < card; i++) {
-		OnlineItem song = {0};
-		snprintf(song.path, sizeof(song.path), "%s", paths[i]);
-		(void)offer_one(card_lines[i], typed, &song, true);
+	for (int guess = 0; guess < 2; guess++) { /* those of the card come first, but for the ones that only have the letters somewhere */
+		for (int i = 0; i < card; i++) {
+			OnlineItem song = {0};
+			snprintf(song.path, sizeof(song.path), "%s", paths[i]);
+			if (is_guess(card_lines[i], typed) == guess)
+				(void)offer_one(card_lines[i], typed, &song, true);
+		}
+		if (!guess) {
+			offer_heard(typed);
+			offer_net(typed);
+		}
 	}
-	offer_heard(typed);
-	offer_net(typed);
 	for (int i = 0; i < offered_count && i < most; i++)
 		lines[i] = offered[i].line;
 	return offered_count < most ? offered_count : most;
