@@ -104,6 +104,12 @@ static void drop_look(void* data) {
 	free(l);
 }
 
+static uint32_t look_since;
+
+static bool takes_long(void) {
+	return SDL_GetTicks() - look_since > 350;
+}
+
 static void start(bool looks) {
 	Look* l = calloc(1, sizeof(*l));
 	if (!l || looking) {
@@ -114,6 +120,7 @@ static void start(bool looks) {
 	l->before = at.music;
 	look = l;
 	looking = Job_start(look_through, l, drop_look);
+	look_since = SDL_GetTicks();
 	if (!looking)
 		look = NULL;
 }
@@ -377,6 +384,10 @@ static void show_nothing(SDL_Surface* screen) {
 		UIKit_renderEmptyPage(screen, UI_GLYPH_LIBRARY, "No music files found", "Add music to /Music on your SD card", (char*[]){"B", "BACK", NULL});
 		return;
 	}
+	if (!takes_long()) { /* most often it is there before that could be read */
+		UIKit_renderHintStrip(screen, (char*[]){"B", "BACK", NULL});
+		return;
+	}
 	const int done = look ? __atomic_load_n(&look->done, __ATOMIC_RELAXED) : 0;
 	snprintf(text, sizeof(text), TN(done, "%d song so far", "%d songs so far"), done);
 	UIKit_renderEmptyPage(screen, UI_GLYPH_LIBRARY, "Reading what your music is called", done ? text : "Only the first time; after that only new songs", (char*[]){"B", "BACK", NULL});
@@ -580,7 +591,7 @@ PageEnd CollectionPage_run(SDL_Surface* screen) {
 		say(LocalPlay_takeFailure());
 		take();
 		if (!row_count() && look) { /* how far it is */
-			const int done = __atomic_load_n(&look->done, __ATOMIC_RELAXED) / 10;
+			const int done = takes_long() ? __atomic_load_n(&look->done, __ATOMIC_RELAXED) / 10 : -1;
 			at.dirty |= done != said;
 			said = done;
 		}
