@@ -676,9 +676,9 @@ static void render(SDL_Surface* screen) {
 	else
 		render_episodes(screen);
 	if (at.leaving >= 0 && Shows_get(at.leaving, &show))
-		UIDialog_show(screen, "Unsubscribe?", show.title);
+		UIDialog_ask(screen, "Unsubscribe?", show.title, N_("UNSUBSCRIBE"));
 	if (at.deleting)
-		UIDialog_show(screen, "Delete this download?", at.deletes.title);
+		UIDialog_ask(screen, "Delete this download?", at.deletes.title, N_("DELETE"));
 }
 
 // ------------------------------------------------------------------ the buttons

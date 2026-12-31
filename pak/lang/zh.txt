@@ -973,3 +973,12 @@ Rest Wi-Fi in the Dark
 	熄屏时让 Wi-Fi 休息
 Off the network while the screen is off and nothing needs it; back in time for the next songs
 	熄屏且无需网络时断开连接，在需要下一批歌曲前自动恢复
+# what A does, in a question
+ALLOW
+	允许
+UNSUBSCRIBE
+	取消订阅
+TURN ON
+	开启
+UPDATE
+	更新

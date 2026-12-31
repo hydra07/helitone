@@ -206,7 +206,7 @@ PageEnd ReceivePage_run(SDL_Surface* screen, const char* folder, int* came) {
 			continue;
 		}
 		if (Keys_wentDown(KEYS_B)) {
-			if (!at.now.coming || Ask_sure(screen, "Stop copying?", "What is coming now is not kept"))
+			if (!at.now.coming || Ask_sure(screen, "Stop copying?", "What is coming now is not kept", N_("STOP")))
 				break;
 			dirty = true;
 		}

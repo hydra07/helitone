@@ -245,7 +245,7 @@ static void rename_entry(const FolderEntry* entry, const char* path) {
 static void delete_entry(SDL_Surface* screen, const FolderEntry* entry, const char* path) {
 	const bool folder = entry->is_folder;
 	const int row = at.list.selected;
-	if (!Ask_sure(screen, folder ? "Delete Folder?" : "Delete File?", entry->name))
+	if (!Ask_sure(screen, folder ? "Delete Folder?" : "Delete File?", entry->name, N_("DELETE")))
 		return;
 	if (!Folder_remove(path)) {
 		say("Delete failed");

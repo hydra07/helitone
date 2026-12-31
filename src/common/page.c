@@ -155,7 +155,7 @@ static bool ask_about_phone(SDL_Surface* screen, StatusSign* sign, PageInput* in
 	tend_under(in, sign);
 	if (!shown || in->dirty) {
 		snprintf(question, sizeof(question), T("%s wants to play here"), who);
-		UIDialog_show(screen, question, "After a yes it may always do so");
+		UIDialog_ask(screen, question, "After a yes it may always do so", N_("ALLOW"));
 		in->present = shown = true;
 	}
 	return true;
