@@ -2,17 +2,21 @@
 
 ## 0.9.2
 
+Still a beta. This version was tried on a TrimUI Brick with NX Redux, but for AirPlay, Bluetooth and songs sent by Wi-Fi. All other handhelds, and NextUI, have
+been tried on a computer only.
+
+- Download works by itself. In 0.9.1 it only said that yt-dlp is missing; now nothing has to be fetched first.
+- Music with the screen off takes about a fifth less from the battery, measured on a TrimUI Brick: the display really sleeps now, every time.
 - SoundCloud: remixes, mixes and small artists have a page of their own in the search. When the other source does not answer, or
   cannot give a song, it comes from there by itself. Even one that breaks off in its middle goes on from there, where it was,
   and one that you keep on the card may come from there too.
 - Covers from the net are of the song that plays, and never of another one that is only called something like it. Songs from Taiwan, Hong Kong, China, Japan and Vietnam find
   theirs more often. Wrong ones that were kept go by themselves.
-- Download needs nothing to be fetched first any more: before, it only said that yt-dlp is missing, on every handheld that had not got it.
-- A word of which the card only has the letters, in the middle of another one, is looked for in the net at once.
 - What a radio station tells its machines about advertisements is not shown as a song.
 - Going far back in something that lasts hours does not hold it up any more.
 - Fewer pages between you and a song. X on the first page looks for one, and what is offered while you type are songs themselves: choose one and it plays.
-- A few letters will do. Words written together, first letters alone or a wrong letter are understood, and songs you have heard before come first.
+- A few letters will do. Words written together, first letters alone or a wrong letter are understood, and songs you have heard before come first. What the card only
+  has in the middle of another word is looked for in the net at once.
 - More by This Singer, in the menu of a song that plays.
 - Lyrics around the record: L2 beside the lyrics changes how they look. The lines stand around the turning record, and it goes on by one with each of them.
 - A folder with nothing but another folder in it opens that one at once.
