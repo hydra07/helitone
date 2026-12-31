@@ -32,7 +32,7 @@ static const struct {
 /* The port is asked about before it is switched: a charger in it meanwhile would be of no use. */
 static void switch_port(SDL_Surface* screen) {
 	const bool dac = !Settings_get(SET_PORT_DAC);
-	if (dac && !Ask_sure(screen, "Use the bottom port for a DAC?", "Do not plug a charger into it meanwhile"))
+	if (dac && !Ask_sure(screen, "Use the bottom port for a DAC?", "Do not plug a charger into it meanwhile", N_("TURN ON")))
 		return;
 	Settings_set(SET_PORT_DAC, dac);
 	System_port(dac);
@@ -71,11 +71,11 @@ static PageEnd open_row(SDL_Surface* screen, SettingsItem item) {
 		return StorageModule_run(screen);
 	if (item == SETTINGS_ITEM_EQUALIZER)
 		return EqualizerPage_run(screen);
-	if (item == SETTINGS_ITEM_CLEAR_CACHE && Ask_sure(screen, "Clear album art cache?", NULL))
+	if (item == SETTINGS_ITEM_CLEAR_CACHE && Ask_sure(screen, "Clear album art cache?", NULL, N_("CLEAR")))
 		(Folder_empty(NET_COVERS_FOLDER), NetCover_drop());
-	else if (item == SETTINGS_ITEM_CLEAR_LYRICS && Ask_sure(screen, "Clear lyrics cache?", NULL))
+	else if (item == SETTINGS_ITEM_CLEAR_LYRICS && Ask_sure(screen, "Clear lyrics cache?", NULL, N_("CLEAR")))
 		Folder_empty(LYRICS_FOLDER);
-	else if (item == SETTINGS_ITEM_YTDLP_UPDATE && Page_goOnline(screen) && (YTDLP_isAvailable() ? Ask_sure(screen, "Update yt-dlp?", NULL) : Ask_sure(screen, "Fetch yt-dlp?", "It takes 40 MB on the card")))
+	else if (item == SETTINGS_ITEM_YTDLP_UPDATE && Page_goOnline(screen) && (YTDLP_isAvailable() ? Ask_sure(screen, "Update yt-dlp?", NULL, N_("UPDATE")) : Ask_sure(screen, "Fetch yt-dlp?", "It takes 40 MB on the card", N_("DOWNLOAD"))))
 		(void)YtdlpUpdater_start(); /* the page says how it goes until it is done */
 	UISettings_refreshCacheSizes();
 	return PAGE_BACK;

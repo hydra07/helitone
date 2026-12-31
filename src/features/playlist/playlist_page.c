@@ -202,7 +202,7 @@ static void rename_list(const Playlist* list) {
 static void menu_chosen(SDL_Surface* screen, int id) {
 	at.dirty = true;
 	if (id == MENU_REMOVE && at.list.selected < at.song_count) {
-		if (Ask_sure(screen, N_("Remove Song?"), at.songs[at.list.selected].name) && Playlist_remove(at.lists[at.open].path, at.list.selected)) {
+		if (Ask_sure(screen, N_("Remove Song?"), at.songs[at.list.selected].name, N_("REMOVE")) && Playlist_remove(at.lists[at.open].path, at.list.selected)) {
 			Covers_forget();
 			read_songs();
 			say("Song removed");
@@ -214,7 +214,7 @@ static void menu_chosen(SDL_Surface* screen, int id) {
 	const Playlist* list = &at.lists[at.all.selected];
 	if (id == MENU_RENAME) {
 		rename_list(list);
-	} else if (id == MENU_DELETE && Ask_sure(screen, N_("Delete Playlist?"), list->name) && Playlist_delete(list->path)) {
+	} else if (id == MENU_DELETE && Ask_sure(screen, N_("Delete Playlist?"), list->name, N_("DELETE")) && Playlist_delete(list->path)) {
 		Covers_forget();
 		read_lists();
 		say("Playlist deleted");

@@ -70,7 +70,7 @@ PageEnd StorageModule_run(SDL_Surface* screen) {
 			if (confirm) {
 				char text[160];
 				snprintf(text, sizeof(text), T("Delete all of it: %s?"), T(Storage_name((StorageCategory)selected)));
-				UIDialog_show(screen, text, "This cannot be undone");
+				UIDialog_ask(screen, text, "This cannot be undone", N_("DELETE"));
 			}
 			UIApp_presentFrame(screen);
 			dirty = false;

@@ -498,7 +498,7 @@ static void render(SDL_Surface* screen) {
 		break;
 	}
 	if (remove_station.open)
-		UIDialog_show(screen, "Remove this station?", remove_station.name);
+		UIDialog_ask(screen, "Remove this station?", remove_station.name, N_("REMOVE"));
 }
 
 static int menu_items(MenuItem* items, int size) {

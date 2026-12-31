@@ -4,7 +4,7 @@
 #include "nxui/app/ui_action_sheet.h"
 #include "nxui/app/ui_shell.h"
 
-bool Ask_sure(SDL_Surface* screen, const char* title, const char* text) {
+bool Ask_sure(SDL_Surface* screen, const char* title, const char* text, const char* yes) {
 	StatusSign sign = STATUS_NONE;
 	bool shown = false;
 	while (1) {
@@ -19,7 +19,7 @@ bool Ask_sure(SDL_Surface* screen, const char* title, const char* text) {
 				return Keys_wentDown(KEYS_A);
 			Page_tend(&dirty, &sign);
 			if (dirty && !Dark_is())
-				UIDialog_show(screen, title, text);
+				UIDialog_ask(screen, title, text, yes);
 		}
 		if (global.present || (dirty && !global.taken && !Dark_is())) {
 			UIApp_presentFrame(screen);

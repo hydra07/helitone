@@ -972,3 +972,12 @@ Rest Wi-Fi in the Dark
 	Cho Wi-Fi nghỉ khi tắt màn hình
 Off the network while the screen is off and nothing needs it; back in time for the next songs
 	Tắt màn hình mà không cần mạng thì rời Wi-Fi, vào lại kịp lúc tải bài tiếp
+# what A does, in a question
+ALLOW
+	CHO PHÉP
+UNSUBSCRIBE
+	BỎ THEO DÕI
+TURN ON
+	BẬT
+UPDATE
+	CẬP NHẬT
