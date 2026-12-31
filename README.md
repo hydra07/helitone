@@ -71,7 +71,7 @@
 | `SELECT` | Screen off, the music goes on |
 | `MENU` | Up next, sleep timer, and all the other buttons |
 
-`Y` searches in every list.
+`Y` searches in every list, `X` on the first page.
 </details>
 
 <details>
