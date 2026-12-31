@@ -17,5 +17,7 @@ typedef enum { SEARCH_CARD,
 /* `first`: what is shown first, of what was found. Returns when it was left: PAGE_BACK to
  * the page before. */
 PageEnd SearchModule_run(SDL_Surface* screen, SearchGroup first);
+/* The same for words that need not be typed, from the player's page: a song that is chosen plays, and that is the way back to it. */
+PageEnd SearchModule_runFor(SDL_Surface* screen, SearchGroup first, const char* words);
 
 #endif

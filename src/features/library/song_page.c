@@ -22,6 +22,8 @@
 #include "over_page.h"
 #include "ui_player.h"
 #include "ui_utils.h"
+#include "module_search.h"
+#include "nxapi/song_name.h"
 #include "nxnet/net_file.h"
 #include "nxui/app/ui_language.h"
 #include "nxui/app/ui_player_layers.h"
@@ -30,7 +32,8 @@
 
 enum { MENU_QUEUE = 1,
 	   MENU_ALIKE,
-	   MENU_LIST };
+	   MENU_LIST,
+	   MENU_SINGER };
 #define STEP_MS 10000
 
 static struct {
@@ -153,6 +156,8 @@ static int menu_of(MenuItem* items, int most) {
 	if (!PlaybackService_readSnapshot(PlaybackService_global(), &now) || now.source != PLAYBACK_SOURCE_LOCAL)
 		return 0;
 	Page_addChoiceOf(items, &count, most, "Up Next", MENU_QUEUE);
+	if (now.secondary_title[0])
+		Page_addChoiceOf(items, &count, most, "More by This Singer", MENU_SINGER);
 	if (OnlineSong_is(now.uri)) {
 		OnlineRows_menu(now.uri, items, &count, most);
 	} else {
@@ -164,6 +169,15 @@ static int menu_of(MenuItem* items, int most) {
 	return count;
 }
 
+/* The first of them, if there are more */
+static PageEnd see_singer(SDL_Surface* screen, const PlaybackSnapshot* now) {
+	char singer[sizeof(now->secondary_title)], name[sizeof(now->title)];
+	snprintf(singer, sizeof(singer), "%s", now->secondary_title);
+	snprintf(name, sizeof(name), "%s", now->title);
+	SongName_forSearch(name, singer);
+	return SearchModule_runFor(screen, OnlineSong_is(now->uri) ? SEARCH_ONLINE : SEARCH_CARD, singer);
+}
+
 /* False: the app is to be left. */
 static bool chosen(SDL_Surface* screen, int id) {
 	PlaybackSnapshot now;
@@ -171,7 +185,13 @@ static bool chosen(SDL_Surface* screen, int id) {
 	at.dirty = true;
 	if (!PlaybackService_readSnapshot(PlaybackService_global(), &now))
 		return true;
-	if (id == MENU_ALIKE) {
+	if (id == MENU_SINGER) {
+		drop_pictures();
+		if (see_singer(screen, &now) == PAGE_QUIT)
+			return false;
+		PlayerUI_reset();
+		Spectrum_init();
+	} else if (id == MENU_ALIKE) {
 		if (!Page_goOnline(screen))
 			return true;
 		LocalPlay_goOnAlike();
