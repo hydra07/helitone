@@ -30,7 +30,7 @@ bool Online_isWhole(const char* path);	 /* all of it is here: it needs no net an
 /* It broke off in its middle, and that is all there will be of it. Then it is fetched anew, for whoever opens it now. */
 bool Online_breaksOff(const char* path);
 FILE* Online_openWhole(const char* id); /* out of memory, if it is; NULL */
-/* One of SoundCloud from beginning to end; what is in memory is not fetched again */
+/* From beginning to end, as SoundCloud has it: its own ones, and one that YouTube does not give. What is in memory is not fetched again. */
 FILE* Online_openToKeep(const char* id, volatile bool* should_stop);
 int64_t Online_sizeOfId(const char* id);					 /* as Online_sizeOf */
 bool Online_pathOf(const char* id, char* path, size_t size); /* false: nobody remembers it */

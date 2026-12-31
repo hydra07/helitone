@@ -302,7 +302,8 @@ FILE* Online_openWhole(const char* id) {
 
 FILE* Online_openToKeep(const char* id, volatile bool* should_stop) {
 	char name[64];
-	return OnlineSong_cloud(id) && name_of(id, name, sizeof(name)) ? NetFile_openToKeep(name, should_stop) : NULL;
+	const bool there = OnlineSong_cloud(id) || Cloud_missed(id, NET_FILE_GONE);
+	return there && name_of(id, name, sizeof(name)) ? NetFile_openToKeep(name, should_stop) : NULL;
 }
 
 void Online_track(const OnlineItem* item, QueueSong* track) {

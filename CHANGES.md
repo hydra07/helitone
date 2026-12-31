@@ -3,7 +3,8 @@
 ## 0.9.2
 
 - SoundCloud: remixes, mixes and small artists have a page of their own in the search. When the other source does not answer, or
-  cannot give a song, it comes from there by itself. Even one that breaks off in its middle goes on from there, where it was.
+  cannot give a song, it comes from there by itself. Even one that breaks off in its middle goes on from there, where it was,
+  and one that you keep on the card may come from there too.
 - Covers from the net are of the song that plays, and never of another one that is only called something like it. Songs from Taiwan, Hong Kong, China, Japan and Vietnam find
   theirs more often. Wrong ones that were kept go by themselves.
 - Going far back in something that lasts hours does not hold it up any more.
