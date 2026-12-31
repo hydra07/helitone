@@ -593,8 +593,8 @@ static void render_loading(SDL_Surface* screen) {
 static void render_shows(SDL_Surface* screen) {
 	const int begun = ShowShelves_begun();
 	if (begun + Shows_count() == 0) {
-		UIKit_renderEmptyStateButtons(screen, "No podcasts yet", "Search for one, or see what is popular",
-									  (char*[]){"B", "BACK", "Y", "SEARCH", "A", "FIND SOME", NULL});
+		UIKit_renderEmptyPage(screen, UI_GLYPH_PODCAST, "No podcasts yet", "Search for one, or see what is popular",
+							  (char*[]){"B", "BACK", "Y", "SEARCH", "A", "FIND SOME", NULL});
 		return;
 	}
 	ShowShelves_paint(screen, at.shelf);
@@ -610,13 +610,13 @@ static void render_episodes(SDL_Surface* screen) {
 		if (l->asked || l->old || !l->list || Shows_isRefreshing())
 			render_loading(screen);
 		else if (at.page == PAGE_NEW)
-			UIKit_renderEmptyStateButtons(screen, "Nothing new", "What came out in the last weeks and was not heard yet is here",
-										  (char*[]){"B", "BACK", "Y", "SEARCH", "A", "REFRESH", NULL});
+			UIKit_renderEmptyPage(screen, UI_GLYPH_PODCAST, "Nothing new", "What came out in the last weeks and was not heard yet is here",
+								  (char*[]){"B", "BACK", "Y", "SEARCH", "A", "REFRESH", NULL});
 		else if (at.page == PAGE_KEPT)
-			UIKit_renderEmptyStateButtons(screen, "No downloaded episodes", "Episodes play without that; downloaded ones do so without a network",
-										  (char*[]){"B", "BACK", "Y", "SEARCH", NULL});
+			UIKit_renderEmptyPage(screen, UI_GLYPH_DOWNLOAD, "No downloaded episodes", "Episodes play without that; downloaded ones do so without a network",
+								  (char*[]){"B", "BACK", "Y", "SEARCH", NULL});
 		else
-			UIKit_renderEmptyStateButtons(screen, "No episodes available", NULL, (char*[]){"B", "BACK", "A", "REFRESH", NULL});
+			UIKit_renderEmptyPage(screen, UI_GLYPH_PODCAST, "No episodes available", NULL, (char*[]){"B", "BACK", "A", "REFRESH", NULL});
 		return;
 	}
 	l->selected = l->selected < 0 ? 0 : l->selected >= count ? count - 1
@@ -644,8 +644,8 @@ static void render_found(SDL_Surface* screen) {
 		if (looking)
 			render_loading(screen);
 		else
-			UIKit_renderEmptyStateButtons(screen, silent ? "There was no answer" : "Nothing was found",
-										  silent ? "The net may be slow just now" : "Other words may help", (char*[]){"B", "BACK", "Y", "NEW SEARCH", NULL});
+			UIKit_renderEmptyPage(screen, UI_GLYPH_SEARCH, silent ? "There was no answer" : "Nothing was found",
+								  silent ? "The net may be slow just now" : "Other words may help", (char*[]){"B", "BACK", "Y", "NEW SEARCH", NULL});
 		return;
 	}
 	at.found = at.found >= count ? count - 1 : at.found;

@@ -374,12 +374,12 @@ static bool has_letters(void) {
 static void show_nothing(SDL_Surface* screen) {
 	char text[80];
 	if (!looking) {
-		UIKit_renderEmptyState(screen, "No music files found", "Add music to /Music on your SD card", NULL);
+		UIKit_renderEmptyPage(screen, UI_GLYPH_LIBRARY, "No music files found", "Add music to /Music on your SD card", (char*[]){"B", "BACK", NULL});
 		return;
 	}
 	const int done = look ? __atomic_load_n(&look->done, __ATOMIC_RELAXED) : 0;
 	snprintf(text, sizeof(text), TN(done, "%d song so far", "%d songs so far"), done);
-	UIKit_renderEmptyState(screen, "Reading what your music is called", done ? text : "Only the first time; after that only new songs", NULL);
+	UIKit_renderEmptyPage(screen, UI_GLYPH_LIBRARY, "Reading what your music is called", done ? text : "Only the first time; after that only new songs", (char*[]){"B", "BACK", NULL});
 }
 
 static void show(SDL_Surface* screen) {

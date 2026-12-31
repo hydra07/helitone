@@ -181,10 +181,10 @@ static void render(SDL_Surface* screen) {
 		UIKit_renderSkeleton(screen, UIKit_contentTop(), screen->h - UIKit_hintStripHeight(), DP(DP_PILL) * 3 / 2, true, true);
 		UIKit_renderHintStrip(screen, (char*[]){"B", "BACK", "Y", "NEW SEARCH", NULL});
 	} else if (at.group == SEARCH_CARD || at.songs_known || at.others_known)
-		UIKit_renderEmptyStateButtons(screen, "Nothing was found", at.group == SEARCH_CARD ? "Songs are looked for by the names of their files and folders" : "Other words may help", (char*[]){"B", "BACK", "Y", "NEW SEARCH", NULL});
+		UIKit_renderEmptyPage(screen, UI_GLYPH_SEARCH, "Nothing was found", at.group == SEARCH_CARD ? "Songs are looked for by the names of their files and folders" : "Other words may help", (char*[]){"B", "BACK", "Y", "NEW SEARCH", NULL});
 	else
-		UIKit_renderEmptyStateButtons(screen, at.offline ? "There is no network" : "There was no answer",
-									  at.offline ? "Songs on the card are found without one" : "The net may be slow just now", (char*[]){"B", "BACK", "Y", "NEW SEARCH", "A", "TRY AGAIN", NULL});
+		UIKit_renderEmptyPage(screen, UI_GLYPH_SEARCH, at.offline ? "There is no network" : "There was no answer",
+							  at.offline ? "Songs on the card are found without one" : "The net may be slow just now", (char*[]){"B", "BACK", "Y", "NEW SEARCH", "A", "TRY AGAIN", NULL});
 }
 
 /* ------------------------------------------------------------- the page */

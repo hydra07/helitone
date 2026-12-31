@@ -81,7 +81,7 @@ static void queue_row(void* unused, int i, UIMediaRow* row) {
 
 static void render_queue(SDL_Surface* screen) {
 	if (queue_count == 0) {
-		UIKit_renderEmptyState(screen, "Nothing is downloading", "Finished songs are in the library", NULL);
+		UIKit_renderEmptyPage(screen, UI_GLYPH_DOWNLOAD, "Nothing is downloading", "Finished songs are in the library", (char*[]){"B", "BACK", NULL});
 		return;
 	}
 	char** hints = queue[at.queued].state == DOWNLOADER_FAILED ? (char*[]){"B", "BACK", "X", "REMOVE", "A", "TRY AGAIN", NULL} : queue[at.queued].state == DOWNLOADER_DOWNLOADING ? (char*[]){"B", "BACK", "X", "CANCEL", NULL}
@@ -100,8 +100,8 @@ static void render(SDL_Surface* screen) {
 		const UIMediaList list = {.id = &at.recent, .count = recent_count, .selected = at.recent, .first = &at.recent_first, .row = recent_row, .hints = OnlineRows_hints(recent[at.recent].path, "SEARCH")};
 		UIApp_renderMediaList(screen, &list);
 	} else
-		UIKit_renderEmptyStateButtons(screen, "Any song, without downloading it", "What you listen to from the net stays here",
-									  (char*[]){"B", "BACK", "Y", "SEARCH", NULL});
+		UIKit_renderEmptyPage(screen, UI_GLYPH_SONG, "Any song, without downloading it", "What you listen to from the net stays here",
+							  (char*[]){"B", "BACK", "Y", "SEARCH", NULL});
 }
 
 /* ------------------------------------------------------------- the buttons */
