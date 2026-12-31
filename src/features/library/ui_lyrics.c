@@ -10,6 +10,7 @@
 #include "lyrics.h"
 #include "page.h"
 #include "settings.h"
+#include "ui_sleeve.h"
 #include "nxui/app/ui_player_layers.h"
 #include "nxui/app/ui_sprites.h"
 
@@ -95,6 +96,18 @@ static int item_of_line(int line) {
 
 static SDL_Rect stage;
 static bool placed;
+
+/* Around the record. Rows are laid out one under the other as ever, and that way up or down the page becomes a way along a ring that touches the
+ * record where the level line begins; it is wider than the record, or the others would stand too steep to be read. */
+static bool around;
+static SDL_Rect whole_stage;
+static SDL_Point hub;
+static int record_side, rim; /* from its middle to the level line */
+#define RING 2.3f			 /* times `rim` */
+static float turned;		 /* the record, by now */
+#define SMALLER 0.20f		 /* the others are, beside the one that is level */
+#define FADES_FROM 0.26f	 /* of the height, from the level one; and there they are gone */
+#define FADES_TO 0.60f
 
 static TTF_Font* text_font(void) {
 	TTF_Font* face = Text_size(DP(TEXT_DP));
@@ -332,6 +345,8 @@ static float light_goal(int item) {
 }
 
 static int anchor(void) {
+	if (around)
+		return hub.y - stage.y;
 	return (int)((float)stage.h * (browsed >= 0 ? 0.44f : ANCHOR));
 }
 
@@ -443,8 +458,29 @@ static SDL_Surface* rounded(int w, int h, float r, float alpha, float edge) {
 	return s;
 }
 
+/* The row that is listed now, when they are around the record: painted as if it were level, and turned round the hub */
+static struct {
+	float angle, scale, light;
+} slant;
+
+static void add_slanted(SDL_Surface* picture, const SDL_Rect* cut, int x, int y, int w, int h, float alpha) {
+	const float s = slant.scale, c = cosf(slant.angle), d = sinf(slant.angle);
+	const float ring = (float)rim * RING, left = (float)(hub.x + rim) - ring; /* its middle */
+	const float out = ring + ((float)(x - hub.x - rim) + (float)w * 0.5f) * s, aside = ((float)(y - hub.y) + (float)h * 0.5f) * s;
+	const float mx = left + out * c - aside * d, my = (float)hub.y + out * d + aside * c;
+	const SDL_FRect at = {mx - (float)w * s * 0.5f, my - (float)h * s * 0.5f, (float)w * s, (float)h * s};
+	alpha *= slant.light;
+	if (alpha >= 1.0f)
+		(void)Gpu_addTurnedPart(Gpu_texture(picture), cut, &at, slant.angle, (Uint8)fminf(255.0f, alpha), &whole_stage);
+}
+
 static void add(SDL_Surface* picture, const SDL_Rect* cut, int x, int y, int w, int h, float light) {
 	const float alpha = 255.0f * light * shown * strength;
+	if (around) {
+		if (picture && alpha >= 1.0f && w > 0 && h > 0)
+			add_slanted(picture, cut, x, y, w, h, alpha);
+		return;
+	}
 	if (picture && alpha >= 1.0f && w > 0 && h > 0)
 		Gpu_add(Gpu_texture(picture), cut, &(SDL_Rect){x, y, w, h},
 				(Uint8)fminf(255.0f, alpha), &stage);
@@ -497,8 +533,7 @@ static void list_words(const Row* row, int y) {
 	add_text(row, from, whole, y, since >= row->word_after[last] + sung_for(row, last) ? 1.0f : row->light);
 }
 
-static void list_line(const Row* row) {
-	const int y = stage.y + (int)lroundf(row->y);
+static void list_line(const Row* row, int y) {
 	const bool lit = row->item == focus && singing && browsed < 0 && !untimed;
 	/* what is not sung yet, under the light */
 	const bool half = lit && !is_through(row);
@@ -514,7 +549,7 @@ static void list_line(const Row* row) {
 }
 
 /* Three dots that breathe, fill one after the other and shrink away as singing resumes. */
-static void list_dots(const Row* row) {
+static void list_dots(const Row* row, int y) {
 	const Item* item = &items[row->item];
 	const float done = (float)(now_ms - item->start_ms) / (float)(item->end_ms - item->start_ms);
 	const float left = (float)(item->end_ms - now_ms) / 450.0f;
@@ -525,9 +560,35 @@ static void list_dots(const Row* row) {
 	for (int i = 0; i < 3; i++) {
 		const int d = (int)lroundf(size), step = DP(11);
 		add(dot, NULL, stage.x + DP(4) + i * step - d / 2,
-			stage.y + (int)lroundf(row->y) + DP(8) - d / 2, d, d,
+			y + DP(8) - d / 2, d, d,
 			row->light * (0.28f + 0.72f * smooth(done * 3.0f - (float)i)));
 	}
+}
+
+/* False: it is on the far side of the record. */
+static bool slant_of(const Row* row) {
+	const float aside = row->y + (float)height_of(row->item) * 0.5f - (float)anchor(), high = (float)whole_stage.h;
+	const float away = fminf(1.0f, fabsf(aside) / ((float)part_height() * 1.8f));
+	slant.angle = aside / ((float)rim * RING);
+	slant.scale = 1.0f - SMALLER * smooth(away);
+	slant.light = 1.0f - smooth((fabsf(aside) / high - FADES_FROM) / (FADES_TO - FADES_FROM));
+	return slant.light > 0.0f;
+}
+
+static void list_around(void) {
+	(void)Sleeve_listRecord(hub, record_side, turned, strength);
+	Gpu_fadeBegin();
+	for (int i = 0; i < ROWS; i++) {
+		const Row* row = &rows[i];
+		if (row->item < 0 || !slant_of(row))
+			continue;
+		const int y = hub.y - height_of(row->item) / 2;
+		if (items[row->item].line < 0)
+			list_dots(row, y);
+		else if (row->text)
+			list_line(row, y);
+	}
+	Gpu_fadeEnd(whole_stage.y, DP(18), whole_stage.y + whole_stage.h, DP(22), false);
 }
 
 static void list_sprites(void) {
@@ -542,6 +603,10 @@ static void list_sprites(void) {
 		if (*bar)
 			Gpu_add(Gpu_texture(*bar), NULL, &(SDL_Rect){stage.x - pad, stage.y + anchor() - h / 2, (*bar)->w, h}, (Uint8)(255.0f * bar_light * shown * strength), NULL);
 	}
+	if (around) {
+		list_around();
+		return;
+	}
 	/* the firmware lets them dissolve towards the edges, as its own lists do */
 	Gpu_fadeBegin();
 	for (int i = 0; i < ROWS; i++) {
@@ -549,18 +614,29 @@ static void list_sprites(void) {
 		if (row->item < 0 || row->y >= (float)stage.h || row->y + (float)height_of(row->item) <= 0.0f)
 			continue;
 		if (items[row->item].line < 0)
-			list_dots(row);
+			list_dots(row, stage.y + (int)lroundf(row->y));
 		else if (row->text)
-			list_line(row);
+			list_line(row, stage.y + (int)lroundf(row->y));
 	}
 	Gpu_fadeEnd(stage.y, DP(16), stage.y + stage.h, DP(20), false);
 }
 
 /* ------------------------------------------------------------- the page's side */
 
-void LyricsStage_place(SDL_Rect area) {
+void LyricsStage_place(SDL_Rect area, LyricsLook look) {
 	UIPlayerLayers_registerRelease(LyricsStage_clear);
-	if (area.w != stage.w) { /* the lines break elsewhere */
+	const bool was = around;
+	around = look == LYRICS_AROUND && Gpu_can(GPU_TURNS);
+	whole_stage = (SDL_Rect){0, area.y, area.x * 2 + area.w, area.h};
+	if (around) { /* a good part of the record, and most of the width for the words */
+		const int by_height = area.h * 52 / 100, by_width = area.w * 24 / 100, radius = by_height < by_width ? by_height : by_width;
+		record_side = radius * 2;
+		rim = radius + DP(9);
+		hub = (SDL_Point){radius * 30 / 100, area.y + area.h / 2};
+		area.w = area.x + area.w - (hub.x + rim);
+		area.x = hub.x + rim;
+	}
+	if (area.w != stage.w || around != was) { /* the lines break elsewhere */
 		free_rows();
 		version = UINT64_MAX;
 		for (int i = 0; i < BARS; i++)
@@ -684,8 +760,12 @@ void LyricsStage_render(int position_ms, bool playing) {
 			continue;
 		if (still)
 			row->y = row->goal - (float)drifted;
-		else
+		else {
+			const float before = row->y;
 			glides = move_row(row, dt) || glides;
+			if (row->item == focus) /* the record goes with the lines: as far as they come round, and at rest when they are */
+				turned += (row->y - before) / (float)(rim > 0 ? rim : 1);
+		}
 		float goal = light_goal(row->item);
 		if (row->text && row->item == focus && singing && browsed < 0 && !untimed && !is_through(row)) {
 			goal = NOT_YET; /* the light passes over it (list_line) */

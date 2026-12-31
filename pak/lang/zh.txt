@@ -263,6 +263,12 @@ Cover or captions
 	封面或字幕
 Another shape of the timeline
 	切换频谱样式
+Another shape of the timeline, or of the lyrics
+	切换频谱样式，或歌词样式
+Lyrics line by line
+	逐行歌词
+Lyrics around the record
+	环绕唱片的歌词
 Shuffle
 	随机播放
 Repeat

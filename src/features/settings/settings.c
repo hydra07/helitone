@@ -19,6 +19,7 @@ static const struct {
 } table[SETTINGS] = {
 	[SET_SCREEN_OFF] = {"screen_off_timeout", 2, 6, {15, 30, 60, 90, 120, 0}, {"15s", "30s", "60s", "90s", "120s", N_("Off")}},
 	[SET_WORDS] = {"lyrics_view", 0, 2, {0, 1}, {N_("Off"), N_("On")}},
+	[SET_WORDS_LOOK] = {"lyrics_look", 0, 2, {0, 1}, {N_("Lyrics line by line"), N_("Lyrics around the record")}},
 	[SET_BASS_FILTER] = {"bass_filter_hz", 3, 6, {0, 80, 100, 120, 150, 200}, {N_("Off"), "80 Hz", "100 Hz", "120 Hz", "150 Hz", "200 Hz"}},
 	[SET_LIMITER] = {"soft_limiter", 2, 4, {0, 1, 2, 3}, {N_("Off"), N_("Mild"), N_("Medium"), N_("Strong")}},
 	[SET_SOURCE_RATE] = {"sample_rate_follow", 1, 2, {0, 1}, {N_("Device default"), N_("Follow source")}},

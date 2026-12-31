@@ -11,6 +11,7 @@
 - Fewer pages between you and a song. X on the first page looks for one, and what is offered while you type are songs themselves: choose one and it plays.
 - A few letters will do. Words written together, first letters alone or a wrong letter are understood, and songs you have heard before come first.
 - More by This Singer, in the menu of a song that plays.
+- Lyrics around the record: L2 beside the lyrics changes how they look. The lines stand around the turning record, and it goes on by one with each of them.
 - A folder with nothing but another folder in it opens that one at once.
 - Settings are four short pages instead of one long list: L1 and R1 go from one to the next.
 - With Player Effects on High the light behind the player moves with the bass.

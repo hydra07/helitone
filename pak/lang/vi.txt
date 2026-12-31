@@ -263,6 +263,12 @@ Cover or captions
 	Ảnh hoặc phụ đề
 Another shape of the timeline
 	Đổi kiểu sóng nhạc
+Another shape of the timeline, or of the lyrics
+	Đổi kiểu sóng nhạc, hoặc kiểu lời
+Lyrics line by line
+	Lời từng dòng
+Lyrics around the record
+	Lời quanh đĩa hát
 Shuffle
 	Trộn bài
 Repeat

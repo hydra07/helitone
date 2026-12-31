@@ -717,7 +717,7 @@ void PlayerUI_pressed(PlayerButton button) {
 	if (button == PLAYER_BUTTON_SEEK) {
 		grip_since = now ? now : 1;
 		UIMotion_retargetLocal(&grip, 1.0f, now, UI_MOTION_FAST_MS, UI_EASE_OUT_CUBIC);
-	} else if (button != PLAYER_BUTTON_NONE) {
+	} else if (button == PLAYER_BUTTON_PLAY) {
 		/* what it leads to, which is known before it has happened */
 		hud_glyph = state_glyph();
 		hud_button = button;
@@ -1036,6 +1036,10 @@ int PlayerUI_coverSide(const SDL_Surface* screen) {
 	return side;
 }
 
+static LyricsLook look_of(const PlayerPage* page) {
+	return page->music && Gpu_can(GPU_TURNS) ? (LyricsLook)Settings_get(SET_WORDS_LOOK) : LYRICS_LINES; /* captions have no record */
+}
+
 static void lay_out(SDL_Surface* screen, const PlayerPage* page) {
 	const int pad = DP(DP_EDGE), right = screen->w - DP(8), line = DP(1) + 2;
 	const int under = DP(5) + TTF_FontHeight(font.tiny); /* the times */
@@ -1088,8 +1092,8 @@ static void lay_out(SDL_Surface* screen, const PlayerPage* page) {
 	place.rail = (SDL_Rect){place.left + time_w, screen->h - pad - under - DP(4) - line, place.right - place.left - time_w * 2, line};
 	place.row[LYRICS_VIEW] = screen->h - pad - TTF_FontHeight(font.tiny) / 2;
 	const int stage = small_top + small + DP(8);
-	/* a line that says how to leave needs its room */
-	const int foot = place.rail.y - DP(12) - (browsed >= 0 ? TTF_FontHeight(font.tiny) + DP(9) : 0);
+	/* a line that says how to leave needs its room; around the record it lies over what fades there, and the record stays as large as it is */
+	const int foot = place.rail.y - DP(12) - (browsed >= 0 && look_of(page) == LYRICS_LINES ? TTF_FontHeight(font.tiny) + DP(9) : 0);
 	place.lyrics = (SDL_Rect){pad, stage, screen->w - pad * 2, foot - stage};
 }
 
@@ -1277,7 +1281,7 @@ void PlayerUI_render(SDL_Surface* screen, StatusSign show_setting, const PlayerP
 	paint_controls(page);
 	paint_around(page->previous, page->next);
 	if (lyrics || UIMotion_isActive(&view, now))
-		LyricsStage_place(place.lyrics);
+		LyricsStage_place(place.lyrics, look_of(page));
 	settle_view(now);
 	UIPlayerLayers_registerRelease(drop_page);
 	UISprites_show(show_page, UI_SPRITES_CARDS);
