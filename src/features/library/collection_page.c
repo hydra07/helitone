@@ -299,6 +299,14 @@ static void show_top_row(What what, UIMediaRow* row) {
 	row->picture = picture_of(&m->songs[song], UIApp_mediaPictureSide(), UI_RADIUS_THUMB);
 }
 
+/* Its songs are not all by whom it says */
+static bool names_artists(const MusicAlbum* a) {
+	for (int i = 0; i < a->count; i++)
+		if (!a->artist[0] || strcmp(a->artist, at.music->songs[at.music->by_album[a->first + i]].artist) != 0)
+			return true;
+	return false;
+}
+
 static void show_song_row(const MusicSong* s, UIMediaRow* row) {
 	static char title[300];
 	const Level* l = level();
@@ -309,7 +317,11 @@ static void show_song_row(const MusicSong* s, UIMediaRow* row) {
 	/* what the page does not say already */
 	row->text = l->what == GROUP_SONGS && !l->genre ? s->album : !album || !of->artist[0] || strcmp(of->artist, s->artist) != 0 ? s->artist
 																																: "";
-	row->chip = at.playing[0] && strcmp(s->path, at.playing) == 0 ? "NOW PLAYING" : NULL;
+	const bool plays = at.playing[0] && strcmp(s->path, at.playing) == 0;
+	if (album && !names_artists(of)) /* there is no second line for a word */
+		row->marks[0] = plays ? Icon_get(ICON_NOW, UIKit_palette()->light) : NULL;
+	else
+		row->chip = plays ? "NOW PLAYING" : NULL;
 	row->pictures = !album;
 	if (!album)
 		row->picture = picture_of(s, UIApp_mediaPictureSide(), UI_RADIUS_THUMB);
@@ -399,7 +411,7 @@ static void show(SDL_Surface* screen) {
 		else if (l->what == TOP)
 			hints[n++] = "Y", hints[n++] = "SEARCH";
 		hints[n++] = "A", hints[n++] = what;
-		const UIMediaList list = {.id = (const void*)(intptr_t)(l->what * 100000 + l->of * 2 + l->genre + 1), .count = count, .selected = l->selected, .first = &l->first, .row = show_row, .head = head.title ? &head : NULL, .hints = hints};
+		const UIMediaList list = {.id = (const void*)(intptr_t)(l->what * 100000 + l->of * 2 + l->genre + 1), .count = count, .selected = l->selected, .first = &l->first, .row = show_row, .head = head.title ? &head : NULL, .one_line = l->what == ONE_ALBUM && !names_artists(&at.music->albums[l->of]), .hints = hints};
 		UIApp_renderMediaList(screen, &list);
 	}
 	if (at.toast[0])
