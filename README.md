@@ -18,7 +18,7 @@
 <p align="center">
   <a href="https://github.com/hydra07/helitone/releases/latest"><b>Download</b></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/hydra07/helitone/releases/latest/download/helitone-demo.mp4">Watch the demo</a> (47 seconds, sound on)
+  <a href="https://github.com/hydra07/helitone/releases/download/demo/helitone-demo.mp4">Watch the demo</a> (47 seconds, sound on)
 </p>
 
 <br>

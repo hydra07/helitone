@@ -14,7 +14,7 @@ folders "licenses" and "airplay/licenses".
 - Programs of their own beside it, which it starts and talks to: nx-bridge (GPL-3.0-only), and for AirPlay
   nqptp (GPL-2.0-only) and shairport-sync (MIT; FFmpeg, libplist and libconfig in it are under the LGPL-2.1). You may change
   and give on these as their licences say. Their source, and how they were built, goes with each release
-  on Helitone's page, as Helitone-sources.zip.
+  on Helitone's page, as open-source-parts.zip.
 
 What you listen to or save with it is between you and whoever has the rights to it, and the terms of the service it is from.
 Helitone is not made, checked or supported by TrimUI, Anbernic, NX Redux, NextUI, Apple, Google or any other service it can talk to; their names
