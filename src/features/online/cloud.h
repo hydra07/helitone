@@ -18,6 +18,8 @@ void Cloud_ask(OnlineAnswer* answer, volatile bool* stop);
 void Cloud_know(const char* path, int seconds); /* 0: how long it is nobody knows */
 bool Cloud_pathOf(const char* id, char* path, size_t size);
 
+void Cloud_lasts(const char* id, int seconds); /* it was found out by now, if it was not known */
+
 /* YouTube has not given this one. True: it is worth looking for it here, which Cloud_sound does then. */
 bool Cloud_missed(const char* id, NetFileFound why);
 /* For NetFile_setRows. NET_FILE_SINGLE: it is YouTube's. */

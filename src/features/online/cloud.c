@@ -1,5 +1,6 @@
 #include "cloud.h"
 
+#include <math.h>
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
@@ -110,6 +111,14 @@ bool Cloud_pathOf(const char* id, char* path, size_t size) {
 	return k != NULL;
 }
 
+void Cloud_lasts(const char* id, int seconds) {
+	pthread_mutex_lock(&lock);
+	Known* k = find(id);
+	if (k && k->seconds < 1 && seconds > 0)
+		k->seconds = seconds;
+	pthread_mutex_unlock(&lock);
+}
+
 bool Cloud_missed(const char* id, NetFileFound why) {
 	pthread_mutex_lock(&lock);
 	Known* k = find(id);
@@ -124,11 +133,15 @@ bool Cloud_missed(const char* id, NetFileFound why) {
 
 // ------------------------------------------------------------------ the sound
 
+/* How sure it is that they are one song. Its name there may be "Singer - Song" or "Song - Singer". */
 static float likeness(const SongIs* wanted, const ScSong* song) {
-	char singer[200], name[200];
-	const float as_it_is = SongMatch(wanted, &(SongIs){.artist = song->singer[0] ? song->singer : song->channel, .title = song->title, .seconds = song->seconds});
-	const float parted = split(song->title, singer, sizeof(singer), name, sizeof(name)) ? SongMatch(wanted, &(SongIs){.artist = singer, .title = name, .seconds = song->seconds}) : 0;
-	return as_it_is > parted ? as_it_is : parted;
+	char before[200], behind[200];
+	float most = SongMatch(wanted, &(SongIs){.artist = song->singer[0] ? song->singer : song->channel, .title = song->title, .seconds = song->seconds});
+	if (split(song->title, before, sizeof(before), behind, sizeof(behind))) {
+		most = fmaxf(most, SongMatch(wanted, &(SongIs){.artist = before, .title = behind, .seconds = song->seconds}));
+		most = fmaxf(most, SongMatch(wanted, &(SongIs){.artist = behind, .title = before, .seconds = song->seconds}));
+	}
+	return most;
 }
 
 /* The same song here. A wrong one is worse than none: it has to be as long, or its names have to be nearly the same. */
@@ -151,7 +164,9 @@ static NetFileFound look_for(const Known* k, char number[ONLINE_SONG_ID], volati
 	for (int i = 0; i < page.count; i++) {
 		const float sure = likeness(&wanted, &page.songs[i]);
 		const bool fine = k->seconds > 0 ? abs(page.songs[i].seconds - k->seconds) <= 3 : sure >= SURE;
-		if (fine && sure > surest) {
+		/* one that is as long may only be named with less care */
+		const bool other = SongMatch_otherVersion(k->path, page.songs[i].title) || (k->seconds < 1 && SongMatch_otherVersion(page.songs[i].title, k->path));
+		if (fine && !other && sure > surest) {
 			surest = sure;
 			snprintf(number, ONLINE_SONG_ID, "%s", page.songs[i].id);
 		}
