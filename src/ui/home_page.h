@@ -10,7 +10,8 @@ typedef enum { HOME_LEAVE = -1,
 			   HOME_LIBRARY,
 			   HOME_RADIO,
 			   HOME_PODCASTS,
-			   HOME_SETTINGS } HomeChoice;
+			   HOME_SETTINGS,
+			   HOME_SEARCH /* X, from any of them */ } HomeChoice;
 
 /* What stands in the first place */
 typedef enum { HOME_FIRST_NOTHING,

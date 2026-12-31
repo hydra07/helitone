@@ -166,6 +166,11 @@ HomeChoice HomePage_run(SDL_Surface* screen) {
 			left_playing = at.first == HOME_FIRST_NOW;
 			return left_at;
 		}
+		if (action.type == ROWLIST_BUTTON && action.btn == KEYS_X) {
+			left_at = (HomeChoice)(Home_dock()->selected + (at.first == HOME_FIRST_NOTHING));
+			left_playing = at.first == HOME_FIRST_NOW;
+			return HOME_SEARCH;
+		}
 		if (action.type == ROWLIST_BACK && Playing_mayLeave(screen))
 			return HOME_LEAVE;
 		/* what plays is paused and skipped from every place */

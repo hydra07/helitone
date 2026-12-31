@@ -908,10 +908,10 @@ void Home_render(SDL_Surface* screen, StatusSign show_setting, const char* toast
 	UIPlayerLayers_registerRelease(home_drop);
 	set_stage(what);
 	place_pane();
-	char* idle[] = {"B", "EXIT", "A", "OPEN", NULL};
+	char* idle[] = {"B", "EXIT", "X", "SEARCH", "A", "OPEN", NULL};
 	char* song[] = {"B", "BACK", "A", "PLAY", NULL};
-	char* loaded[] = {"B", "EXIT", "Y", home_waits() ? "PLAY" : home.track.live ? "STOP"
-																				: "PAUSE",
+	char* loaded[] = {"B", "EXIT", "X", "SEARCH", "Y", home_waits() ? "PLAY" : home.track.live ? "STOP"
+																							   : "PAUSE",
 					  "A", "OPEN", NULL};
 	UIApp_renderDock(&dock, screen, places, UI_RADIUS_PANE, &entries,
 					 dock.elsewhere.w ? song : first_item_mode == HOME_FIRST_NOW ? loaded
