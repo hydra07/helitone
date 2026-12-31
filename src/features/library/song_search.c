@@ -229,6 +229,10 @@ int SongSearch_find(const char* words, int** list) {
 	return find(words, fits, all->count);
 }
 
+bool SongSearch_fitsWell(int song, const char* words) {
+	return strchr(words + strspn(words, " "), ' ') || all->songs[song].worth % UI_TYPING_FAREST < UI_TYPING_INSIDE;
+}
+
 const char* SongSearch_path(int song) {
 	return all->songs[song].path;
 }
