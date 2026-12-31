@@ -66,6 +66,7 @@ static bool change(SDL_Surface* screen, SettingsItem item, int by) {
 }
 
 static PageEnd open_row(SDL_Surface* screen, SettingsItem item) {
+	UIApp_clearHeaderTabs(); /* a page further in is none of these; show() has them again */
 	if (item == SETTINGS_ITEM_RECEIVE)
 		return ReceivePage_run(screen, MUSIC_FOLDER "/" RECEIVE_FOLDER, NULL);
 	if (item == SETTINGS_ITEM_STORAGE)
@@ -84,8 +85,9 @@ static PageEnd open_row(SDL_Surface* screen, SettingsItem item) {
 	return PAGE_BACK;
 }
 
-static void show(SDL_Surface* screen, StatusSign sign, int row) {
-	render_settings_menu(screen, sign, row);
+static void show(SDL_Surface* screen, StatusSign sign, SettingsPage page, int row) {
+	UIApp_setHeaderTabs(UISettings_pages, SETTINGS_PAGES, page);
+	render_settings_menu(screen, sign, page, row);
 	if (YtdlpUpdater_isRunning()) {
 		const char* says = YtdlpUpdater_getStatus()->message;
 		UIDialog_showBusy(screen, YTDLP_isAvailable() ? "Updating yt-dlp..." : "Fetching yt-dlp...", says[0] ? says : "Please wait", false);
@@ -104,9 +106,10 @@ static bool update_moved(void) {
 	return moved;
 }
 
-PageEnd SettingsModule_run(SDL_Surface* screen) {
+static PageEnd run(SDL_Surface* screen) {
 	StatusSign sign = STATUS_NONE;
-	int row = 0;
+	SettingsPage page = SETTINGS_PLAYBACK;
+	int rows[SETTINGS_PAGES] = {0}; /* each page keeps its place */
 	bool dirty = true;
 	YtdlpUpdater_init();
 	UISettings_refreshCacheSizes();
@@ -127,12 +130,17 @@ PageEnd SettingsModule_run(SDL_Surface* screen) {
 			continue;
 		}
 		if (!YtdlpUpdater_isRunning()) {
-			const SettingsItem item = UISettings_itemOfRow(row);
+			int* row = &rows[page];
+			const SettingsItem item = UISettings_itemOfRow(page, *row);
+			const int step = Page_tabStep();
 			const int by = Keys_wentDown(KEYS_LEFT) ? -1 : Keys_wentDown(KEYS_RIGHT | KEYS_A) ? 1
 																							  : 0;
 			if (Keys_wentDown(KEYS_B))
 				return PAGE_BACK;
-			if (Keys_walk(&row, UISettings_rows()))
+			if (step) {
+				page = (SettingsPage)((page + SETTINGS_PAGES + step) % SETTINGS_PAGES);
+				dirty = true;
+			} else if (Keys_walk(row, UISettings_rows(page)))
 				dirty = true;
 			else if (by) {
 				/* the equalizer has both: a quick change here, and a page of its own */
@@ -148,8 +156,14 @@ PageEnd SettingsModule_run(SDL_Surface* screen) {
 		dirty |= update_moved();
 		if ((dirty || UIApp_pageTransitionNeedsRender()) && !Dark_is()) {
 			dirty = false;
-			show(screen, sign, row);
+			show(screen, sign, page, rows[page]);
 		}
 		Page_wait();
 	}
+}
+
+PageEnd SettingsModule_run(SDL_Surface* screen) {
+	const PageEnd reason = run(screen);
+	UIApp_clearHeaderTabs();
+	return reason;
 }

@@ -42,9 +42,16 @@ typedef enum {
 static inline bool SettingsItem_isCycleable(int item) {
 	return item >= SETTINGS_ITEM_SCREEN_OFF && item <= SETTINGS_ITEM_USB_PORT;
 }
-/* The rows that are there on this device: how many, and which item a row is. */
-int UISettings_rows(void);
-SettingsItem UISettings_itemOfRow(int row);
+/* Four pages side by side; L1 and R1 go from one to the next. */
+typedef enum { SETTINGS_PLAYBACK,
+			   SETTINGS_LOOK,
+			   SETTINGS_SOUND,
+			   SETTINGS_APP, /* what it keeps, and its versions */
+			   SETTINGS_PAGES } SettingsPage;
+extern const char* const UISettings_pages[SETTINGS_PAGES];
+/* The rows of a page that are there on this device: how many, and which item a row is. */
+int UISettings_rows(SettingsPage page);
+SettingsItem UISettings_itemOfRow(SettingsPage page, int row);
 /* True when a row says something else than when it was drawn: the port, the sleep timer. */
 bool UISettings_changed(void);
 void UISettings_refreshCacheSizes(void);
@@ -52,7 +59,7 @@ void UISettings_setAudioOnly(bool audio_only);
 bool UISettings_pollCacheSizes(void);
 
 // Render the settings menu
-// menu_selected: currently selected menu item
-void render_settings_menu(SDL_Surface* screen, StatusSign show_setting, int menu_selected);
+// menu_selected: the row of that page
+void render_settings_menu(SDL_Surface* screen, StatusSign show_setting, SettingsPage page, int menu_selected);
 
 #endif
