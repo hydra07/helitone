@@ -9,7 +9,7 @@
 The app is what is in src/. The libraries under it come compiled, with their headers: libs.json says from where, and they are
 fetched once. What else goes onto the card (icons, nx-bridge, the receiver of AirPlay, licences) comes with them.
 
-To go to newer libraries: https://github.com/hydra07/nx-libs/releases has them; put the version, address and sum into libs.json."""
+To go to newer libraries: https://github.com/hydra07/helitone/releases has them, as "Kit"; put the version, address and sum into libs.json."""
 import argparse
 import concurrent.futures
 import hashlib
@@ -106,7 +106,7 @@ def packed(libs, program):
         shutil.copytree(libs / 'res' / name, pak / name)
     shutil.copytree(libs / 'licenses', pak / 'licenses')
     shutil.copytree(HERE / 'pak', pak, dirs_exist_ok=True)
-    for name in ('NOTICE.txt', 'LICENSE.txt'):
+    for name in ('NOTICE.txt', 'LICENSE.md'):
         if (HERE / name).is_file():
             shutil.copy(HERE / name, pak)
     shutil.copy(program, pak)
