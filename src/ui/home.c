@@ -496,7 +496,8 @@ static void look_ahead(void) {
 			cover = Thumbs_look(file, url, side, radius);
 		} else {
 			const CoverInfo* info = Covers_look(tracks[i].path, side, radius);
-			cover = info ? info->image : NULL;
+			cover = !info ? NULL : info->image ? info->image
+											   : folder_cover(tracks[i].path, side);
 			if (info)
 				snprintf(next.songs[i].by, sizeof(next.songs[i].by), "%s", info->artist);
 			next.songs[i].alone = info && !info->artist[0]; /* while nobody knows there is room for the singer */

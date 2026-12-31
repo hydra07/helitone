@@ -7,7 +7,6 @@
 #include "platform/platform.h"
 #include "covers.h"
 #include "local_play.h"
-#include "music_icons.h"
 #include "online.h"
 #include "online_song.h"
 #include "thumbs.h"
@@ -46,8 +45,8 @@ static void show_row(void* unused, int i, UIMediaRow* row) {
 		row->picture = Thumbs_look(file, url, size, radius);
 	} else {
 		const CoverInfo* cover = Covers_look(path, size, radius);
-		row->picture = cover ? cover->image : NULL;
-		row->icon = cover && !cover->image ? Icon_get(ICON_SONG, UIKit_palette()->light) : NULL;
+		row->picture = !cover ? NULL : cover->image ? cover->image
+													: folder_cover(path, size);
 		if (cover)
 			snprintf(about, sizeof(about), "%s", cover->artist);
 		name_of_song(path, name, sizeof(name));

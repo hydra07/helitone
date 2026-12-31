@@ -203,7 +203,7 @@ void RadioUI_countries(SDL_Surface* screen, StatusSign sign) {
 	v->empty_title = "The list of countries could not be loaded";
 	v->empty_subtitle = "Check the Wi-Fi and try again";
 	v->empty_btn_pairs = (char*[]){"B", "BACK", "A", "TRY AGAIN", NULL};
-	v->hint_pairs = (char*[]){"B", "BACK", "L1/R1", "BY LETTER", "A", "OPEN", NULL};
+	v->hint_pairs = (char*[]){"B", "BACK", "L1/R1", "LETTER", "A", "OPEN", NULL};
 	UIApp_renderListView(v, screen);
 }
 
