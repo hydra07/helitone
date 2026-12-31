@@ -16,10 +16,10 @@
     "v0.9.0": "The first one, a beta: tested on a computer, not on a handheld yet. Your songs, radio, podcasts, channels, and songs from the net without downloading them. Lyrics word by word, songs that go into each other on the beat, USB DACs, AirPlay from a phone, a sleep timer. For NX Redux 2.1 or newer, on the TrimUI Brick, Brick Pro, Smart Pro and Smart Pro S. In English, Vietnamese and simplified Chinese. What you have in the system's music player is brought over the first time."
   },
   "screenshots": [
-    "../assets/screens/1-player.jpg",
-    "../assets/screens/2-lyrics.jpg",
-    "../assets/screens/3-podcasts.jpg",
-    "../assets/screens/4-radio.jpg",
-    "../assets/screens/5-search.jpg"
+    ".github/screenshots/1-player.jpg",
+    ".github/screenshots/2-lyrics.jpg",
+    ".github/screenshots/3-podcasts.jpg",
+    ".github/screenshots/4-radio.jpg",
+    ".github/screenshots/5-search.jpg"
   ]
 }
