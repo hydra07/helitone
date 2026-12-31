@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Turn your TrimUI into a music player.</b><br>
-  Your songs, lyrics, podcasts, radio and AirPlay in one app, for the TrimUI Brick, Brick Pro, Smart Pro and Smart Pro S with NX Redux. Free, and under 5 MB.
+  Your songs, lyrics, podcasts, radio and AirPlay in one app, for the TrimUI Brick, Brick Pro, Smart Pro and Smart Pro S with NX Redux or NextUI, and for Anbernic's H700 handhelds with NextUI. Free, and under 5 MB.
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@ Turn on **Beat match** and one song rolls into the next like in a DJ set. Or lea
 
 ## And it knows it lives on a handheld
 
-- **Keep playing in games.** Leave the app, start a game, and your music comes along.
+- **Keep playing in games.** Leave the app, start a game, and your music comes along (with NX Redux).
 - **Screen off, music on.** One button.
 - **Fall asleep to it.** The sleep timer fades the music out, then the handheld sleeps too.
 - **Plug in a USB DAC** and hear your FLACs in 24 bits.
@@ -65,18 +65,19 @@ Plays MP3, FLAC, Apple Lossless, APE, DSD, WAV, AIFF, OGG, Opus, M4A and AAC, in
 
 ## Get it
 
-| Handheld | Model | System |
-|---|---|---|
-| **TrimUI Brick**, Brick Hammer | TG3040 | [NX Redux](https://github.com/nx-redux/nx-handheld) 2.1 or newer |
-| **TrimUI Brick Pro** | TG4040 | the same |
-| **TrimUI Smart Pro** | TG5040 | the same |
-| **TrimUI Smart Pro S** | TG5050 | the same |
+One file for all of them. Only the folder it goes into is another one:
 
-NextUI, and Anbernic's handhelds with the H700, are being prepared for the next version.
+| Handheld | With [NX Redux](https://github.com/nx-redux/nx-handheld) 2.1 or newer | With [NextUI](https://github.com/LoveRetro/NextUI) 6.15 or newer (Helitone 0.9.1 and later) |
+|---|---|---|
+| **TrimUI Brick**, Brick Hammer (TG3040) | `Tools` | `Tools/tg5040` |
+| **TrimUI Brick Pro** (TG4040) | `Tools` | `Tools/tg5040` |
+| **TrimUI Smart Pro** (TG5040) | `Tools` | `Tools/tg5040` |
+| **TrimUI Smart Pro S** (TG5050) | `Tools` | `Tools/tg5050` |
+| **Anbernic** with the H700: RG28XX, RG34XX (SP), RG35XX (Plus, H, SP, Pro), RG40XX (H, V), RG CubeXX, RG SP | | `Tools/h700` |
 
 1. Download **[Helitone.pak.zip](https://github.com/hydra07/helitone/releases/latest/download/Helitone.pak.zip)**.
 2. Switch the handheld off and put its SD card into your computer.
-3. Unzip the file into the folder **`Tools`** of the card. It has to look like this:
+3. Unzip the file into the folder that the table names. With NX Redux it has to look like this:
 
    ```
    SD card
@@ -91,8 +92,8 @@ NextUI, and Anbernic's handhelds with the H700, are being prepared for the next 
 4. Your songs go into the folder **`Music`** of the card, in folders as you like.
 5. Card back in, switch on, and open **Tools > Helitone**.
 
-> **0.9.0 is a beta.** It has been tested on a computer, not on a handheld yet. If something is wrong on yours, please
-> [tell me](https://github.com/hydra07/helitone/issues), with the name of the device. To be rid of it, delete `Helitone.pak`.
+> **This is a beta.** An early 0.9.1 was gone through on a TrimUI Brick; everything after that, NextUI and all the other handhelds have been tried on a computer only.
+> If something is wrong on yours, please [tell me](https://github.com/hydra07/helitone/issues), with the name of the device. To be rid of it, delete `Helitone.pak`.
 
 <details>
 <summary><b>Update, remove, and when it does not start</b></summary>
@@ -102,14 +103,13 @@ NextUI, and Anbernic's handhelds with the H700, are being prepared for the next 
 one does not start, the one before is back by itself. Or do it by hand: delete the old `Helitone.pak` and put the new one there. Playlists, stations and
 settings stay: they are in another folder.
 
-**Remove:** delete `Tools/Helitone.pak`. For its settings and playlists too, delete `.userdata/shared/helitone` (a hidden folder).
+**Remove:** delete `Helitone.pak`. For its settings and playlists too, delete `.userdata/shared/helitone` (a hidden folder).
 
-**It is not in Tools:** the folder has to be called `Helitone.pak`, not `Helitone.pak-1` or `Helitone`, and lie right in `Tools`.
+**It is not in Tools:** the folder has to be called `Helitone.pak`, not `Helitone.pak-1` or `Helitone`, and lie right in the folder of the table above.
 
 **It closes at once:** switch on *Debug logging* in the settings of NX Redux, open Helitone once more, and send me the file
-`.userdata/tg5040/logs/helitone.txt` from the card (`tg5050` on a Smart Pro S).
-
-**NextUI, and Anbernic's with the H700:** they come next.
+`.userdata/tg5040/logs/helitone.txt` from the card (`tg5050` on a Smart Pro S). With NextUI that file is always there, on an Anbernic in
+`.userdata/h700/logs`.
 </details>
 
 Stations, podcasts and playlists from NX Redux's own music player are there from the first start.
@@ -137,7 +137,7 @@ Stations, podcasts and playlists from NX Redux's own music player are there from
 
 **Does it need Wi-Fi?** Not for the songs on your card.
 
-**How do I keep music on while I play?** Settings > Keep Playing in Games. It works for songs on your card and for radio.
+**How do I keep music on while I play?** Settings > Keep Playing in Games. It works for songs on your card and for radio, with NX Redux.
 
 **Can I change it, or translate it?** Yes. The app's code is here, and [one command builds it](BUILDING.md). It is free on as many handhelds as you like. A version of your own is welcome too, under another name and with another icon ([licence](#licence)).
 </details>
