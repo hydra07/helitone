@@ -8,7 +8,6 @@
 #include "platform/platform.h"
 #include "covers.h"
 #include "folder.h"
-#include "music_icons.h"
 #include "player.h"
 #include "ui_utils.h"
 #include "nxnet/job.h"
@@ -237,6 +236,6 @@ void SongSearch_row(int index, UIMediaRow* row) {
 	row->title = name;
 	row->text = song->line[song->name] ? song->line + song->name + strlen(UIKit_META_SEP) : "";
 	row->pictures = true;
-	row->picture = cover ? cover->image : NULL;
-	row->icon = cover && !cover->image ? Icon_get(ICON_SONG, UIKit_palette()->light) : NULL;
+	row->picture = !cover ? NULL : cover->image ? cover->image
+												: folder_cover(song->path, UIApp_mediaPictureSide());
 }

@@ -87,8 +87,6 @@ SUBSCRIBE
 	THEO DÕI
 ADD STATIONS
 	THÊM ĐÀI
-BY LETTER
-	THEO CHỮ CÁI
 
 # the library
 Playlists

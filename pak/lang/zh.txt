@@ -87,8 +87,6 @@ SUBSCRIBE
 	订阅
 ADD STATIONS
 	添加电台
-BY LETTER
-	按字母
 
 # the library
 Playlists
