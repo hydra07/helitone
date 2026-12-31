@@ -13,6 +13,7 @@
 - More by This Singer, in the menu of a song that plays.
 - A folder with nothing but another folder in it opens that one at once.
 - Settings are four short pages instead of one long list: L1 and R1 go from one to the next.
+- With Player Effects on High the light behind the player moves with the bass.
 
 ## 0.9.1
 

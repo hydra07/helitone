@@ -613,8 +613,8 @@ Low
 	低
 High
 	高
-How much glass and blur the player has. Off saves battery
-	播放页的玻璃和模糊效果。关闭可省电
+How much glass and blur the player has. On High its light moves with the bass; Off saves battery
+	播放器的玻璃与模糊程度。选“高”时背景光随低音起伏；关闭可省电
 Visualizer Color
 	频谱颜色
 Its shape changes with L2 on the player

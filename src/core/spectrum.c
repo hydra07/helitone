@@ -469,6 +469,27 @@ bool Spectrum_needsRefresh(void) {
 	return allowed() && (due || is_playing() || bars_moving || appear < 1.0f || !ticking);
 }
 
+/* What stands out of the bass of the last second or two, not how loud it is: a song that is loud throughout would only be bright. */
+static struct {
+	float usual, now;
+} pulse;
+
+static bool follow_pulse(const float* bands, int count, float dt) {
+	const int low = count / 6 > 2 ? count / 6 : 2;
+	float bass = 0.0f;
+	for (int i = 0; i < low && i < count; i++)
+		bass = fmaxf(bass, bands[i]);
+	pulse.usual += (bass - pulse.usual) * fminf(1.0f, dt / 1.2f);
+	const float hit = fminf(1.0f, fmaxf(0.0f, bass - pulse.usual) * 2.6f + bass * 0.2f), before = pulse.now;
+	pulse.now += (hit - pulse.now) * fminf(1.0f, dt / (hit > pulse.now ? 0.045f : 0.38f));
+	pulse.now = pulse.now < 0.004f ? 0.0f : pulse.now;
+	return pulse.now > 0.0f || before > 0.0f;
+}
+
+float Spectrum_pulse(void) {
+	return ticking ? pulse.now : 0.0f;
+}
+
 void Spectrum_renderGPU_NoPresent(void) {
 	if (!allowed() || !ensure_picture())
 		return;
@@ -486,6 +507,7 @@ void Spectrum_renderGPU_NoPresent(void) {
 	const bool heard = is_playing() && SoundEar_listen(target, bands, dt);
 	if (!heard)
 		memset(target, 0, sizeof(target)); /* between two songs */
+	const bool beats = follow_pulse(target, bands, dt);
 	if (bands == half) {
 		float side[SOUND_EAR_BANDS];
 		memcpy(side, target, sizeof(side));
@@ -495,7 +517,7 @@ void Spectrum_renderGPU_NoPresent(void) {
 	bars_moving = SoundBar_move(bars, target, bar_count, dt, current_type == SPECTRUM_TYPE_BARS);
 	if (current_type == SPECTRUM_TYPE_SCOPE)
 		bars_moving = SoundEar_trace(trace, heard, dt) || bars_moving;
-	bars_moving = move_colours(dt) || bars_moving;
+	bars_moving = move_colours(dt) || beats || bars_moving;
 	appear = fminf(1.0f, appear + dt / 0.3f);
 	if (is_curve(current_type) && picture) {
 		const Curves c = curves_now();

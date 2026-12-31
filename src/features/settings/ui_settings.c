@@ -194,7 +194,7 @@ void render_settings_menu(SDL_Surface* screen, StatusSign show_setting, Settings
 		[SETTINGS_ITEM_POWER_MODE] = {"Power Mode", Settings_label(SET_FAST), Settings_get(SET_FAST) ? "As smooth as it can be; uses more battery" : "Saves battery, and is faster by itself when there is much to do"},
 		[SETTINGS_ITEM_LANGUAGE] = {"Language", UILanguage_label(language, sizeof(language)), "For all NX apps"},
 		[SETTINGS_ITEM_APPEARANCE] = {"Appearance", Settings_label(SET_LIGHT), "Of the menus and lists; the player takes the colours of the cover"},
-		[SETTINGS_ITEM_EFFECTS] = {"Player Effects", Settings_label(SET_EFFECTS), "How much glass and blur the player has. Off saves battery"},
+		[SETTINGS_ITEM_EFFECTS] = {"Player Effects", Settings_label(SET_EFFECTS), "How much glass and blur the player has. On High its light moves with the bass; Off saves battery"},
 		[SETTINGS_ITEM_VISUALIZER_COLOR] = {"Visualizer Color", Spectrum_getColorName(), "Its shape changes with L2 on the player"},
 		[SETTINGS_ITEM_REDUCED_MOTION] = {"Reduced Motion", Settings_label(SET_STILL), "Fewer things move; all else looks the same"},
 		[SETTINGS_ITEM_EQUALIZER] = {"Equalizer", equalizer, Equalizer_wayNow() == EQUALIZER_SPEAKER ? "For the speaker. Headphones and Bluetooth have one of their own" : Equalizer_wayNow() == EQUALIZER_WIRE ? "For headphones and a DAC. The speaker and Bluetooth have one of their own"

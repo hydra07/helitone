@@ -63,6 +63,9 @@ bool Spectrum_needsRefresh(void);
 /* Listen, move and list the sprites. The owner of the page presents. */
 void Spectrum_renderGPU_NoPresent(void);
 
+/* How hard the bass hits just now, 0 to 1: up at once, down slowly. 0 while nothing is heard, or no shape is on. */
+float Spectrum_pulse(void);
+
 /* The user's own on/off, kept across runs. */
 bool Spectrum_isVisible(void);
 /* Not now (the page shows lyrics): leaves the user's choice alone. */
