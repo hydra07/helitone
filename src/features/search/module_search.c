@@ -337,8 +337,10 @@ static PageEnd play(SDL_Surface* screen, const char* card_song, const OnlineItem
 		return PAGE_BACK;
 	}
 	if (card_song) {
-		reason = LocalPlay_song(card_song) ? SongPage_run(screen) : PAGE_BACK;
-		FolderPage_show(card_song); /* the library is where the song is then */
+		char path[512]; /* the player leads to a search of its own, and then there is another list of songs */
+		snprintf(path, sizeof(path), "%s", card_song);
+		reason = LocalPlay_song(path) ? SongPage_run(screen) : PAGE_BACK;
+		FolderPage_show(path); /* the library is where the song is then */
 	} else {
 		Online_played(item);
 		reason = LocalPlay_online(item->path, 0) ? SongPage_run(screen) : PAGE_BACK;
