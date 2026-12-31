@@ -19,6 +19,7 @@
 #include "nxnet/wifi_power.h"
 #include "nxui/app/ui_kit.h"
 #include "nxui/app/ui_language.h"
+#include "nxui/app/ui_shell.h"
 #include "nxui/app/ui_sprites.h"
 
 #define WIFI_LOOK_MS 90
@@ -211,6 +212,10 @@ PageInput Page_input(SDL_Surface* screen, StatusSign* sign, HelpPage help, const
 		if (News_take(SDL_GetTicks(), text, sizeof(text)))
 			tell(screen, text);
 	}
+
+	/* what a button leads to may take a while: that it was felt is seen before */
+	if (Keys_wentDown(KEYS_A) && !Dark_is() && !help_sheet.open && !TimerPanel_isOpen())
+		UIApp_press();
 
 	/* also while something lies over the page: or the press that closed it would open the menu */
 	const bool menu = Keys_tapped(KEYS_MENU, SDL_GetTicks());

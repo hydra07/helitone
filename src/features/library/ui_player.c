@@ -135,7 +135,8 @@ typedef struct {
 static Heading headings[VIEWS];
 static Heading heading_before; /* of the last song, on its way out */
 static UIMotionTween arrive;   /* 0 = the last song's, 1 = this one's */
-static int arrive_from = 1;	   /* from below, or -1: the song before this one comes from above, as the record turns back */
+static int arrive_from = 1;	   /* from the right, or -1: the song before this one comes from the left, as the record turns back */
+static bool arrive_beside;	   /* else from below, with the page */
 static uint32_t run_from;	   /* the long title has stood still since */
 
 #define RUN_WAIT_MS 1800u
@@ -286,7 +287,11 @@ static bool list_word(const Heading* h, int word, SDL_Rect at, float strength, u
 	/* one row after the other rises into its place, when the last song's have gone */
 	const float from = delay[word] + (heading_before.words[TITLE].surface ? 0.35f : 0.0f);
 	const float in = fmaxf(0.0f, (UIMotion_value(&arrive, now) - from) / (1.0f - from));
-	at.y += arrive_from * (int)lroundf((1.0f - in) * (float)DP(10));
+	const int way = (int)lroundf((1.0f - in) * (float)DP(arrive_beside ? 26 : 12));
+	if (arrive_beside)
+		at.x += arrive_from * way;
+	else
+		at.y += way;
 	const uint32_t age = now - h->since[word];
 	const float fresh = age < WORD_MS ? (float)age / (float)WORD_MS : 1.0f;
 	return list_running(text, at, strength * fminf(in, fresh), now) || fresh < 1.0f;
@@ -313,7 +318,7 @@ static bool list_headings(float v, uint32_t now) {
 	for (int w = 0; w < WORDS; w++)
 		if (heading_before.words[w].surface) {
 			SDL_Rect at = heading_before.at[w];
-			at.y -= arrive_from * (int)lroundf(gone * (float)DP(8));
+			at.x -= arrive_from * (int)lroundf(gone * (float)DP(26));
 			SDL_Surface* text = heading_before.words[w].surface;
 			const int shown = text->w < at.w ? text->w : at.w;
 			UISprites_add(text, &(SDL_Rect){0, 0, shown, text->h}, (SDL_Rect){at.x, at.y, shown, text->h},
@@ -926,6 +931,8 @@ static void list_page(void) {
 
 	SDL_Rect cover = UICoverFlight_between(place.cover[COVER_VIEW], place.cover[LYRICS_VIEW], v);
 	cover = UICoverFlight_between(flight_from, cover, UIMotion_value(&flight, now));
+	if (arrive_beside && !UIHost_reducedMotion()) /* the push that brings the other song in */
+		cover.x -= (int)lroundf((float)(arrive_from * DP(7)) * sinf(UIMotion_value(&arrive, now) * 3.14159f));
 	cover_at = cover;
 	bool more = false;
 	if (has_cover) {
@@ -1255,6 +1262,7 @@ void PlayerUI_render(SDL_Surface* screen, StatusSign show_setting, const PlayerP
 	}
 	if (first || (song_changed && new_words)) {
 		UIMotion_startLocal(&arrive, 0.0f, 1.0f, now, ARRIVE_MS, UI_EASE_OUT_CUBIC);
+		arrive_beside = !first;
 		run_from = now;
 	}
 	if (UIMotion_isActive(&view, now))

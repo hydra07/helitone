@@ -14,6 +14,8 @@
 - A folder with nothing but another folder in it opens that one at once.
 - Settings are four short pages instead of one long list: L1 and R1 go from one to the next.
 - With Player Effects on High the light behind the player moves with the bass.
+- Every button is answered at once: what you choose gives way under it, the highlight stretches on its way, and Home's row pushes back at its ends.
+- Pages come and go more clearly, and nothing blinks between two of them. The next song comes in from the right, the one before from the left.
 
 ## 0.9.1
 
