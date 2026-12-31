@@ -163,6 +163,7 @@ static void list_panel(void) {
 	const UIKitPalette* p = UIKit_palette();
 	const SDL_Rect r = {panel.rest.x, panel.rest.y + (int)lroundf((1.0f - in) * (float)(panel.page_h - panel.rest.y)), panel.rest.w, panel.rest.h};
 	UISprites_add(panel.scrim, NULL, (SDL_Rect){0, 0, panel.page_w, panel.page_h}, (p->light ? 0.35f : 0.5f) * in, NULL);
+	UIDialog_listPanel(r, 1.0f);
 	UISprites_add(panel.body, NULL, r, 1.0f, NULL);
 	if (panel.number.surface)
 		UISprites_add(panel.number.surface, NULL, (SDL_Rect){r.x, r.y + panel.number_y, panel.number.surface->w, panel.number.surface->h}, 1.0f, NULL);
