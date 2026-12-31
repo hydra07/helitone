@@ -5,6 +5,7 @@
 Still a beta. This version was tried on a TrimUI Brick with NX Redux, but for AirPlay, Bluetooth and songs sent by Wi-Fi. All other handhelds, and NextUI, have
 been tried on a computer only.
 
+- Songs are as loud as they should be. In 0.9.1 the own speaker and headphones of TrimUI's Brick, Brick Pro and Smart Pro were far too quiet, even turned all the way up.
 - Download works by itself. In 0.9.1 it only said that yt-dlp is missing; now nothing has to be fetched first.
 - Music with the screen off takes about a fifth less from the battery, measured on a TrimUI Brick: the display really sleeps now, every time.
 - SoundCloud: remixes, mixes and small artists have a page of their own in the search. When the other source does not answer, or
