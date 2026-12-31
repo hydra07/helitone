@@ -199,8 +199,7 @@ static SDL_Surface* decode(const Picture* picture) {
 		return NULL;
 	if (picture->path[0] && picture->size > 12 && !memcmp(picture->bytes + 8, "WEBP", 4))
 		return without_bars(Picture_load(picture->path));
-	SDL_RWops* rw = SDL_RWFromConstMem(picture->bytes, (int)picture->size);
-	return rw ? keep_smaller(picture->path, without_bars(IMG_Load_RW(rw, 1))) : NULL;
+	return keep_smaller(picture->path, without_bars(Picture_read(picture->bytes, picture->size)));
 }
 
 /* 0 is the best name for a folder's image, -1 is not an image. */

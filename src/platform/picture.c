@@ -3,6 +3,10 @@
 
 #include <SDL2/SDL_image.h>
 
+#include "nxav/still_picture.h"
+
+#define FILE_MOST (32 << 20)
+
 static int big(const uint8_t* b, int n) {
 	int value = 0;
 	while (n--)
@@ -83,10 +87,42 @@ bool Picture_isTooLarge(const char* path, int side) {
 	return Picture_sizeOf(path, &w, &h) && (w > side || h > side);
 }
 
+static SDL_Surface* own_jpeg(const void* data, size_t size) {
+	int w = 0, h = 0;
+	const uint8_t* b = data;
+	uint8_t* pixels = size > 3 && b[0] == 0xFF && b[1] == 0xD8 ? StillPicture_jpeg(data, size, PICTURE_SIDE_MOST, &w, &h) : NULL;
+	SDL_Surface* from = pixels ? SDL_CreateRGBSurfaceWithFormatFrom(pixels, w, h, 32, w * 4, SDL_PIXELFORMAT_RGBA32) : NULL;
+	SDL_Surface* s = from ? SDL_ConvertSurfaceFormat(from, SDL_PIXELFORMAT_ARGB8888, 0) : NULL;
+	SDL_FreeSurface(from);
+	free(pixels);
+	return s;
+}
+
+SDL_Surface* Picture_read(const void* data, size_t size) {
+	SDL_RWops* rw = size < FILE_MOST ? SDL_RWFromConstMem(data, (int)size) : NULL;
+	SDL_Surface* s = rw ? IMG_Load_RW(rw, 1) : NULL;
+	return s || !rw ? s : own_jpeg(data, size);
+}
+
+/* What SDL_image could not read, once more */
+static SDL_Surface* own_jpeg_file(const char* path) {
+	SDL_Surface* s = NULL;
+	FILE* file = fopen(path, "rb");
+	const long size = file && fseek(file, 0, SEEK_END) == 0 ? ftell(file) : 0;
+	void* data = size > 0 && size < FILE_MOST && fseek(file, 0, SEEK_SET) == 0 ? malloc((size_t)size) : NULL;
+	if (data && fread(data, 1, (size_t)size, file) == (size_t)size)
+		s = own_jpeg(data, (size_t)size);
+	free(data);
+	if (file)
+		fclose(file);
+	return s;
+}
+
 SDL_Surface* Picture_load(const char* path) {
 	if (Picture_isTooLarge(path, PICTURE_SIDE_MOST))
 		return NULL;
 	SDL_Surface* s = IMG_Load(path);
+	s = s ? s : own_jpeg_file(path);
 	if (!s || s->format->format == SDL_PIXELFORMAT_ARGB8888)
 		return s;
 	SDL_Surface* same = SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_ARGB8888, 0);
