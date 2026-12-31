@@ -15,6 +15,7 @@
 #include "nxui/app/ui_sprites.h"
 
 #define TEXT_DP 17
+#define AROUND_DP 14  /* beside the record there is less room: a line that breaks leaves none for its neighbours */
 #define MEANING_DP 12 /* the same in another language, under it */
 #define ROWS 14		  /* on the page or just outside it */
 #define PARTS 3		  /* rows of text one line may take */
@@ -103,14 +104,16 @@ static bool around;
 static SDL_Rect whole_stage;
 static SDL_Point hub;
 static int record_side, rim; /* from its middle to the level line */
-#define RING 2.3f			 /* times `rim` */
+#define RING 9.0f			 /* times `rim` */
 static float turned;		 /* the record, by now */
-#define SMALLER 0.20f		 /* the others are, beside the one that is level */
-#define FADES_FROM 0.26f	 /* of the height, from the level one; and there they are gone */
-#define FADES_TO 0.60f
+#define SMALLER 0.18f		 /* the others are, beside the one that is level */
+#define FADES_FROM 0.40f	 /* of the height, from the level one; and there they are gone */
+#define FADES_TO 0.80f
+#define BRIGHTER 1.35f	  /* they are fewer than in the list of lines, and each is to be read */
+#define RECORD_LIGHT 0.5f /* it has a picture on it, and the words come first */
 
 static TTF_Font* text_font(void) {
-	TTF_Font* face = Text_size(DP(TEXT_DP));
+	TTF_Font* face = Text_size(DP(around ? AROUND_DP : TEXT_DP));
 	return face ? face : font.large;
 }
 
@@ -225,7 +228,7 @@ static int height_of(int item) {
 }
 
 static int gap_after(int item) {
-	return height_of(item) > 0 ? DP(10) : 0;
+	return height_of(item) > 0 ? DP(around ? 6 : 10) : 0;
 }
 
 /* A text in its rows as one picture; `widths` of them */
@@ -569,14 +572,15 @@ static void list_dots(const Row* row, int y) {
 static bool slant_of(const Row* row) {
 	const float aside = row->y + (float)height_of(row->item) * 0.5f - (float)anchor(), high = (float)whole_stage.h;
 	const float away = fminf(1.0f, fabsf(aside) / ((float)part_height() * 1.8f));
-	slant.angle = aside / ((float)rim * RING);
+	/* as much nearer as they are smaller, so that two rows of text have room above and below two others */
+	slant.angle = (aside - copysignf((float)height_of(row->item) * 0.5f * SMALLER * smooth(away), aside)) / ((float)rim * RING);
 	slant.scale = 1.0f - SMALLER * smooth(away);
-	slant.light = 1.0f - smooth((fabsf(aside) / high - FADES_FROM) / (FADES_TO - FADES_FROM));
+	slant.light = (1.0f - smooth((fabsf(aside) / high - FADES_FROM) / (FADES_TO - FADES_FROM))) * (1.0f + (BRIGHTER - 1.0f) * smooth(away));
 	return slant.light > 0.0f;
 }
 
 static void list_around(void) {
-	(void)Sleeve_listRecord(hub, record_side, turned, strength);
+	(void)Sleeve_listRecord(hub, record_side, turned, strength * RECORD_LIGHT);
 	Gpu_fadeBegin();
 	for (int i = 0; i < ROWS; i++) {
 		const Row* row = &rows[i];
@@ -588,7 +592,7 @@ static void list_around(void) {
 		else if (row->text)
 			list_line(row, y);
 	}
-	Gpu_fadeEnd(whole_stage.y, DP(18), whole_stage.y + whole_stage.h, DP(22), false);
+	Gpu_fadeEnd(whole_stage.y, DP(10), whole_stage.y + whole_stage.h, DP(12), false);
 }
 
 static void list_sprites(void) {
@@ -628,11 +632,11 @@ void LyricsStage_place(SDL_Rect area, LyricsLook look) {
 	const bool was = around;
 	around = look == LYRICS_AROUND && Gpu_can(GPU_TURNS);
 	whole_stage = (SDL_Rect){0, area.y, area.x * 2 + area.w, area.h};
-	if (around) { /* a good part of the record, and most of the width for the words */
-		const int by_height = area.h * 52 / 100, by_width = area.w * 24 / 100, radius = by_height < by_width ? by_height : by_width;
+	if (around) { /* half of the record, for the words are what is read */
+		const int by_height = area.h * 46 / 100, by_width = area.w * 20 / 100, radius = by_height < by_width ? by_height : by_width;
 		record_side = radius * 2;
 		rim = radius + DP(9);
-		hub = (SDL_Point){radius * 30 / 100, area.y + area.h / 2};
+		hub = (SDL_Point){radius * 5 / 100, area.y + area.h / 2};
 		area.w = area.x + area.w - (hub.x + rim);
 		area.x = hub.x + rim;
 	}
