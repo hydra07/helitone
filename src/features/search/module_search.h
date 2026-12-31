@@ -5,11 +5,13 @@
 
 #include "page.h"
 
-/* Songs by name: the words are typed once, and L1/R1 change between those on the card and those from
- * the net. The latter is one list: songs as they were published come first, then what else there is
- * to hear, such as other versions, concerts and long mixes. */
+/* Songs by name: the words are typed once, and L1/R1 change between those on the card, those from the net
+ * and those of SoundCloud, which is asked when somebody goes there, or when the other one does not answer.
+ * From the net is one list: songs as they were published come first, then what else there is to hear, such
+ * as other versions, concerts and long mixes. */
 typedef enum { SEARCH_CARD,
 			   SEARCH_ONLINE,
+			   SEARCH_CLOUD,
 			   SEARCH_GROUPS } SearchGroup;
 
 /* `first`: what is shown first, of what was found. Returns when it was left: PAGE_BACK to

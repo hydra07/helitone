@@ -41,7 +41,7 @@ static void show_row(void* unused, int i, UIMediaRow* row) {
 	about[0] = '\0';
 	if (OnlineSong_id(path, id)) {
 		OnlineSong_names(path, name, sizeof(name), about, sizeof(about));
-		Online_picture(id, file, sizeof(file), url, sizeof(url));
+		Online_picture(path, file, sizeof(file), url, sizeof(url));
 		row->picture = Thumbs_look(file, url, size, radius);
 	} else {
 		const CoverInfo* cover = Covers_look(path, size, radius);

@@ -112,5 +112,5 @@ Free for everything but business: [PolyForm Noncommercial 1.0.0](LICENSE.md). Se
 the author, all rights reserved: a version of your own needs its own. What comes from others keeps its licence: [NOTICE.txt](NOTICE.txt).
 
 <p align="center">
-  <sub><a href="CHANGES.md">What is new</a> · <a href="BUILDING.md">Build it yourself</a> · <a href="CONTRIBUTING.md">Send a change</a> · Not made by or connected with TrimUI, Anbernic, NX Redux, NextUI or Apple · Music in the demo: omfgdude, CC0</sub>
+  <sub><a href="CHANGES.md">What is new</a> · <a href="BUILDING.md">Build it yourself</a> · <a href="CONTRIBUTING.md">Send a change</a> · Not made by or connected with TrimUI, Anbernic, NX Redux, NextUI, Apple or SoundCloud · Music in the demo: omfgdude, CC0</sub>
 </p>

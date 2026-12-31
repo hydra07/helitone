@@ -15,6 +15,7 @@
 #include "page.h"
 #include "goes_with.h"
 #include "news.h"
+#include "online_song.h"
 #include "save_song.h"
 #include "yt_dlp.h"
 #include "nxui/app/ui_language.h"
@@ -223,7 +224,7 @@ static bool fetch_song(const char* id, const char* path, const char* template_pa
 	const SaveSong job = {.id = id, .path = path, .percent = &fetched_percent, .should_stop = &download_cancel_current};
 	if (SaveSong_run(&job))
 		return true;
-	if (__atomic_load_n(&download_cancel_current, __ATOMIC_ACQUIRE) || !State_isOnline())
+	if (OnlineSong_cloud(id) || __atomic_load_n(&download_cancel_current, __ATOMIC_ACQUIRE) || !State_isOnline())
 		return false;
 	__atomic_store_n(&fetched_percent, 0, __ATOMIC_RELAXED);
 	char cmd[2048], line[512];
@@ -370,8 +371,8 @@ void Downloader_cleanup(void) {
 	__atomic_store_n(&download_cancel_current, true, __ATOMIC_RELEASE);
 	save_queue();
 }
-bool Downloader_isAvailable(void) {
-	return YTDLP_isAvailable();
+bool Downloader_canKeep(const char* id) {
+	return OnlineSong_cloud(id) || YTDLP_isAvailable();
 }
 bool Downloader_isRunning(void) {
 	return __atomic_load_n(&download_running, __ATOMIC_ACQUIRE);

@@ -217,7 +217,7 @@ static void library_covers(Covers4* c) {
 		char id[ONLINE_SONG_ID], file[96], url[96];
 		if (!OnlineSong_id(recent[i].path, id))
 			continue;
-		Online_picture(id, file, sizeof(file), url, sizeof(url));
+		Online_picture(recent[i].path, file, sizeof(file), url, sizeof(url));
 		add_cover(c, Thumbs_look(file, url, c->side, radius));
 		c->waits = c->waits || !Covers_known(file, c->side, radius);
 	}
@@ -495,7 +495,7 @@ static void look_ahead(void) {
 		if (OnlineSong_id(tracks[i].path, id)) {
 			OnlineSong_names(tracks[i].path, next.songs[i].name, sizeof(next.songs[i].name), next.songs[i].by, sizeof(next.songs[i].by));
 			next.songs[i].alone = !next.songs[i].by[0];
-			Online_picture(id, file, sizeof(file), url, sizeof(url));
+			Online_picture(tracks[i].path, file, sizeof(file), url, sizeof(url));
 			cover = Thumbs_look(file, url, side, radius);
 		} else {
 			const CoverInfo* info = Covers_look(tracks[i].path, side, radius);

@@ -144,6 +144,19 @@ static Job* begin_asking(const char* last) {
 	return Job_start(ask_all, q, drop_question);
 }
 
+/* One of SoundCloud has its picture in its path. */
+static bool as_it_was(const Question* q, const char* id, char* path, size_t size) {
+	char other[ONLINE_SONG_ID];
+	if (OnlineSong_cloud(id))
+		for (int i = 0; i < q->count; i++)
+			for (int k = 0; q->answers[i] && k < q->answers[i]->count; k++)
+				if (OnlineSong_id(q->answers[i]->items[k].path, other) && strcmp(id, other) == 0) {
+					snprintf(path, size, "%s", q->answers[i]->items[k].path);
+					return true;
+				}
+	return false;
+}
+
 static int choose(Question* q, const QueueSong* before, int before_count, QueueSong* songs, int most) {
 	static NextSong known[NEXT_KNOWN];
 	static char names[NEXT_KNOWN][2][260]; /* too large for this thread's stack */
@@ -182,7 +195,7 @@ static int choose(Question* q, const QueueSong* before, int before_count, QueueS
 	int taken = 0;
 	for (int i = 0; i < count; i++) {
 		OnlineItem item = {.seconds = out[i]->seconds};
-		if (!OnlineSong_path(item.path, sizeof(item.path), out[i]->id, out[i]->name, out[i]->singer, true))
+		if (!as_it_was(q, out[i]->id, item.path, sizeof(item.path)) && !OnlineSong_path(item.path, sizeof(item.path), out[i]->id, out[i]->name, out[i]->singer, true))
 			continue;
 		snprintf(item.title, sizeof(item.title), "%s", out[i]->name);
 		Online_track(&item, &songs[taken++]);
