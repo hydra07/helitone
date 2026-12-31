@@ -124,11 +124,21 @@ Stations, podcasts and playlists from NX Redux's own music player are there from
 
 **How do I keep music on while I play?** Settings > Keep Playing in Games. It works for songs on your card and for radio.
 
-**Can I change it, or translate it?** Yes. The app's code is here, and [one command builds it](BUILDING.md). It is free on as many handhelds as you like, but please do not put up copies of it elsewhere.
+**Can I change it, or translate it?** Yes. The app's code is here, and [one command builds it](BUILDING.md). It is free on as many handhelds as you like. A version of your own is welcome too, under another name and with another icon ([licence](#licence)).
 </details>
+
+## Licence
+
+Helitone is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md): use it, change it and give it on for free, for anything but business. Selling it,
+or a handheld or a memory card with it on it, takes the author's consent.
+
+**The name "Helitone" and its icon are not part of that.** They stay with the author, all rights reserved. A version of your own needs another name and another
+icon, and may not look as if it came from here. To say that yours is made from Helitone is fine.
+
+What is of others in it or beside it keeps its own licence: [NOTICE.txt](NOTICE.txt).
 
 <br>
 
 <p align="center">
-  <sub><a href="CHANGES.md">What is new</a> · <a href="BUILDING.md">Build it yourself</a> · <a href="NOTICE.txt">Made with</a> · Not made by or connected with TrimUI, Anbernic, NX Redux, NextUI or Apple · Music in the demo: omfgdude, CC0</sub>
+  <sub><a href="CHANGES.md">What is new</a> · <a href="BUILDING.md">Build it yourself</a> · <a href="CONTRIBUTING.md">Send a change</a> · <a href="NOTICE.txt">Made with</a> · Not made by or connected with TrimUI, Anbernic, NX Redux, NextUI or Apple · Music in the demo: omfgdude, CC0</sub>
 </p>

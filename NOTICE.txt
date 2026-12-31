@@ -1,4 +1,8 @@
-Helitone, copyright (c) 2026 hydra07. It is free to use on as many devices of yours as you like.
+Required Notice: Helitone, copyright (c) 2026 hydra07 (https://github.com/hydra07/helitone)
+
+Helitone is under the PolyForm Noncommercial License 1.0.0: LICENSE.md, or https://polyformproject.org/licenses/noncommercial/1.0.0. The name "Helitone" and
+its icon are not a part of that: all rights in them are reserved. The libraries of its author that are compiled into it may be given on with it under the same
+terms; their source is not published.
 
 What is of others keeps its own licence, and nothing here takes away what that licence allows you: all of them are in the
 folders "licenses" and "airplay/licenses".
