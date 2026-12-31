@@ -125,7 +125,7 @@ static void now_plays(const char* artist, const char* title, bool both) {
 	const RadioWords now = words;
 	pthread_mutex_unlock(&words_lock);
 	if (strcmp(before.artist, now.artist) != 0 || strcmp(before.title, now.title) != 0)
-		NetCover_look(now.artist, now.title);
+		NetCover_look(now.artist, now.title, 0);
 }
 
 static void set_kbps(int kbps) {

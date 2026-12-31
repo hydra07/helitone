@@ -1121,7 +1121,7 @@ static void look_for_more(bool cover_known, bool song_changed) {
 		if (NetCover_filmOf(playing.uri, youtube_id))
 			NetCover_lookFilm(youtube_id);
 		else if (artist[0] || title[0])
-			NetCover_look(artist, title);
+			NetCover_look(artist, title, playing.duration_ms / 1000);
 	}
 }
 

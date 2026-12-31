@@ -16,12 +16,14 @@
 
 typedef struct {
 	char artist[256], title[256];
+	int seconds;
 	SDL_Surface* picture; /* what came of it */
 } Search;
 
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static Job* job;							 /* the search that goes on */
 static char artist_now[256], title_now[256]; /* what the picture is of, or the search */
+static int seconds_now;
 static SDL_Surface* picture;
 static bool changed, is_dark, waits; /* for the light */
 
@@ -43,19 +45,31 @@ static SDL_Surface* fetch(const char* url, const char* path, volatile bool* stop
 
 static void search(void* data, volatile bool* stop) {
 	Search* s = data;
-	char path[200], both[520], url[512];
+	const bool film = strncmp(s->title, FILM, strlen(FILM)) == 0;
+	char path[200], old[200], both[520], url[512];
 	snprintf(both, sizeof(both), "%s_%s", s->artist, s->title);
-	snprintf(path, sizeof(path), NET_COVERS_FOLDER "/%08x.jpg", Small_hash(both));
+	snprintf(old, sizeof(old), NET_COVERS_FOLDER "/%08x.jpg", Small_hash(both));
+	if (film)
+		memcpy(path, old, sizeof(path));
+	else
+		snprintf(path, sizeof(path), NET_COVERS_FOLDER "/song-%08x.jpg", Small_hash(both));
 	s->picture = open_picture(path);
 	if (s->picture || *stop)
 		return;
 	Folder_make(NET_COVERS_FOLDER);
-	const bool film = strncmp(s->title, FILM, strlen(FILM)) == 0;
 	/* of a film the largest there is, down to one that all of them have */
 	for (int i = 0; film && !s->picture && !*stop && Yt_pictureAt(s->title + strlen(FILM), YT_PICTURE_HUGE, i, url, sizeof(url)); i++)
 		s->picture = fetch(url, path, stop);
-	if (!film && CoverSearch_find(s->artist, s->title, url, sizeof(url), stop) && !*stop)
+	if (film || *stop)
+		return;
+	const CoverFound found = CoverSearch_of(&(SongIs){.artist = s->artist, .title = s->title, .seconds = s->seconds}, url, sizeof(url), stop);
+	if (found == COVER_FOUND && !*stop)
 		s->picture = fetch(url, path, stop);
+	/* Up to 0.9.1 the first picture that came was kept, now and then of another song. It stays until somebody knows better. */
+	if (s->picture || found == COVER_NONE)
+		(void)unlink(old);
+	else if (!*stop)
+		s->picture = open_picture(old);
 }
 
 static void drop(void* data) {
@@ -72,6 +86,7 @@ static void begin(void) {
 		return;
 	snprintf(s->artist, sizeof(s->artist), "%s", artist_now);
 	snprintf(s->title, sizeof(s->title), "%s", title_now);
+	s->seconds = seconds_now;
 	job = Job_start(search, s, drop);
 }
 
@@ -95,7 +110,7 @@ static void collect(void) {
 
 // ------------------------------------------------------------------ for all
 
-void NetCover_look(const char* artist, const char* title) {
+void NetCover_look(const char* artist, const char* title, int seconds) {
 	if (!artist[0] && !title[0])
 		return;
 	pthread_mutex_lock(&lock);
@@ -103,6 +118,7 @@ void NetCover_look(const char* artist, const char* title) {
 		Job_leave(&job);
 		snprintf(artist_now, sizeof(artist_now), "%s", artist);
 		snprintf(title_now, sizeof(title_now), "%s", title);
+		seconds_now = seconds;
 		begin();
 	}
 	pthread_mutex_unlock(&lock);
@@ -111,7 +127,7 @@ void NetCover_look(const char* artist, const char* title) {
 void NetCover_lookFilm(const char* id) {
 	char title[40];
 	snprintf(title, sizeof(title), FILM "%s", id);
-	NetCover_look("", title);
+	NetCover_look("", title, 0);
 }
 
 void NetCover_drop(void) {

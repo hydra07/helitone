@@ -1,5 +1,10 @@
 # What is new in Helitone
 
+## 0.9.2
+
+- Covers from the net are of the song that plays, and never of another one that is only called something like it. Songs from Taiwan, Hong Kong, China, Japan and Vietnam find
+  theirs more often. Wrong ones that were kept go by themselves.
+
 ## 0.9.1
 
 Still a beta. An early state of this version was gone through page by page on a TrimUI Brick. What came after that (the new look, the updates, NextUI, Anbernic) has
