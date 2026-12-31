@@ -522,12 +522,19 @@ static void paint_around(const char* previous, const char* next) {
 	}
 }
 
-static void list_around(float strength) {
+static PlayerButton last_skip; /* for the way the record turns */
+static uint32_t last_skip_at;
+static UIMotionTween skipping; /* from 0 to 1: that button was pressed */
+
+static void list_around(float strength, uint32_t now) {
+	const float push = sinf(UIMotion_value(&skipping, now) * 3.14159f);
 	for (int i = 0; i < 2; i++) {
 		SDL_Surface* s = around[i].surface;
+		const float mine = last_skip == (i ? PLAYER_BUTTON_NEXT : PLAYER_BUTTON_PREVIOUS) ? push : 0.0f;
+		const int aside = (int)lroundf(mine * (float)DP(4)); /* the way it goes */
 		if (s)
-			UISprites_add(s, NULL, (SDL_Rect){i ? place.right - s->w : place.left, place.row[LYRICS_VIEW] - s->h / 2, s->w, s->h},
-						  strength * 0.85f, NULL);
+			UISprites_add(s, NULL, (SDL_Rect){(i ? place.right - s->w : place.left) + (i ? aside : -aside), place.row[LYRICS_VIEW] - s->h / 2, s->w, s->h},
+						  strength * (0.85f + 0.15f * mine), NULL);
 	}
 }
 
@@ -703,9 +710,7 @@ static uint32_t hud_since, notice_since;
 static char notice_text[96];
 static uint32_t notice_ms;
 static bool page_open;
-static int browsed = -1;	   /* line of the lyrics */
-static PlayerButton last_skip; /* for the way the record turns */
-static uint32_t last_skip_at;
+static int browsed = -1; /* line of the lyrics */
 
 void PlayerUI_pressed(PlayerButton button) {
 	const uint32_t now = UIMotion_now();
@@ -714,14 +719,14 @@ void PlayerUI_pressed(PlayerButton button) {
 		UIMotion_retargetLocal(&grip, 1.0f, now, UI_MOTION_FAST_MS, UI_EASE_OUT_CUBIC);
 	} else if (button != PLAYER_BUTTON_NONE) {
 		/* what it leads to, which is known before it has happened */
-		hud_glyph = button == PLAYER_BUTTON_PREVIOUS ? UI_GLYPH_PREVIOUS : button == PLAYER_BUTTON_NEXT ? UI_GLYPH_NEXT
-																										: state_glyph();
+		hud_glyph = state_glyph();
 		hud_button = button;
 		hud_since = now;
-		if (button != PLAYER_BUTTON_PLAY) {
-			last_skip = button;
-			last_skip_at = now;
-		}
+	} else if (button != PLAYER_BUTTON_NONE) { /* the names at the foot answer, and then the song's own comes from that side */
+		hud_button = PLAYER_BUTTON_NONE;
+		last_skip = button;
+		last_skip_at = now;
+		UIMotion_startLocal(&skipping, 0.0f, 1.0f, now, UI_MOTION_BASE_MS, UI_EASE_OUT_CUBIC);
 	}
 }
 
@@ -776,7 +781,7 @@ static bool list_hud(SDL_Rect over, uint32_t now) {
 	const uint32_t age = now - hud_since;
 	if (hud_button == PLAYER_BUTTON_NONE)
 		return false;
-	if (age >= HUD_MS || over.w <= 0) {
+	if (age >= HUD_MS || over.w <= 0 || view.to > 0.5f) { /* the small cover beside the words would be gone under it */
 		hud_button = PLAYER_BUTTON_NONE;
 		return false;
 	}
@@ -932,7 +937,7 @@ static void list_page(void) {
 	SDL_Rect cover = UICoverFlight_between(place.cover[COVER_VIEW], place.cover[LYRICS_VIEW], v);
 	cover = UICoverFlight_between(flight_from, cover, UIMotion_value(&flight, now));
 	if (arrive_beside && !UIHost_reducedMotion()) /* the push that brings the other song in */
-		cover.x -= (int)lroundf((float)(arrive_from * DP(7)) * sinf(UIMotion_value(&arrive, now) * 3.14159f));
+		cover.x -= (int)lroundf((float)(arrive_from * DP(4)) * sinf(UIMotion_value(&arrive, now) * 3.14159f));
 	cover_at = cover;
 	bool more = false;
 	if (has_cover) {
@@ -945,12 +950,12 @@ static void list_page(void) {
 	const float beside = (1.0f - share(v, 0.0f, 0.4f)) * fmaxf(0.0f, UIMotion_value(&arrive, now) * 2.0f - 1.0f);
 	if (about_text.surface && about_height > 0)
 		UISprites_add(about_text.surface, &(SDL_Rect){0, 0, about_at.w, about_height}, about_at, beside, NULL);
-	list_around(in * UIMotion_value(&arrive, now));
+	list_around(in * UIMotion_value(&arrive, now), now);
 	UISprites_add(top_strip.surface, NULL, (SDL_Rect){0, 0, place.page.w, place.top}, in, NULL);
 	if (timer_badge.surface)
 		UISprites_add(timer_badge.surface, NULL, (SDL_Rect){timer_right - timer_badge.surface->w, (UIApp_headerHeight() - timer_badge.surface->h) / 2, timer_badge.surface->w, timer_badge.surface->h}, in, NULL);
 	if (more || UIMotion_isActive(&view, now) || UIMotion_isActive(&enter, now) || UIMotion_isActive(&arrive, now) ||
-		UIMotion_isActive(&flight, now))
+		UIMotion_isActive(&flight, now) || UIMotion_isActive(&skipping, now))
 		UISprites_again();
 }
 
