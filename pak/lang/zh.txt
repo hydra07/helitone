@@ -835,6 +835,8 @@ yt-dlp could not be updated
 # songs from the net
 Online
 	在线
+More by This Singer
+	这位歌手的其他歌曲
 Up Next
 	接下来播放
 UP NEXT

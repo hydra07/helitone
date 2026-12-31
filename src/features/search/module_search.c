@@ -53,6 +53,7 @@ static struct {
 	int *card, card_count;
 	Net online, cloud;
 	bool card_known, dirty;
+	bool for_player, chosen; /* SearchModule_runFor, and one was */
 	StatusSign show_setting;
 	char toast[128];
 	uint32_t toast_since;
@@ -325,6 +326,16 @@ static void render(SDL_Surface* screen) {
 static PageEnd play(SDL_Surface* screen, const char* card_song, const OnlineItem* item) {
 	const UIAppTabs before = UIApp_headerTabs();
 	PageEnd reason;
+	if (at.for_player) {
+		if (!card_song)
+			Online_played(item);
+		at.chosen = card_song ? LocalPlay_song(card_song) : LocalPlay_online(item->path, 0);
+		const char* why = LocalPlay_takeFailure();
+		if (why && !at.chosen)
+			say(why);
+		at.dirty = true;
+		return PAGE_BACK;
+	}
 	if (card_song) {
 		reason = LocalPlay_song(card_song) ? SongPage_run(screen) : PAGE_BACK;
 		FolderPage_show(card_song); /* the library is where the song is then */
@@ -348,7 +359,7 @@ static void go_to(SearchGroup group) {
 	at.dirty = true;
 }
 
-static PageEnd run(SDL_Surface* screen, SearchGroup first) {
+static PageEnd run(SDL_Surface* screen, SearchGroup first, const char* words) {
 	bool chosen = false; /* the group: by hand, or by what was found */
 	SongSearch_begin(MUSIC);
 	(void)Downloader_init();
@@ -358,13 +369,13 @@ static PageEnd run(SDL_Surface* screen, SearchGroup first) {
 	OnlineItem song;
 	bool card;
 	free(at.words); /* those of the last time are offered, and need not be deleted */
-	at.words = NULL;
-	const Typed typed = ask_words(screen, &song, &card);
+	at.words = words ? strdup(words) : NULL;
+	const Typed typed = words ? TYPED_WORDS : ask_words(screen, &song, &card);
 	if (typed != TYPED_WORDS)
 		return typed == TYPED_SONG ? play(screen, card ? song.path : NULL, &song) : PAGE_BACK;
 	go_to(first);
 
-	while (1) {
+	while (!at.chosen) {
 		Keys_poll();
 		const OnlineItem* item = online_item();
 		MenuItem items[8];
@@ -446,15 +457,33 @@ static PageEnd run(SDL_Surface* screen, SearchGroup first) {
 		}
 		Page_wait();
 	}
+	return PAGE_BACK;
 }
 
-PageEnd SearchModule_run(SDL_Surface* screen, SearchGroup first) {
+static PageEnd run_tabs(SDL_Surface* screen, SearchGroup first, const char* words) {
 	const UIAppTabs before = UIApp_headerTabs();
 	UIApp_clearHeaderTabs();
-	const PageEnd reason = run(screen, first);
+	const PageEnd reason = run(screen, first, words);
 	forget_answers();
 	free(at.card);
 	at.card = NULL;
 	UIApp_setHeaderTabs(before.labels, before.count, before.active);
+	return reason;
+}
+
+PageEnd SearchModule_run(SDL_Surface* screen, SearchGroup first) {
+	return run_tabs(screen, first, NULL);
+}
+
+/* The page that led to the player may be this one as well: it is there again as it was. */
+PageEnd SearchModule_runFor(SDL_Surface* screen, SearchGroup first, const char* words) {
+	const typeof(at) before = at;
+	memset(&at, 0, sizeof(at));
+	at.for_player = true;
+	const PageEnd reason = run_tabs(screen, first, words);
+	free(at.words);
+	at = before;
+	at.card_known = false; /* the list its numbers are from may be another one now */
+	at.dirty = true;
 	return reason;
 }

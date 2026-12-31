@@ -10,6 +10,7 @@
 - Going far back in something that lasts hours does not hold it up any more.
 - Fewer pages between you and a song. X on the first page looks for one, and what is offered while you type are songs themselves: choose one and it plays.
 - A few letters will do. Words written together, first letters alone or a wrong letter are understood, and songs you have heard before come first.
+- More by This Singer, in the menu of a song that plays.
 
 ## 0.9.1
 
