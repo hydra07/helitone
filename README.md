@@ -46,7 +46,7 @@
 
 3. Put your songs into the folder `Music`, and open **Tools > Helitone**.
 
-> **It is a beta.** An early state of this version ran on a TrimUI Brick with NX Redux. Everything since then, NextUI and the other handhelds have been tried on a computer only.
+> **It is a beta.** This version was tried on a TrimUI Brick with NX Redux. NextUI and the other handhelds have been tried on a computer only.
 > [Tell me](https://github.com/hydra07/helitone/issues) how it goes on yours.
 
 <details>
