@@ -23,6 +23,8 @@
 #include "nxui/app/ui_typing.h"
 #include "playback/playback_service.h"
 
+#define THROUGH_MOST 8 /* folders in folders that are gone through at once */
+
 enum { MENU_NEXT = 1,
 	   MENU_RENAME,
 	   MENU_DELETE,
@@ -122,6 +124,32 @@ static void open_folder(const char* path) {
 	at.list.selected = !is_top() && row_count() > 1;
 	put_cursor_on(at.focus);
 	at.dirty = true;
+}
+
+static bool has_one_folder(const Folder* folder) {
+	return folder->count == 1 && folder->folders == 1;
+}
+
+/* Down to where there is something to choose: a folder that has nothing but another one is no page of its own. */
+static void enter_folder(const char* path) {
+	char below[512];
+	open_folder(path);
+	for (int i = 0; i < THROUGH_MOST && !is_top() && has_one_folder(&at.folder); i++) {
+		if (snprintf(below, sizeof(below), "%s/%s", at.path, at.folder.entries[0].name) >= (int)sizeof(below))
+			break;
+		open_folder(below);
+	}
+}
+
+/* B: back over those. The row "Folder above" is one step only, so that they can be seen, and renamed. */
+static void leave_folder(void) {
+	char above[512];
+	Folder_above(at.path, above, sizeof(above));
+	open_folder(above);
+	for (int i = 0; i < THROUGH_MOST && !is_top() && has_one_folder(&at.folder); i++) {
+		Folder_above(at.path, above, sizeof(above));
+		open_folder(above);
+	}
 }
 
 static void open_wanted(void) {
@@ -325,7 +353,7 @@ static PageEnd activate(SDL_Surface* screen, int row) {
 	if (kind_of(row) == ROW_ABOVE)
 		Folder_above(at.path, path, sizeof(path));
 	if (kind_of(row) == ROW_ABOVE || (entry && entry->is_folder)) {
-		open_folder(path);
+		entry ? enter_folder(path) : open_folder(path);
 		return PAGE_BACK;
 	}
 	return LocalPlay_folder(at.path, entry ? path : NULL) ? see_song(screen) : PAGE_BACK;
@@ -377,9 +405,7 @@ PageEnd FolderPage_run(SDL_Surface* screen) {
 		if (action.type == ROWLIST_BACK && is_top())
 			break;
 		if (action.type == ROWLIST_BACK) {
-			char above[512];
-			Folder_above(at.path, above, sizeof(above));
-			open_folder(above);
+			leave_folder();
 		} else if (action.type == ROWLIST_ACTIVATED) {
 			after = activate(screen, action.index);
 		} else if (action.type == ROWLIST_BUTTON && action.btn == KEYS_A) { /* there is nothing yet */
