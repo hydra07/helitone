@@ -32,6 +32,8 @@ bool Sleeve_hasArtwork(void);
 /* Its sprites, with the sleeve at `place` of any size between the two; `record` is how
  * much of the record may show, 0..1. True: it looks different in the next frame. */
 bool Sleeve_list(SDL_Rect place, float record, float strength);
+/* Its record alone, whole and as large as one likes, turned by so much. False: there is none, or the GPU cannot turn it. */
+bool Sleeve_listRecord(SDL_Point middle, int side, float angle, float strength);
 void Sleeve_release(void);
 
 #endif

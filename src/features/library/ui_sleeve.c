@@ -268,15 +268,20 @@ static void paint_strip(int shows, int showed, float angle, bool turning) {
 	strip_shows.turning = turning;
 }
 
+/* The shadow a record lies on */
+static void make_under(int size) {
+	if (!under && (under = UISprites_beginPicture(size + DP(9), size + DP(9)))) {
+		UIDisc_drawShadow(under, under->w / 2, under->h / 2, size, 70);
+		UISprites_endPicture(under);
+	}
+}
+
 /* The same as sprites: each picture goes up to the GPU once, and a turn is four corners. `sleeve`: where that is on the page now,
  * `k` how much smaller than it was made. */
 static void list_record(SDL_Surface* record, int shows, float angle, SDL_Rect sleeve, float k, float strength) {
 	if (!record || shows <= 0)
 		return;
-	if (!under && (under = UISprites_beginPicture(record->w + DP(9), record->w + DP(9)))) {
-		UIDisc_drawShadow(under, under->w / 2, under->h / 2, record->w, 70);
-		UISprites_endPicture(under);
-	}
+	make_under(record->w);
 	const float right = (float)(sleeve.x + sleeve.w), cx = right + ((float)shows - (float)record->w * 0.5f) * k, cy = (float)sleeve.y + (float)(current_side / 2) * k;
 	const SDL_Rect seen = {(int)lroundf(right - (float)corner() * k), sleeve.y, (int)lroundf((float)(corner() + shows + DP(5)) * k), (int)lroundf((float)(current_side + DP(6)) * k)};
 	SDL_Surface* const layers[] = {under, record, sheen};
@@ -318,6 +323,25 @@ bool Sleeve_set(SDL_Surface* artwork, const char* id, bool keep, bool record, bo
 		UIMotion_snap(&playing_out, target);
 	UIMotion_retargetLocal(&playing_out, target, now, UI_MOTION_SLOW_MS, UI_EASE_OUT_CUBIC);
 	return current.sleeve && current_side == side && (some || keep);
+}
+
+static void list_whole(SDL_Surface* picture, SDL_Point middle, float size, float angle, float strength) {
+	const SDL_FRect at = {(float)middle.x - size * 0.5f, (float)middle.y - size * 0.5f, size, size};
+	if (picture && strength > 0.0f)
+		(void)Gpu_addTurnedPart(Gpu_texture(picture), NULL, &at, angle, (Uint8)(255.0f * fminf(1.0f, strength) + 0.5f), NULL);
+}
+
+bool Sleeve_listRecord(SDL_Point middle, int side, float angle, float strength) {
+	if (!current.record || !Gpu_can(GPU_TURNS))
+		return false;
+	const float t = change_cover && previous.record ? change_progress(UIMotion_now()) : 1.0f, k = (float)side / (float)current.record->w;
+	make_under(current.record->w);
+	list_whole(under, middle, under ? (float)under->w * k : 0.0f, 0.0f, strength);
+	if (t < 1.0f)
+		list_whole(previous.record, middle, (float)side, angle, strength);
+	list_whole(current.record, middle, (float)side, angle, strength * t);
+	list_whole(sheen, middle, sheen ? (float)sheen->w * k : 0.0f, 0.0f, strength); /* the light stays where it is */
+	return true;
 }
 
 bool Sleeve_list(SDL_Rect place, float record, float strength) {

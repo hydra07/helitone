@@ -24,7 +24,7 @@ static const UIKeyHelp music_help[] = {
 	{"LEFT|RIGHT", "10 s back or on, held for more"},
 	{"UP|DOWN", "Other song, or line of lyrics"},
 	{"R2|F2", "Cover or lyrics"},
-	{"L2|F1", "Another shape of the timeline"},
+	{"L2|F1", "Another shape of the timeline, or of the lyrics"},
 	{"X", "Shuffle"},
 	{"Y", "Repeat"},
 	SCREEN_OFF_HELP,

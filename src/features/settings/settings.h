@@ -8,6 +8,7 @@
 typedef enum {
 	SET_SCREEN_OFF,	  /* seconds without a button while music plays; 0: never */
 	SET_WORDS,		  /* the player shows the words and not the cover, from song to song */
+	SET_WORDS_LOOK,	  /* a LyricsLook (ui_lyrics.h) */
 	SET_BASS_FILTER,  /* Hz: what is below is taken out for the speaker; 0: nothing */
 	SET_LIMITER,	  /* 0..3: how early loud peaks are softened */
 	SET_SOURCE_RATE,  /* the device plays each song at its own rate, if it can */

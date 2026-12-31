@@ -259,6 +259,9 @@ static bool take_buttons(void) {
 		skip(Keys_wentDown(KEYS_R1));
 	} else if (Keys_wentDown(KEYS_X | KEYS_Y)) {
 		change_mode(Keys_wentDown(KEYS_X));
+	} else if (Keys_wentDown(KEYS_L2 | KEYS_FN1) && Settings_get(SET_WORDS) && Gpu_can(GPU_TURNS)) { /* another shape: of what is on the page */
+		Settings_step(SET_WORDS_LOOK, 1);
+		PlayerUI_showNotice(Settings_label(SET_WORDS_LOOK));
 	} else if (Keys_wentDown(KEYS_L2 | KEYS_FN1)) {
 		PlayerUI_nextVisualizer();
 	} else if (Keys_wentDown(KEYS_R2 | KEYS_FN2)) { /* the cover or the words: the next songs keep to it */
