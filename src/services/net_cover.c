@@ -9,6 +9,7 @@
 #include "nxapi/cover_search.h"
 #include "nxapi/youtube_choices.h"
 #include "nxnet/job.h"
+#include "online_song.h"
 #include "nxui/app/ui_cover.h"
 
 #define SIDE 512		/* larger than it is ever shown */
@@ -184,6 +185,6 @@ bool NetCover_filmOf(const char* path, char id[12]) {
 		length++;
 	if (length != 11 || open[12] != ']')
 		return false;
-	snprintf(id, 12, "%s", open + 1);
-	return true;
+	snprintf(id, 12, "%.11s", open + 1);
+	return !OnlineSong_cloud(id);
 }

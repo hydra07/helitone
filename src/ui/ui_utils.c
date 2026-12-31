@@ -9,7 +9,7 @@
 #include "name_cover.h"
 #include "online_song.h"
 #include "thumbs.h"
-#include "nxapi/youtube.h"
+#include "online.h"
 #include "radio.h"
 #include "station_lists.h"
 #include "nxav/cue_sheet.h"
@@ -142,9 +142,9 @@ TrackArtwork begin_track_artwork(SDL_Surface* screen, const PlaybackSnapshot* pl
 	char id[ONLINE_SONG_ID], file[96], url[96];
 	const bool online = OnlineSong_id(playback->uri, id);
 	if (online) { /* in memory only, like the song */
-		snprintf(file, sizeof(file), APP_TMP "/%s-cover.jpg", id);
-		Yt_picture(id, true, url, sizeof(url));
-		Thumbs_want(file, url);
+		Online_cover(playback->uri, file, sizeof(file), url, sizeof(url));
+		if (url[0])
+			Thumbs_want(file, url);
 		path = file;
 	}
 	if (path[0] == '/') {

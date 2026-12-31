@@ -66,7 +66,7 @@ static void queue_row(void* unused, int i, UIMediaRow* row) {
 	char file[96], url[96];
 	const DownloaderItem* item = &queue[i];
 	(void)unused;
-	Online_picture(item->video_id, file, sizeof(file), url, sizeof(url));
+	Online_pictureOf(item->video_id, file, sizeof(file), url, sizeof(url));
 	row->title = item->title;
 	row->pictures = true;
 	row->picture = Thumbs_look(file, url, UIApp_mediaPictureSide(), UI_RADIUS_THUMB);

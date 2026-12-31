@@ -3,7 +3,7 @@
 
 #include <stdbool.h>
 
-/* What YouTube has under `id` onto the card: the same file as it is played from the net, with one table of its
+/* What YouTube or SoundCloud has under `id` onto the card: the same file as it is played from the net, with one table of its
  * frames, its name, its singer and its picture. Of a song that was just played nothing is fetched but the
  * picture: it is in memory still. */
 typedef struct {

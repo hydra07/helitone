@@ -1,4 +1,5 @@
 #include "online.h"
+#include "cloud.h"
 #include "goes_with.h"
 
 #include <stdio.h>
@@ -15,6 +16,7 @@
 #include "nxui/app/ui_language.h"
 #include "nxav/song_file.h"
 #include "nxnet/net_file.h"
+#include "nxapi/soundcloud.h"
 #include "nxapi/youtube_choices.h"
 
 #define FOLDER APP_DATA
@@ -38,14 +40,16 @@ static NetFileFound find_sound(const char* path, char* url, size_t size, volatil
 	if (!OnlineSong_id(path, id))
 		return NET_FILE_GONE;
 	YtFilm* film = Yt_film(id, should_stop);
-	if (!film)
-		return NET_FILE_NO_ANSWER;
-	const YtStream* sound = Yt_sound(film);
+	const YtStream* sound = film ? Yt_sound(film) : NULL;
 	const bool fits = sound && strlen(sound->url) < size;
+	const NetFileFound found = fits ? NET_FILE_FOUND : film ? NET_FILE_GONE
+															: NET_FILE_NO_ANSWER;
 	if (fits)
 		strcpy(url, sound->url);
 	Yt_freeFilm(film);
-	return fits ? NET_FILE_FOUND : NET_FILE_GONE;
+	if (!fits && !*should_stop && Cloud_missed(id, found))
+		return NET_FILE_NO_ANSWER; /* it is asked for once more, and then it is looked for over there */
+	return found;
 }
 
 /* What a song is called in memory: one of a search and one of a list of what was played may be named differently. */
@@ -61,6 +65,7 @@ static FILE* open_song(const char* path) {
 		return NetFile_open(path);
 	if (!OnlineSong_is(path))
 		return NULL;
+	Cloud_know(path, 0);
 	if (OnlineSong_id(path, id) && Downloader_fileOf(id, file, sizeof(file))) {
 		FILE* there = fopen(file, "rb");
 		if (there)
@@ -90,8 +95,10 @@ size_t Online_memory(void) {
 
 void Online_init(void) {
 	Yt_setVisitorFile(VISITOR_FILE);
+	Cloud_init();
 	memory = memory_for_songs();
 	NetFile_init(find_sound, Player_givesUpWaiting, memory);
+	NetFile_setRows(Cloud_sound);
 	SongFile_setOpener(open_song);
 }
 
@@ -108,7 +115,13 @@ static void ask(void* data, volatile bool* stop) {
 	YtPage page = {0};
 	char id[ONLINE_SONG_ID];
 	int from_name = 0;
+	if (answer->what == ONLINE_CLOUD || (answer->what == ONLINE_LIKE_THIS && OnlineSong_id(answer->words, id) && OnlineSong_cloud(id))) {
+		Cloud_ask(answer, stop);
+		return;
+	}
 	switch (answer->what) {
+	case ONLINE_CLOUD:
+		break;
 	case ONLINE_SONGS:
 		answer->answered = Yt_songs(answer->words, &page, stop);
 		break;
@@ -185,9 +198,32 @@ OnlineAnswer* Online_answer(OnlineWhat what, const char* words, volatile bool* s
 	return answer;
 }
 
-void Online_picture(const char* id, char* file, size_t file_size, char* url, size_t url_size) {
-	snprintf(file, file_size, APP_TMP "/%s.jpg", id);
-	Yt_picture(id, false, url, url_size);
+static void picture_of(const char* path, bool large, char* file, size_t file_size, char* url, size_t url_size) {
+	char id[ONLINE_SONG_ID] = "", name[72];
+	(void)OnlineSong_id(path, id);
+	snprintf(file, file_size, APP_TMP "/%s%s.jpg", id, large ? "-cover" : "");
+	OnlineSong_picture(path, name, sizeof(name));
+	url[0] = '\0';
+	if (!OnlineSong_cloud(id))
+		Yt_picture(id, large, url, url_size);
+	else if (name[0])
+		Sc_picture(name, large, url, url_size);
+}
+
+void Online_picture(const char* path, char* file, size_t file_size, char* url, size_t url_size) {
+	picture_of(path, false, file, file_size, url, url_size);
+}
+
+void Online_cover(const char* path, char* file, size_t file_size, char* url, size_t url_size) {
+	picture_of(path, true, file, file_size, url, url_size);
+}
+
+void Online_pictureOf(const char* id, char* file, size_t file_size, char* url, size_t url_size) {
+	char path[512];
+	if (Cloud_pathOf(id, path, sizeof(path)) || OnlineSong_path(path, sizeof(path), id, "", "", true))
+		Online_picture(path, file, file_size, url, url_size);
+	else
+		file[0] = url[0] = '\0';
 }
 
 // ------------------------------------------------------------------ what comes next
@@ -197,6 +233,7 @@ OnlineReady Online_prepare(const char* path) {
 	NetFileState state;
 	if (!OnlineSong_id(path, id) || !name_of(id, name, sizeof(name)))
 		return ONLINE_GONE;
+	Cloud_know(path, 0);
 	if (Downloader_fileOf(id, NULL, 0))
 		return ONLINE_READY;
 	if (NetFile_look(name, &state) && (state.ready || state.gone))
@@ -215,15 +252,24 @@ OnlineReady Online_again(const char* path) {
 	return is;
 }
 
-int64_t Online_sizeOf(const char* path) {
-	char id[ONLINE_SONG_ID], name[64];
+int64_t Online_sizeOfId(const char* id) {
+	char name[64];
 	NetFileState state;
-	return OnlineSong_id(path, id) && name_of(id, name, sizeof(name)) && NetFile_look(name, &state) && state.size > 0 ? state.size : 0;
+	return name_of(id, name, sizeof(name)) && NetFile_look(name, &state) && state.size > 0 ? state.size : 0;
+}
+
+int64_t Online_sizeOf(const char* path) {
+	char id[ONLINE_SONG_ID];
+	return OnlineSong_id(path, id) ? Online_sizeOfId(id) : 0;
+}
+
+bool Online_pathOf(const char* id, char* path, size_t size) {
+	return Cloud_pathOf(id, path, size);
 }
 
 static bool is_in_memory(const char* id, char* name, size_t size) {
 	NetFileState state;
-	return name_of(id, name, size) && NetFile_look(name, &state) && state.size > 0 && state.here >= state.size;
+	return name_of(id, name, size) && NetFile_look(name, &state) && state.whole;
 }
 
 bool Online_isWhole(const char* path) {
@@ -236,7 +282,13 @@ FILE* Online_openWhole(const char* id) {
 	return is_in_memory(id, name, sizeof(name)) ? NetFile_open(name) : NULL;
 }
 
+FILE* Online_openToKeep(const char* id, volatile bool* should_stop) {
+	char name[64];
+	return OnlineSong_cloud(id) && name_of(id, name, sizeof(name)) ? NetFile_openToKeep(name, should_stop) : NULL;
+}
+
 void Online_track(const OnlineItem* item, QueueSong* track) {
+	Cloud_know(item->path, item->seconds);
 	memset(track, 0, sizeof(*track));
 	snprintf(track->path, sizeof(track->path), "%s", item->path);
 	snprintf(track->name, sizeof(track->name), "%s", item->title);

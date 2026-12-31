@@ -7,11 +7,21 @@
 #include "nxapi/song_name.h"
 
 #define PREFIX "yt:"
-#define ID_LENGTH (ONLINE_SONG_ID - 1)
+#define CLOUD "sc:"
+#define PREFIX_LENGTH 3 /* of both */
+#define CLOUD_ID "sc-"	/* in front of the number, in an id */
+#define NUMBER_MOST 15
+#define ID_LENGTH 11  /* YouTube's */
 #define PATH_MOST 512 /* what a queue or a playlist keeps of one */
 
 bool OnlineSong_is(const char* path) {
-	return path && strncmp(path, PREFIX, sizeof(PREFIX) - 1) == 0;
+	return path && (strncmp(path, PREFIX, PREFIX_LENGTH) == 0 || strncmp(path, CLOUD, PREFIX_LENGTH) == 0);
+}
+
+const char* OnlineSong_cloud(const char* id) {
+	const char* number = strncmp(id, CLOUD_ID, sizeof(CLOUD_ID) - 1) == 0 ? id + sizeof(CLOUD_ID) - 1 : "";
+	const size_t digits = strspn(number, "0123456789");
+	return digits && digits <= NUMBER_MOST && !number[digits] ? number : NULL;
 }
 
 /* No line ends or tabs in it, and no half characters where it is cut */
@@ -29,22 +39,44 @@ static size_t tidy(char* out, size_t size, const char* text) {
 	return length;
 }
 
-bool OnlineSong_path(char* path, size_t size, const char* id, const char* name, const char* singer, bool sings) {
+bool OnlineSong_pathWith(char* path, size_t size, const char* id, const char* name, const char* singer, bool sings, const char* picture) {
 	char tidy_name[260], tidy_singer[160];
-	if (!id || strlen(id) != ID_LENGTH || !name || !singer)
+	const char* number = id ? OnlineSong_cloud(id) : NULL;
+	if (!id || (!number && strlen(id) != ID_LENGTH) || !name || !singer)
 		return false;
 	tidy(tidy_name, sizeof(tidy_name), name);
 	tidy(tidy_singer, sizeof(tidy_singer), singer);
-	const int length = snprintf(path, size, PREFIX "%s%s%s%s [%s]", tidy_name, tidy_singer[0] ? "\t" : "", tidy_singer[0] && !sings ? "@" : "",
-								tidy_singer, id);
+	const bool shown = number && picture && picture[0] && !strpbrk(picture, " []\t");
+	const int length = snprintf(path, size, "%s%s%s%s%s [%s%s%s]", number ? CLOUD : PREFIX, tidy_name, tidy_singer[0] ? "\t" : "", tidy_singer[0] && !sings ? "@" : "",
+								tidy_singer, number ? number : id, shown ? " " : "", shown ? picture : "");
 	return length > 0 && (size_t)length < size && length < PATH_MOST;
 }
 
-bool OnlineSong_id(const char* path, char id[ONLINE_SONG_ID]) {
+bool OnlineSong_path(char* path, size_t size, const char* id, const char* name, const char* singer, bool sings) {
+	return OnlineSong_pathWith(path, size, id, name, singer, sings, NULL);
+}
+
+/* What stands in the brackets at its end: where it begins, and the letters up to the first blank in it. 0: there is none. */
+static size_t behind(const char* path, const char** from) {
 	const size_t length = OnlineSong_is(path) ? strlen(path) : 0;
-	if (length < sizeof(PREFIX) - 1 + ID_LENGTH + 2 || path[length - 1] != ']' || path[length - ID_LENGTH - 2] != '[')
+	const char* open = length > PREFIX_LENGTH && path[length - 1] == ']' ? strrchr(path, '[') : NULL;
+	*from = open ? open + 1 : NULL;
+	return open ? strcspn(open + 1, " ]") : 0;
+}
+
+bool OnlineSong_id(const char* path, char id[ONLINE_SONG_ID]) {
+	const char* from;
+	const size_t length = behind(path, &from);
+	if (!length)
 		return false;
-	const char* from = path + length - ID_LENGTH - 1;
+	if (strncmp(path, CLOUD, PREFIX_LENGTH) == 0) {
+		if (length > NUMBER_MOST || strspn(from, "0123456789") != length)
+			return false;
+		snprintf(id, ONLINE_SONG_ID, CLOUD_ID "%.*s", (int)length, from);
+		return true;
+	}
+	if (length != ID_LENGTH || from[length] != ']')
+		return false;
 	for (int i = 0; i < ID_LENGTH; i++)
 		if (!isalnum((unsigned char)from[i]) && from[i] != '-' && from[i] != '_')
 			return false;
@@ -53,12 +85,20 @@ bool OnlineSong_id(const char* path, char id[ONLINE_SONG_ID]) {
 	return true;
 }
 
+void OnlineSong_picture(const char* path, char* picture, size_t size) {
+	const char* from;
+	const size_t length = behind(path, &from);
+	picture[0] = '\0';
+	if (length && from[length] == ' ' && strncmp(path, CLOUD, PREFIX_LENGTH) == 0)
+		snprintf(picture, size, "%.*s", (int)strcspn(from + length + 1, " ]"), from + length + 1);
+}
+
 void OnlineSong_names(const char* path, char* name, size_t name_size, char* singer, size_t singer_size) {
 	char id[ONLINE_SONG_ID];
-	const char* from = OnlineSong_is(path) ? path + sizeof(PREFIX) - 1 : path;
+	const char *from = OnlineSong_is(path) ? path + PREFIX_LENGTH : path, *bracket;
 	int length = (int)strlen(from);
-	if (OnlineSong_id(path, id))
-		length -= ID_LENGTH + 2;
+	if (OnlineSong_id(path, id) && behind(path, &bracket))
+		length = (int)(bracket - 1 - from);
 	while (length > 0 && from[length - 1] == ' ')
 		length--;
 	const char* tab = memchr(from, '\t', (size_t)length);

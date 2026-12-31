@@ -26,24 +26,28 @@
 #define MUSIC CARD_PATH "/Music"
 #define CARD_OFFERS 3 /* the rest of the lines are YouTube's */
 
-static const char* const tabs[SEARCH_GROUPS] = {[SEARCH_CARD] = N_("On the Card"), [SEARCH_ONLINE] = N_("Online")};
+static const char* const tabs[SEARCH_GROUPS] = {[SEARCH_CARD] = N_("On the Card"), [SEARCH_ONLINE] = N_("Online"), [SEARCH_CLOUD] = "SoundCloud"};
 
 typedef struct {
 	int selected, first;
 } Place;
+
+/* Of YouTube two questions at once, and what came of them in one list: the songs are waited for, so that nothing moves away
+ * under the one that is chosen; the others come after them. Of SoundCloud there is one. */
+typedef struct {
+	Job* asked[2];
+	OnlineItem* items;
+	int count;
+	bool known[2], silent; /* silent: nobody answered ... */
+	bool offline;		   /* ... for there is no network */
+} Net;
 
 static struct {
 	char* words;
 	SearchGroup group;
 	Place places[SEARCH_GROUPS];
 	int *card, card_count;
-	/* From the net: two questions at once, and what came of them in one list. The songs are waited
-	 * for, so that nothing moves away under the one that is chosen; the others come after them. */
-	Job* asked[2];
-	OnlineItem* online;
-	int online_count, songs;				/* of them the first ones */
-	bool songs_known, others_known, silent; /* silent: nobody answered ... */
-	bool offline;							/* ... for there is no network */
+	Net online, cloud;
 	bool card_known, dirty;
 	StatusSign show_setting;
 	char toast[128];
@@ -74,17 +78,16 @@ static bool offers_others(void) {
 	return card || net;
 }
 
-static void forget_online(void) {
-	Job_leave(&at.asked[0]);
-	Job_leave(&at.asked[1]);
-	free(at.online);
-	at.online = NULL;
-	at.online_count = at.songs = 0;
-	at.songs_known = at.others_known = at.silent = false;
+static void forget_net(Net* net) {
+	Job_leave(&net->asked[0]);
+	Job_leave(&net->asked[1]);
+	free(net->items);
+	memset(net, 0, sizeof(*net));
 }
 
 static void forget_answers(void) {
-	forget_online();
+	forget_net(&at.online);
+	forget_net(&at.cloud);
 	memset(at.places, 0, sizeof(at.places));
 	at.card_count = 0;
 	at.card_known = false;
@@ -105,44 +108,56 @@ static bool ask_words(SDL_Surface* screen) {
 
 /* ------------------------------------------------------------- what was found */
 
-static void ask_net(void) {
-	if (at.asked[0] || at.asked[1] || at.songs_known || at.silent)
+static bool is_asked(const Net* net) {
+	return net->asked[0] || net->asked[1];
+}
+
+static void ask_net(Net* net) {
+	if (is_asked(net) || net->known[0] || net->silent)
 		return;
-	at.asked[0] = Online_ask(ONLINE_SONGS, at.words);
-	at.asked[1] = Online_ask(ONLINE_OTHERS, at.words);
+	net->asked[0] = Online_ask(net == &at.cloud ? ONLINE_CLOUD : ONLINE_SONGS, at.words);
+	net->asked[1] = net == &at.cloud ? NULL : Online_ask(ONLINE_OTHERS, at.words);
 	Thumbs_retry();
 }
 
-static void add_online(const OnlineAnswer* answer) {
-	OnlineItem* items = realloc(at.online, sizeof(*items) * (size_t)(at.online_count + answer->count + 1));
+static void add_online(Net* net, const OnlineAnswer* answer) {
+	OnlineItem* items = realloc(net->items, sizeof(*items) * (size_t)(net->count + answer->count + 1));
 	if (!items)
 		return;
-	at.online = items;
+	net->items = items;
 	for (int i = 0; i < answer->count; i++) {
 		char id[ONLINE_SONG_ID], other[ONLINE_SONG_ID];
 		bool known = !OnlineSong_id(answer->items[i].path, id);
-		for (int j = 0; j < at.online_count && !known; j++)
+		for (int j = 0; j < net->count && !known; j++)
 			known = OnlineSong_id(items[j].path, other) && strcmp(id, other) == 0;
 		if (!known)
-			items[at.online_count++] = answer->items[i];
+			items[net->count++] = answer->items[i];
 	}
 }
 
-static bool take_answers(void) {
+static bool take_from(Net* net) {
 	bool news = false;
 	for (int i = 0; i < 2; i++) {
-		if (!Job_done(at.asked[i]) || (i == 1 && at.asked[0]))
+		if (!Job_done(net->asked[i]) || (i == 1 && net->asked[0]))
 			continue;
-		OnlineAnswer* answer = Job_take(&at.asked[i]);
-		add_online(answer);
-		*(i ? &at.others_known : &at.songs_known) = answer->answered;
+		OnlineAnswer* answer = Job_take(&net->asked[i]);
+		add_online(net, answer);
+		net->known[i] = answer->answered;
 		Online_drop(answer);
 		news = true;
 	}
-	if (news && !at.asked[0] && !at.asked[1] && !at.songs_known && !at.others_known) {
-		at.silent = true;
-		at.offline = !State_isOnline(); /* asks a program of the system: not for every frame */
+	if (news && !is_asked(net) && !net->known[0] && !net->known[1]) {
+		net->silent = true;
+		net->offline = !State_isOnline(); /* asks a program of the system: not for every frame */
 	}
+	return news;
+}
+
+static bool take_answers(void) {
+	bool news = take_from(&at.online);
+	news |= take_from(&at.cloud);
+	if (at.online.silent && !at.online.offline)
+		ask_net(&at.cloud); /* what it has stands there instead (net_of) */
 	const bool others = SongSearch_changed();
 	if (others || !at.card_known) { /* maybe not all of them yet, but at once */
 		at.card_count = SongSearch_find(at.words, &at.card);
@@ -151,13 +166,18 @@ static bool take_answers(void) {
 	return news;
 }
 
+/* What is shown there: where YouTube does not answer, SoundCloud's songs, or it was looked for in vain */
+static Net* net_of(SearchGroup group) {
+	return group == SEARCH_CLOUD || (at.online.silent && !at.online.offline && !at.cloud.silent) ? &at.cloud : &at.online;
+}
+
 static int count_of(SearchGroup group) {
-	return group == SEARCH_CARD ? at.card_count : at.online_count;
+	return group == SEARCH_CARD ? at.card_count : net_of(group)->count;
 }
 
 static const OnlineItem* online_item(void) {
 	const Place* p = &at.places[at.group];
-	return at.group == SEARCH_ONLINE && p->selected < at.online_count ? &at.online[p->selected] : NULL;
+	return at.group != SEARCH_CARD && p->selected < count_of(at.group) ? &net_of(at.group)->items[p->selected] : NULL;
 }
 
 static void show_row(void* unused, int i, UIMediaRow* row) {
@@ -165,7 +185,7 @@ static void show_row(void* unused, int i, UIMediaRow* row) {
 	if (at.group == SEARCH_CARD)
 		SongSearch_row(at.card[i], row);
 	else
-		OnlineRows_row(&at.online[i], row);
+		OnlineRows_row(&net_of(at.group)->items[i], row);
 }
 
 static void render(SDL_Surface* screen) {
@@ -173,18 +193,19 @@ static void render(SDL_Surface* screen) {
 	UIApp_beginPage(screen, tabs[at.group], at.show_setting);
 	UIKit_renderToast(screen, at.toast, at.toast_since);
 	const int count = count_of(at.group);
+	const Net* net = net_of(at.group);
 	if (count) {
 		const OnlineItem* item = online_item();
 		const UIMediaList list = {.id = &at.places[at.group], .count = count, .selected = p->selected, .first = &p->first, .row = show_row, .hints = item ? OnlineRows_hints(item->path, "NEW SEARCH") : (char*[]){"B", "BACK", "Y", "NEW SEARCH", "A", "PLAY", NULL}};
 		UIApp_renderMediaList(screen, &list);
-	} else if (at.group == SEARCH_CARD ? SongSearch_isLooking() : at.asked[0] || at.asked[1]) {
+	} else if (at.group == SEARCH_CARD ? SongSearch_isLooking() : is_asked(net)) {
 		UIKit_renderSkeleton(screen, UIKit_contentTop(), screen->h - UIKit_hintStripHeight(), DP(DP_PILL) * 3 / 2, true, true);
 		UIKit_renderHintStrip(screen, (char*[]){"B", "BACK", "Y", "NEW SEARCH", NULL});
-	} else if (at.group == SEARCH_CARD || at.songs_known || at.others_known)
+	} else if (at.group == SEARCH_CARD || net->known[0] || net->known[1])
 		UIKit_renderEmptyPage(screen, UI_GLYPH_SEARCH, "Nothing was found", at.group == SEARCH_CARD ? "Songs are looked for by the names of their files and folders" : "Other words may help", (char*[]){"B", "BACK", "Y", "NEW SEARCH", NULL});
 	else
-		UIKit_renderEmptyPage(screen, UI_GLYPH_SEARCH, at.offline ? "There is no network" : "There was no answer",
-							  at.offline ? "Songs on the card are found without one" : "The net may be slow just now", (char*[]){"B", "BACK", "Y", "NEW SEARCH", "A", "TRY AGAIN", NULL});
+		UIKit_renderEmptyPage(screen, UI_GLYPH_SEARCH, net->offline ? "There is no network" : "There was no answer",
+							  net->offline ? "Songs on the card are found without one" : "The net may be slow just now", (char*[]){"B", "BACK", "Y", "NEW SEARCH", "A", "TRY AGAIN", NULL});
 }
 
 /* ------------------------------------------------------------- the page */
@@ -210,8 +231,8 @@ static PageEnd play(SDL_Surface* screen, const char* card_song, const OnlineItem
 static void go_to(SearchGroup group) {
 	at.group = group;
 	UIApp_setHeaderTabs(tabs, SEARCH_GROUPS, group);
-	if (group == SEARCH_ONLINE)
-		ask_net();
+	if (group != SEARCH_CARD)
+		ask_net(group == SEARCH_CLOUD ? &at.cloud : &at.online);
 	at.dirty = true;
 }
 
@@ -287,9 +308,11 @@ static PageEnd run(SDL_Surface* screen, SearchGroup first) {
 			at.dirty = true;
 		} else if (Keys_wentDown(KEYS_A)) {
 			if (!here) {
-				if (at.group == SEARCH_ONLINE && !at.asked[0] && !at.asked[1] && Page_goOnline(screen)) {
-					forget_online();
-					ask_net();
+				Net* net = at.group == SEARCH_CLOUD ? &at.cloud : &at.online;
+				if (at.group != SEARCH_CARD && !is_asked(net) && !is_asked(&at.cloud) && Page_goOnline(screen)) {
+					forget_net(net);
+					forget_net(&at.cloud);
+					ask_net(net);
 				}
 				at.dirty = true;
 			} else {

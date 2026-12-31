@@ -35,7 +35,7 @@ void OnlineRows_row(const OnlineItem* item, UIMediaRow* row) {
 	const int size = UIApp_mediaPictureSide();
 	if (!OnlineSong_id(item->path, id))
 		return;
-	Online_picture(id, file, sizeof(file), url, sizeof(url));
+	Online_picture(item->path, file, sizeof(file), url, sizeof(url));
 	row->title = item->title;
 	row->pictures = true;
 	row->picture = Thumbs_look(file, url, size, UI_RADIUS_THUMB);
@@ -84,7 +84,7 @@ const char* OnlineRows_keep(const char* path) {
 	}
 	if (Downloader_fileOf(id, NULL, 0))
 		return N_("It is in the library, under Downloaded");
-	if (!Downloader_isAvailable())
+	if (!Downloader_canKeep(id))
 		return N_("yt-dlp is missing");
 	OnlineSong_fileName(path, name, sizeof(name));
 	return Downloader_queueAdd(id, name) >= 0 ? N_("It is downloading; the music may go on") : N_("The queue is full");
@@ -109,7 +109,7 @@ void OnlineRows_menu(const char* path, MenuItem* items, int* count, int most) {
 		return;
 	if (LocalPlay_hasQueue() && PlaybackService_readSnapshot(PlaybackService_global(), &now) && strcmp(now.uri, path) != 0)
 		Page_addChoiceOf(items, count, most, "Play Next", CTX_NEXT);
-	if (!Downloader_fileOf(id, NULL, 0) && Downloader_isAvailable())
+	if (!Downloader_fileOf(id, NULL, 0) && Downloader_canKeep(id))
 		Page_addChoiceOf(items, count, most, on_its_way(id) ? "Cancel the Download" : "Download", CTX_KEEP);
 	Page_addChoiceOf(items, count, most, "Add to Playlist", CTX_LIST);
 }

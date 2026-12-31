@@ -25,8 +25,8 @@ typedef struct {
 
 int Downloader_init(void);
 void Downloader_cleanup(void);
-bool Downloader_isAvailable(void);
 
+bool Downloader_canKeep(const char* id); /* one of SoundCloud also without yt-dlp */
 int Downloader_queueAdd(const char* video_id, const char* title);
 /* Also one that is being downloaded: that stops. False: it is not in the queue. */
 bool Downloader_queueRemoveId(const char* video_id);
