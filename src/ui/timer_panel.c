@@ -153,7 +153,7 @@ static void paint_line(void) {
 }
 
 static void list_panel(void) {
-	const uint32_t now = SDL_GetTicks();
+	const uint32_t now = UIMotion_now();
 	const float in = UIMotion_value(&panel.in, now);
 	if (panel.leaves && !UIMotion_isActive(&panel.in, now)) {
 		drop_panel();
@@ -184,7 +184,7 @@ static void list_panel(void) {
 }
 
 void TimerPanel_open(SDL_Surface* screen) {
-	const uint32_t now = SDL_GetTicks();
+	const uint32_t now = UIMotion_now();
 	const int pad = DP(DP_EDGE), inner = DP(16), medium = TTF_FontHeight(font.medium);
 	const int w = UILayout_width(screen->w - pad * 2, 420);
 	drop_panel();
@@ -222,18 +222,18 @@ void TimerPanel_open(SDL_Surface* screen) {
 
 bool TimerPanel_isOpen(void) {
 	/* the button that closed it belongs to it until it is let go */
-	return panel.open || SDL_GetTicks() - panel.closed_at < 40u;
+	return panel.open || UIMotion_now() - panel.closed_at < 40u;
 }
 
 static void leave(void) {
 	panel.open = false;
 	panel.leaves = true;
-	panel.closed_at = SDL_GetTicks();
+	panel.closed_at = UIMotion_now();
 	UIMotion_startLocal(&panel.in, UIMotion_value(&panel.in, panel.closed_at), 0.0f, panel.closed_at, UI_MOTION_FAST_MS, UI_EASE_IN_OUT_CUBIC);
 }
 
 void TimerPanel_handleInput(const char** said) {
-	const uint32_t now = SDL_GetTicks();
+	const uint32_t now = UIMotion_now();
 	*said = NULL;
 	if (!panel.open)
 		return;

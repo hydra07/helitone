@@ -111,7 +111,7 @@ static void begin(bool cover, uint32_t now) {
 void Sleeve_nextTrack(bool backwards) {
 	direction = backwards ? -1.0f : 1.0f;
 	if (current.sleeve)
-		begin(false, SDL_GetTicks());
+		begin(false, UIMotion_now());
 }
 
 bool Sleeve_hasArtwork(void) {
@@ -296,7 +296,7 @@ static void list_record(SDL_Surface* record, int shows, float angle, SDL_Rect sl
 
 bool Sleeve_set(SDL_Surface* artwork, const char* id, bool keep, bool record, bool playing, int side,
 				int small_side) {
-	const uint32_t now = SDL_GetTicks();
+	const uint32_t now = UIMotion_now();
 	has_record = record;
 	const bool some = artwork && artwork->w > 0 && artwork->h > 0 && id && id[0];
 	if (some && (strcmp(current_id, id) != 0 || current_side != side))
@@ -323,7 +323,7 @@ bool Sleeve_set(SDL_Surface* artwork, const char* id, bool keep, bool record, bo
 bool Sleeve_list(SDL_Rect place, float record, float strength) {
 	if (!current.sleeve || place.w <= 0)
 		return false;
-	const uint32_t now = SDL_GetTicks();
+	const uint32_t now = UIMotion_now();
 	const bool more = finish_artwork(now);
 	const float t = change_progress(now);
 	if (t >= 1.0f)
