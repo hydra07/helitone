@@ -90,7 +90,7 @@ ADD STATIONS
 
 # the library
 Playlists
-	Danh sách phát
+	Playlist
 Play All
 	Phát tất cả
 Folder above
