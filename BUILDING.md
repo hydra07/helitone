@@ -40,5 +40,4 @@ mise run check      # what GitHub looks at: layout, scripts, translations, and t
 Fork it, change it, try it on a handheld, and open a pull request that says what is different and on which device you saw it. What is
 taken in comes with the next version. For a bug in the libraries please open an issue [there](https://github.com/hydra07/nx-libs/issues).
 
-The licence is still being written. Until it is here: read the code, change it, build it for yourself, send changes. Please do not put
-up copies, or an app made of it, elsewhere.
+[LICENSE.md](LICENSE.md) says what may be done with the code, and [CONTRIBUTING.md](CONTRIBUTING.md) whose a change is that you send.
