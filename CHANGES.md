@@ -4,7 +4,8 @@
 
 The first one that was gone through page by page on a TrimUI Brick.
 
-- Everything moves evenly: all pages keep up with the screen now.
+- Everything moves evenly: all pages keep up with the screen now, and what moves is where it belongs at the very moment you see it. Turn round
+  in the middle of a movement and it swings round, without a jerk.
 - Opening a song from the net, or skipping through them, does not hold up the page any more.
 - On the Brick your songs reach speaker and headphones as they are, up to 24 bits and 192 kHz, instead of being made
   16 bits and 48 kHz of. It takes a third of the work for the processor, too. Settings, Sample Rate turns it off.

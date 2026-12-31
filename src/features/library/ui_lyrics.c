@@ -634,7 +634,7 @@ void LyricsStage_render(int position_ms, bool playing) {
 	}
 	if (item_count == 0)
 		return;
-	const uint32_t tick = SDL_GetTicks();
+	const uint32_t tick = Screen_frameTime();
 	const float dt = !ticking ? 0.016f : fminf(0.05f, (float)(tick - last_tick) / 1000.0f);
 	last_tick = tick;
 	ticking = true;

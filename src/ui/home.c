@@ -409,7 +409,7 @@ static void stage_painted(int what, uint64_t key, SDL_Surface* painted) {
 		UISprites_dropPicture(&stage.was);
 		stage.was = picture->surface;
 		picture->surface = NULL;
-		stage.again = SDL_GetTicks();
+		stage.again = UIMotion_now();
 	}
 	UIPicture_done(picture, key, painted);
 }
@@ -673,7 +673,7 @@ static void set_stage(int what) {
 												  : -1;
 	stage.on = what;
 	stage.open = true;
-	stage.since = SDL_GetTicks();
+	stage.since = UIMotion_now();
 }
 
 /* The time played at the left, what is left at the right. */
@@ -735,7 +735,7 @@ static void list_one(int what, float x, float y, float strength) {
 		return;
 	add_stage(s, what, at, nearer, strength);
 	if (what == stage.on && stage.was) {
-		const float t = (float)(SDL_GetTicks() - stage.again) / (float)TURN_MS;
+		const float t = (float)(UIMotion_now() - stage.again) / (float)TURN_MS;
 		if (t < 1.0f)
 			add_stage(stage.was, what, at, nearer, strength * (1.0f - t));
 		else
@@ -751,7 +751,7 @@ static void list_one(int what, float x, float y, float strength) {
 static void list_stage(void) {
 	if (!stage.open)
 		return;
-	const float t = UIHost_reducedMotion() ? 1.0f : fminf(1.0f, (float)(SDL_GetTicks() - stage.since) / (float)TURN_MS);
+	const float t = UIHost_reducedMotion() ? 1.0f : fminf(1.0f, (float)(UIMotion_now() - stage.since) / (float)TURN_MS);
 	const float in = UIMotion_ease(UI_EASE_OUT_CUBIC, stage.leaves ? fmaxf(0.0f, (t - GONE) / (1.0f - GONE)) : t);
 	const float away = (float)UI_ENTER_SLIDE * (float)stage.way;
 	if (stage.leaves && t < GONE)

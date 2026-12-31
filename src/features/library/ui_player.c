@@ -196,7 +196,7 @@ static bool set_word(Heading* h, int word, const char* text, int x, int y, int r
 	const uint64_t key = UISprites_key((uint64_t)word + 1, fitted);
 	if (fitted[0] ? UIPicture_shows(&h->words[word], key) : !h->words[word].surface)
 		return false;
-	const uint32_t now = SDL_GetTicks();
+	const uint32_t now = UIMotion_now();
 	h->since[word] = now ? now : 1;
 	UIPicture_set(&h->words[word], key, UISprites_text(word_font(word), fitted, word == ARTIST ? p->text2 : word == ALBUM ? p->text3
 																														  : p->text));
@@ -349,13 +349,13 @@ static int timer_width(void) {
 	int w = 0;
 	if (!SleepTimer_isOn())
 		return 0;
-	Text_measure(font.tiny, SleepTimer_seconds(SDL_GetTicks()) >= 3600 ? "0:00:00" : "00:00", &w, NULL);
+	Text_measure(font.tiny, SleepTimer_seconds(UIMotion_now()) >= 3600 ? "0:00:00" : "00:00", &w, NULL);
 	return w + DP(8 + 3 + 10);
 }
 
 /* True: it says something else than before. */
 static bool paint_timer(void) {
-	const int seconds = SleepTimer_seconds(SDL_GetTicks()), w = timer_width(), h = TTF_FontHeight(font.tiny) + DP(4), moon = DP(8);
+	const int seconds = SleepTimer_seconds(UIMotion_now()), w = timer_width(), h = TTF_FontHeight(font.tiny) + DP(4), moon = DP(8);
 	const UIKitPalette* p = UIKit_palette();
 	char left[16];
 	if (seconds == timer_shown && (timer_badge.surface != NULL) == (seconds > 0))
@@ -568,7 +568,7 @@ static int played_to(SDL_Rect rail) {
 }
 
 static bool timeline_has_moved(void) {
-	return !shows.live && (played_to(rail_at(SDL_GetTicks())) != time_shown.x ||
+	return !shows.live && (played_to(rail_at(UIMotion_now())) != time_shown.x ||
 						   playing.position_ms / 1000 != time_shown.second);
 }
 
@@ -635,7 +635,7 @@ static void list_stream(SDL_Rect rail, int row, uint32_t now, float in) {
 }
 
 static void list_timeline(void) {
-	const uint32_t now = SDL_GetTicks();
+	const uint32_t now = UIMotion_now();
 	const UIKitPalette* p = UIKit_palette();
 	const SDL_Rect rail = rail_at(now);
 	const float v = UIMotion_value(&view, now), in = UIMotion_value(&enter, now);
@@ -703,7 +703,7 @@ static PlayerButton last_skip; /* for the way the record turns */
 static uint32_t last_skip_at;
 
 void PlayerUI_pressed(PlayerButton button) {
-	const uint32_t now = SDL_GetTicks();
+	const uint32_t now = UIMotion_now();
 	if (button == PLAYER_BUTTON_SEEK) {
 		grip_since = now ? now : 1;
 		UIMotion_retargetLocal(&grip, 1.0f, now, UI_MOTION_FAST_MS, UI_EASE_OUT_CUBIC);
@@ -724,7 +724,7 @@ static void show_notice(const char* text, uint32_t ms) {
 	if (!text || !text[0])
 		return;
 	/* one that is there already only says something else */
-	const uint32_t now = SDL_GetTicks();
+	const uint32_t now = UIMotion_now();
 	const bool there = notice_text[0] && now - notice_since < notice_ms - NOTE_FADE_MS;
 	snprintf(notice_text, sizeof(notice_text), "%s", T(text));
 	notice_since = there ? now - NOTE_FADE_MS : now;
@@ -919,7 +919,7 @@ static uint64_t cover_id;
 static uint32_t song_since;
 
 static void list_page(void) {
-	const uint32_t now = SDL_GetTicks();
+	const uint32_t now = UIMotion_now();
 	const float v = UIMotion_value(&view, now), in = UIMotion_value(&enter, now);
 	Spectrum_setStrength((1.0f - share(v, 0.0f, 0.4f)) * in);
 	LyricsStage_setStrength(share(v, 0.6f, 1.0f)); /* the cover has gone past it by then */
@@ -949,7 +949,7 @@ static void list_page(void) {
 
 static void list_notes(void) {
 	static bool noted;
-	const uint32_t now = SDL_GetTicks();
+	const uint32_t now = UIMotion_now();
 	bool more = list_hud(cover_at, now);
 	more |= list_notice(now);
 	if (more || noted != more)
@@ -1160,7 +1160,7 @@ static void show_view(bool lyrics, bool first, uint32_t now) {
 }
 
 void PlayerUI_render(SDL_Surface* screen, StatusSign show_setting, const PlayerPage* page) {
-	const uint32_t now = SDL_GetTicks();
+	const uint32_t now = UIMotion_now();
 	UIKit_beginPlayerScope();
 	UIApp_enterPlayerPage("player");
 	if (!playing_known)
@@ -1283,7 +1283,7 @@ void render_playing(SDL_Surface* screen, StatusSign show_setting, bool shuffle_e
 static int heard_ms(bool running) {
 	static float at;
 	static uint32_t looked_at;
-	const uint32_t now = SDL_GetTicks();
+	const uint32_t now = UIMotion_now();
 	const float aim = (float)(playing.position_ms - (running ? Player_soundDelayMs() : 0));
 	const float steady = at + (float)(now - looked_at) * (playing.speed > 0.0f ? playing.speed : 1.0f);
 	at = !running || fabsf(aim - steady) > 250.0f ? aim : steady + (aim - steady) * 0.1f;
@@ -1292,7 +1292,7 @@ static int heard_ms(bool running) {
 }
 
 static bool tick(void) {
-	const uint32_t now = SDL_GetTicks();
+	const uint32_t now = UIMotion_now();
 	bool present = timeline_has_moved();
 	present |= paint_timer();
 	/* before the visualiser is listed, which is before the times are */

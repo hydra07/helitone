@@ -472,7 +472,7 @@ bool Spectrum_needsRefresh(void) {
 void Spectrum_renderGPU_NoPresent(void) {
 	if (!allowed() || !ensure_picture())
 		return;
-	const uint32_t now = SDL_GetTicks();
+	const uint32_t now = Screen_frameTime();
 	/* a page that comes back starts from a normal step */
 	const float dt = !ticking ? 0.016f : fminf(0.05f, (float)(now - last_tick) / 1000.0f);
 	if (ticking && now == last_tick)
