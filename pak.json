@@ -1,17 +1,18 @@
 {
   "name": "Helitone",
-  "version": "v0.9.0",
+  "version": "v0.9.1",
   "type": "TOOL",
   "description": "Your songs, lyrics word by word, podcasts, radio and AirPlay. Every cover paints the whole room.",
   "author": "hydra07",
   "repo_url": "https://github.com/hydra07/helitone",
-  "release_filename": "Helitone-PakStore.zip",
+  "release_filename": "pak-store.zip",
   "platforms": [
     "tg5040",
     "tg5050",
     "h700"
   ],
   "changelog": {
+    "v0.9.1": "Still a beta. An early state of this version was gone through page by page on a TrimUI Brick. What came after that (the new look, the updates, NextUI, Anbernic) has been tried on a computer only. Runs with NextUI as well: on TrimUI's handhelds, and on Anbernic's with the H700. Helitone brings itself up to date: it looks for a newer version once a day, tells you what is new, and fetches it when you say so. Should that one not start, the one before is back by itself. Collection: your music by album, artist and genre, what came last, and all songs, beside the folders. L1 and R1 go from letter to letter. Copy Songs by Wi-Fi: scan the code on the screen with a phone, or open the address below it on a computer, and choose. No cable, no app, and nothing leaves your own network. Plays Apple Lossless, AIFF, Monkey's Audio (.ape), DSD (.dsf, .dff) and surround sound, and shows the songs of an album that is one file with a .cue. A file that cannot be played is named instead of being passed over in silence. An equalizer for each way out: speaker, headphones and DAC, Bluetooth. Ten bands to turn, some that are ready, and files of AutoEq and Equalizer APO, from Helitone/Equalizer on the card. Same Loudness, for songs or whole albums; and Headphone Image, a little of each side in the other ear, as from loudspeakers. Rest Wi-Fi in the Dark, in Settings: it lets go of the network while the screen is off and nothing needs it. Looks: menus, questions and notices are of frosted glass, a page sinks back or makes way as the next one comes in, and everything moves evenly. Reduced Motion and Player Effects turn that off. Sound: on the Brick your songs reach speaker and headphones as they are, up to 24 bits and 192 kHz, with a third of the work for the processor. The player says what is in the file, and the volume keys work with a DAC that has no volume of its own. Lyrics of China, Japan, Korea, Russia and Thailand, also from old files, with what they mean below. What comes after a song from the net is chosen with more care, and learns from what you skip. What it knows stays on your handheld. Shuffle goes through all of your songs before one comes again. Much less work for the processor: with lyrics or a visualizer on the screen, on a page at rest, and with the screen off. Opening a song from the net, or skipping through them, does not hold up the page any more. Lyrics, covers and everything else from the net are only taken from servers that can show who they are. A question says what A does, an empty page says what to do, and the Wi-Fi shows how strong it is.",
     "v0.9.0": "The first one, a beta: tested on a computer, not on a handheld yet. Your songs, radio, podcasts, channels, and songs from the net without downloading them. Lyrics word by word, songs that go into each other on the beat, USB DACs, AirPlay from a phone, a sleep timer. For NX Redux 2.1 or newer, on the TrimUI Brick, Brick Pro, Smart Pro and Smart Pro S. In English, Vietnamese and simplified Chinese. What you have in the system's music player is brought over the first time."
   },
   "screenshots": [
