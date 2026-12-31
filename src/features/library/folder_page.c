@@ -278,8 +278,10 @@ static int menu_of(MenuItem* items) {
 	if (entry) {
 		if (!entry->is_folder && LocalPlay_hasQueue())
 			Page_addChoiceOf(items, &count, 6, "Play Next", MENU_NEXT);
-		Page_addChoiceOf(items, &count, 6, entry->is_folder ? "Rename Folder" : "Rename File", MENU_RENAME);
-		Page_addChoiceOf(items, &count, 6, entry->is_folder ? "Delete Folder" : "Delete File", MENU_DELETE);
+		if (!strchr(entry->name, '/')) { /* a song of an album in one file has none of its own */
+			Page_addChoiceOf(items, &count, 6, entry->is_folder ? "Rename Folder" : "Rename File", MENU_RENAME);
+			Page_addChoiceOf(items, &count, 6, entry->is_folder ? "Delete Folder" : "Delete File", MENU_DELETE);
+		}
 		Page_addChoiceOf(items, &count, 6, entry->is_folder ? "Add Folder to Playlist" : "Add to Playlist", MENU_LIST);
 	}
 	Page_addChoiceOf(items, &count, 6, "Quit App", CHOICE_QUIT);

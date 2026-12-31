@@ -11,6 +11,7 @@
 #include "folder.h"
 #include "online_song.h"
 #include "player.h"
+#include "nxav/cue_sheet.h"
 #include "nxav/old_text.h"
 
 #define ENDING ".m3u"
@@ -76,7 +77,8 @@ static bool next_song(Songs* s) {
 }
 
 static bool can_play(const char* path) {
-	return OnlineSong_is(path) || access(path, F_OK) == 0;
+	char room[1024];
+	return OnlineSong_is(path) || access(CueSheet_onCard(path, room, sizeof(room)), F_OK) == 0;
 }
 
 /* ------------------------------------------------------------- all of them */

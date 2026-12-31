@@ -268,7 +268,7 @@ bool LocalPlay_goOn(const ResumePlace* place) {
 	lock();
 	if (place->kind == RESUME_PLAYLIST) {
 		(void)go_on_with_playlist(place);
-	} else if (!take_folder(place->folder, place->path) && access(place->path, R_OK) == 0) {
+	} else if (!take_folder(place->folder, place->path) && access(CueSheet_onCard(place->path, folder, sizeof(folder)), R_OK) == 0) {
 		/* it was moved, or the queue was longer than it can be now */
 		Folder_above(place->path, folder, sizeof(folder));
 		(void)take_folder(folder, place->path);
