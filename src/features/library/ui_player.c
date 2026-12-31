@@ -38,11 +38,11 @@
 #include "online_song.h"
 #include "nxapi/song_name.h"
 
-#define VIEW_MS 420u		/* from the one view to the other */
-#define ARRIVE_MS 480u		/* a song's name comes in */
-#define ENTER_MS 320u		/* the page does */
-#define FLIGHT_WAIT_MS 450u /* a cover that comes later than that is just there */
-#define COVER_WAIT_MS 1500u /* a song whose cover is still loading keeps the last one */
+#define VIEW_MS UI_MOTION_SLOW_MS  /* from the one view to the other */
+#define ARRIVE_MS 480u			   /* a song's name comes in */
+#define ENTER_MS UI_MOTION_BASE_MS /* the page does */
+#define FLIGHT_WAIT_MS 450u		   /* a cover that comes later than that is just there */
+#define COVER_WAIT_MS 1500u		   /* a song whose cover is still loading keeps the last one */
 
 /* ------------------------------------------------------------- where everything is */
 
@@ -141,7 +141,7 @@ static uint32_t run_from;	   /* the long title has stood still since */
 #define RUN_WAIT_MS 1800u
 #define RUN_SPEED 0.045f /* pixels a millisecond, at scale 1 */
 #define RUN_ROUNDS 2
-#define WORD_MS 260u
+#define WORD_MS UI_MOTION_BASE_MS
 
 static void drop_heading(Heading* h) {
 	for (int w = 0; w < WORDS; w++)

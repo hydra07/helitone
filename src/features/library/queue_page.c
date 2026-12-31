@@ -16,6 +16,7 @@
 #include "nxui/app/ui_language.h"
 #include "nxui/app/ui_media_rows.h"
 #include "nxui/app/ui_shell.h"
+#include "nxui/app/ui_tokens.h"
 
 static struct {
 	QueueSong* tracks;
@@ -35,7 +36,7 @@ static void show_row(void* unused, int i, UIMediaRow* row) {
 	static char name[256], about[256];
 	char id[ONLINE_SONG_ID], file[96], url[96];
 	const char* path = queue.tracks[i].path;
-	const int size = UIApp_mediaPictureSide(), radius = DP(5);
+	const int size = UIApp_mediaPictureSide(), radius = UI_RADIUS_THUMB;
 	(void)unused;
 	row->pictures = true;
 	about[0] = '\0';

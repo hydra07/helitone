@@ -14,6 +14,7 @@
 #include "station_lists.h"
 #include "nxav/cue_sheet.h"
 #include "nxui/app/ui_language.h"
+#include "nxui/app/ui_tokens.h"
 
 // Get format name string
 void format_day(char* out, size_t size, time_t day) {
@@ -116,7 +117,7 @@ static SDL_Surface* album_cover(const char* folder, int side) {
 
 SDL_Surface* folder_cover(const char* path, int side) {
 	char room[1024];
-	return NameCover_get(folder_of(CueSheet_onCard(path, room, sizeof(room))), Icon_get(ICON_SONG, false), side, DP(5));
+	return NameCover_get(folder_of(CueSheet_onCard(path, room, sizeof(room))), Icon_get(ICON_SONG, false), side, UI_RADIUS_THUMB);
 }
 
 const CoverInfo* look_for_panel(SDL_Surface* screen, const char* path, bool song, UICoverPanel* panel) {

@@ -64,9 +64,8 @@
  * own, so a second that passes costs two small labels.
  * ------------------------------------------------------------------------- */
 
-#define RADIUS DP(10) /* of the pane in the row, and of the picture on the stage */
-#define COVERS 4	  /* that make one picture */
-#define PLACES 8	  /* folders and songs of the card that may have one */
+#define COVERS 4 /* that make one picture */
+#define PLACES 8 /* folders and songs of the card that may have one */
 #define MUSIC CARD_PATH "/Music"
 #define TURN_MS 320u /* the one leaves the stage and the other one comes */
 #define GONE 0.25f	 /* so soon it is gone */
@@ -417,7 +416,7 @@ static void stage_painted(int what, uint64_t key, SDL_Surface* painted) {
 /* Large on glass, for a section without any cover. */
 static void paint_sign(SDL_Surface* picture, Entry* e, SDL_Rect at) {
 	SDL_Surface* glyph = glyph_of(e, UIKit_palette()->light);
-	UIKit_drawPill(picture, at, RADIUS);
+	UIKit_drawPill(picture, at, UI_RADIUS_PICTURE);
 	if (glyph)
 		UIGlyphs_blitSmooth(glyph, picture, (SDL_Rect){at.x + (at.w - glyph->w) / 2, at.y + (at.h - glyph->h) / 2, glyph->w, glyph->h});
 }
@@ -479,7 +478,7 @@ static void look_ahead(void) {
 	next.stamp = LocalPlay_stamp();
 	if (home.mode != HOME_FIRST_NOW || home.track.source != PLAYBACK_SOURCE_LOCAL)
 		return;
-	const int count = LocalPlay_comesNext(tracks, index, NEXT_MOST), side = next_side(), radius = DP(5);
+	const int count = LocalPlay_comesNext(tracks, index, NEXT_MOST), side = next_side(), radius = UI_RADIUS_THUMB;
 	for (int i = 0; i < count; i++) {
 		snprintf(next.songs[i].path, sizeof(next.songs[i].path), "%s", tracks[i].path);
 		next.songs[i].index = index[i];
@@ -527,9 +526,9 @@ static void paint_next(SDL_Surface* picture) {
 		const SDL_Rect at = {room.x, next_place(i).y, side, side};
 		SDL_Surface* note = next.songs[i].cover ? NULL : Icon_get(ICON_SONG, p->light);
 		if (next.songs[i].cover) {
-			UICover_paint(picture, next.songs[i].cover, at, DP(5));
+			UICover_paint(picture, next.songs[i].cover, at, UI_RADIUS_THUMB);
 		} else {
-			UIEffects_drawTint(picture, at, DP(5), p->tint[0], p->tint[1], p->tint[2], 40, false);
+			UIEffects_drawTint(picture, at, UI_RADIUS_THUMB, p->tint[0], p->tint[1], p->tint[2], 40, false);
 			if (note)
 				UIGlyphs_blitSmooth(note, picture, (SDL_Rect){at.x + side / 4, at.y + side / 4, side / 2, side / 2});
 		}
@@ -551,9 +550,9 @@ static void paint_in_short(SDL_Surface* picture) {
 	TrackArtwork artwork = home_artwork();
 	home.cover = (SDL_Rect){0, 0, side, side};
 	if (artwork.picture)
-		UICover_paint(picture, artwork.picture, home.cover, RADIUS);
+		UICover_paint(picture, artwork.picture, home.cover, UI_RADIUS_PICTURE);
 	else
-		UIEffects_drawTint(picture, home.cover, RADIUS, 0, 0, 0, 60, false);
+		UIEffects_drawTint(picture, home.cover, UI_RADIUS_PICTURE, 0, 0, 0, 60, false);
 	end_track_artwork(&artwork);
 	int y = side + DP(5);
 	y += UIApp_drawTextLines(picture, font.large, title, p->text, 0, y, w, lines, 255) * large;
@@ -575,9 +574,9 @@ static void paint_track(SDL_Surface* picture, SDL_Rect room) {
 	TrackArtwork artwork = home_artwork();
 	home.cover = cover_place();
 	if (artwork.picture)
-		UICover_paint(picture, artwork.picture, home.cover, RADIUS);
+		UICover_paint(picture, artwork.picture, home.cover, UI_RADIUS_PICTURE);
 	else
-		UIEffects_drawTint(picture, home.cover, RADIUS, 0, 0, 0, 60, false);
+		UIEffects_drawTint(picture, home.cover, UI_RADIUS_PICTURE, 0, 0, 0, 60, false);
 	end_track_artwork(&artwork);
 	home.rail = (SDL_Rect){room.x, foot - th - DP(4) - bar_h, room.w, bar_h};
 	if (home_has_timeline())
@@ -657,7 +656,7 @@ static void set_stage(int what) {
 		SDL_Surface* s = UIPicture_begin(picture, key, all.w, all.h);
 		if (s) {
 			if (square)
-				UICover_paint(s, square, cover, RADIUS);
+				UICover_paint(s, square, cover, UI_RADIUS_PICTURE);
 			else
 				paint_sign(s, &sections[what], cover);
 			paint_words(s, room, "", T(sections[what].name), T(sections[what].about), news);
@@ -908,7 +907,7 @@ void Home_render(SDL_Surface* screen, StatusSign show_setting, const char* toast
 	char* loaded[] = {"B", "EXIT", "Y", home_waits() ? "PLAY" : home.track.live ? "STOP"
 																				: "PAUSE",
 					  "A", "OPEN", NULL};
-	UIApp_renderDock(&dock, screen, places, RADIUS, &entries,
+	UIApp_renderDock(&dock, screen, places, UI_RADIUS_PANE, &entries,
 					 dock.elsewhere.w ? song : first_item_mode == HOME_FIRST_NOW ? loaded
 																				 : idle);
 	UISprites_show(list_stage, UI_SPRITES_CARDS); /* over the row's pane */

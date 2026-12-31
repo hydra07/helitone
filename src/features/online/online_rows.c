@@ -14,6 +14,7 @@
 #include "ui_utils.h"
 #include "nxui/app/ui_kit.h"
 #include "nxui/app/ui_language.h"
+#include "nxui/app/ui_tokens.h"
 
 enum { CTX_KEEP = ONLINE_CTX_FIRST,
 	   CTX_NEXT,
@@ -37,7 +38,7 @@ void OnlineRows_row(const OnlineItem* item, UIMediaRow* row) {
 	Online_picture(id, file, sizeof(file), url, sizeof(url));
 	row->title = item->title;
 	row->pictures = true;
-	row->picture = Thumbs_look(file, url, size, DP(5));
+	row->picture = Thumbs_look(file, url, size, UI_RADIUS_THUMB);
 	const DownloaderItem* coming = on_its_way(id);
 	if (coming && coming->state == DOWNLOADER_DOWNLOADING) {
 		snprintf(text, sizeof(text), "%d%%", coming->progress_percent);
