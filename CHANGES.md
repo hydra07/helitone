@@ -18,6 +18,7 @@ The first one that was gone through page by page on a TrimUI Brick.
 - A page with nothing on it yet has a sign, and says what to do.
 - Helitone brings itself up to date: it looks for a newer version once a day, tells you what is new, and fetches it when you say so. Should that one
   not start, the one before is back by itself.
+- Covers show on Anbernic's handhelds with NextUI, whose own library cannot read them.
 - Opening a song from the net, or skipping through them, does not hold up the page any more.
 - On the Brick your songs reach speaker and headphones as they are, up to 24 bits and 192 kHz, instead of being made
   16 bits and 48 kHz of. It takes a third of the work for the processor, too. Settings, Sample Rate turns it off.

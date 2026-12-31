@@ -77,6 +77,8 @@ static inline bool Screen_isElsewhere(void) {
 /* A picture in any format SDL_image knows, as ARGB8888; NULL. Slow ones are refused before they are read. */
 #define PICTURE_SIDE_MOST 4096
 SDL_Surface* Picture_load(const char* path);
+/* The same of one in memory, in whatever format it comes. A JPEG is read by ourselves where the system's library cannot (NextUI on Anbernic's handhelds). */
+SDL_Surface* Picture_read(const void* data, size_t size);
 bool Picture_sizeOf(const char* path, int* w, int* h); /* out of its first bytes */
 bool Picture_sizeOfFile(FILE* file, int* w, int* h);
 bool Picture_isTooLarge(const char* path, int side);
