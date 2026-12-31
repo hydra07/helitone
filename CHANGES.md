@@ -7,7 +7,7 @@ been tried on a computer only.
 
 - Songs are as loud as they should be. In 0.9.1 the own speaker and headphones of TrimUI's Brick, Brick Pro and Smart Pro were far too quiet, even turned all the way up.
 - Download works by itself. In 0.9.1 it only said that yt-dlp is missing; now nothing has to be fetched first.
-- Music with the screen off takes about a fifth less from the battery, measured on a TrimUI Brick: the display really sleeps now, every time.
+- Music with the screen off takes less from the battery on TrimUI's Brick, Brick Pro and Smart Pro: the display really sleeps now, every time.
 - SoundCloud: remixes, mixes and small artists have a page of their own in the search. When the other source does not answer, or
   cannot give a song, it comes from there by itself. Even one that breaks off in its middle goes on from there, where it was,
   and one that you keep on the card may come from there too.
@@ -23,6 +23,7 @@ been tried on a computer only.
 - A folder with nothing but another folder in it opens that one at once.
 - Settings are four short pages instead of one long list: L1 and R1 go from one to the next.
 - With Player Effects on High the light behind the player moves with the bass.
+- Lists keep up with you, however fast you go through them.
 - Every button is answered at once: what you choose gives way under it, the highlight stretches on its way, and Home's row pushes back at its ends.
 - Pages come and go more clearly, and nothing blinks between two of them. The next song comes in from the right, the one before from the left,
   and no large sign covers the artwork for it any more.
