@@ -109,21 +109,19 @@ static void show_lists(SDL_Surface* screen, bool plays) {
 	rows->count = at.list_count;
 	rows->get_row = list_row;
 	rows->list_id = at.lists;
-	rows->empty_title = "No playlists saved";
-	rows->empty_subtitle = "Press A to create a playlist";
-	rows->empty_btn_pairs = (char*[]){"B", "BACK", "A", "NEW", NULL};
-	rows->hint_pairs = !rows->count ? NULL : plays ? (char*[]){"B", "BACK", "X", "NOW PLAYING", "A", "OPEN", NULL}
-												   : (char*[]){"B", "BACK", "A", "OPEN", NULL};
-	rows->max_width_override = 0;
-	if (rows->count) {
-		const Playlist* list = &at.lists[rows->selected];
-		char songs[32];
-		snprintf(songs, sizeof(songs), TN(list->songs, "%d song", "%d songs"), list->songs);
-		UICoverPanel panel = {.title = list->name, .lines = {songs}, .glyph = Icon_get(ICON_LIST, UIKit_palette()->light)};
-		rows->max_width_override = UICoverPanel_listWidth(screen);
-		(void)look_for_panel(screen, list->path, false, &panel);
-		UICoverPanel_render(screen, &panel);
+	if (!rows->count) {
+		UIKit_renderEmptyPage(screen, UI_GLYPH_QUEUE, "No playlists saved", "Press A to create a playlist", (char*[]){"B", "BACK", "A", "NEW", NULL});
+		return;
 	}
+	rows->hint_pairs = plays ? (char*[]){"B", "BACK", "X", "NOW PLAYING", "A", "OPEN", NULL}
+							 : (char*[]){"B", "BACK", "A", "OPEN", NULL};
+	const Playlist* list = &at.lists[rows->selected];
+	char songs[32];
+	snprintf(songs, sizeof(songs), TN(list->songs, "%d song", "%d songs"), list->songs);
+	UICoverPanel panel = {.title = list->name, .lines = {songs}, .glyph = Icon_get(ICON_LIST, UIKit_palette()->light)};
+	rows->max_width_override = UICoverPanel_listWidth(screen);
+	(void)look_for_panel(screen, list->path, false, &panel);
+	UICoverPanel_render(screen, &panel);
 	UIApp_renderListView(rows, screen);
 }
 
@@ -134,25 +132,23 @@ static void show_songs(SDL_Surface* screen, bool plays) {
 	rows->count = at.song_count;
 	rows->get_row = song_row;
 	rows->list_id = at.lists[at.open].path;
-	rows->empty_title = "This playlist is empty";
-	rows->empty_subtitle = "MENU on a song in the library puts it here";
-	rows->empty_btn_pairs = (char*[]){"B", "BACK", NULL};
-	rows->hint_pairs = !rows->count ? NULL : plays ? (char*[]){"B", "BACK", "X", "NOW PLAYING", "A", "PLAY", NULL}
-												   : (char*[]){"B", "BACK", "A", "PLAY", NULL};
-	rows->max_width_override = 0;
-	if (rows->count) {
-		const QueueSong* song = &at.songs[rows->selected];
-		char place[64];
-		UICoverPanel panel = {.title = title_of(song), .lines = {NULL, place}, .glyph = Icon_get(ICON_SONG, UIKit_palette()->light)};
-		snprintf(place, sizeof(place), "%s" UIKit_META_SEP "%d / %d", get_format_name(song->format), rows->selected + 1, rows->count);
-		const CoverInfo* info = look_for_panel(screen, song->path, true, &panel);
-		if (info && info->title[0]) {
-			panel.title = info->title;
-			panel.lines[0] = info->artist;
-		}
-		rows->max_width_override = UICoverPanel_listWidth(screen);
-		UICoverPanel_render(screen, &panel);
+	if (!rows->count) {
+		UIKit_renderEmptyPage(screen, UI_GLYPH_QUEUE, "This playlist is empty", "MENU on a song in the library puts it here", (char*[]){"B", "BACK", NULL});
+		return;
 	}
+	rows->hint_pairs = plays ? (char*[]){"B", "BACK", "X", "NOW PLAYING", "A", "PLAY", NULL}
+							 : (char*[]){"B", "BACK", "A", "PLAY", NULL};
+	const QueueSong* song = &at.songs[rows->selected];
+	char place[64];
+	UICoverPanel panel = {.title = title_of(song), .lines = {NULL, place}, .glyph = Icon_get(ICON_SONG, UIKit_palette()->light)};
+	snprintf(place, sizeof(place), "%s" UIKit_META_SEP "%d / %d", get_format_name(song->format), rows->selected + 1, rows->count);
+	const CoverInfo* info = look_for_panel(screen, song->path, true, &panel);
+	if (info && info->title[0]) {
+		panel.title = info->title;
+		panel.lines[0] = info->artist;
+	}
+	rows->max_width_override = UICoverPanel_listWidth(screen);
+	UICoverPanel_render(screen, &panel);
 	UIApp_renderListView(rows, screen);
 }
 

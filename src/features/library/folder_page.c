@@ -196,10 +196,6 @@ static void show(SDL_Surface* screen) {
 	list->count = row_count();
 	list->get_row = get_row;
 	list->list_id = at.folder.entries;
-	list->empty_title = "No music files found";
-	list->empty_subtitle = "Copy some from a phone, or into Music on the card";
-	list->empty_btn_pairs = (char*[]){"B", "BACK", "Y", "SEARCH", "A", "COPY BY WI-FI", NULL};
-	list->max_width_override = 0; /* what an empty folder says has the whole page */
 	if (list->count) {
 		if (list->selected >= list->count)
 			list->selected = list->count - 1;
@@ -208,8 +204,9 @@ static void show(SDL_Surface* screen) {
 		list->hint_pairs = plays ? (char*[]){"B", "BACK", "X", "NOW PLAYING", "Y", "SEARCH", "A", what, NULL} : (char*[]){"B", "BACK", "Y", "SEARCH", "A", what, NULL};
 		list->max_width_override = UICoverPanel_listWidth(screen);
 		show_panel(screen);
-	}
-	UIApp_renderListView(list, screen);
+		UIApp_renderListView(list, screen);
+	} else
+		UIKit_renderEmptyPage(screen, UI_GLYPH_LIBRARY, "No music files found", "Copy some from a phone, or into Music on the card", (char*[]){"B", "BACK", "Y", "SEARCH", "A", "COPY BY WI-FI", NULL});
 	if (at.toast[0])
 		UIKit_renderToast(screen, at.toast, at.toast_since);
 	UIApp_presentFrame(screen);

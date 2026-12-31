@@ -80,8 +80,8 @@ void RadioUI_stations(SDL_Surface* screen, StatusSign sign, int selected, int* f
 	const int count = OwnStations_all(&stations);
 	UIApp_beginPage(screen, "Online Radio", sign);
 	if (count == 0) {
-		UIKit_renderEmptyStateButtons(screen, "No stations saved", "Find some in a list of countries",
-									  (char*[]){"B", "BACK", "Y", "ADD STATIONS", NULL});
+		UIKit_renderEmptyPage(screen, UI_GLYPH_RADIO, "No stations saved", "Find some in a list of countries",
+							  (char*[]){"B", "BACK", "Y", "ADD STATIONS", NULL});
 		return;
 	}
 	StationRows rows = {stations, on_air_url()};
@@ -234,7 +234,7 @@ void RadioUI_country(SDL_Surface* screen, StatusSign sign, const char* code, con
 	const int there = WorldStations_of(code, &rows.stations);
 	UIApp_beginPage(screen, country_name(code), sign);
 	if (there <= 0 || count <= 0) {
-		UIKit_renderEmptyState(screen, "No stations from here", "They change now and then: MENU has a refresh", NULL);
+		UIKit_renderEmptyPage(screen, UI_GLYPH_RADIO, "No stations from here", "They change now and then: MENU has a refresh", (char*[]){"B", "BACK", NULL});
 		return;
 	}
 	const bool added = OwnStations_find(rows.stations[order[selected]].url) >= 0;

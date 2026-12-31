@@ -114,7 +114,7 @@ PageEnd QueuePage_run(SDL_Surface* screen) {
 			if (queue.count)
 				UIApp_renderMediaList(screen, &list);
 			else
-				UIKit_renderEmptyState(screen, "Nothing comes after this song", NULL, NULL);
+				UIKit_renderEmptyPage(screen, UI_GLYPH_QUEUE, "Nothing comes after this song", NULL, (char*[]){"B", "BACK", NULL});
 			UIApp_presentFrame(screen);
 		}
 		Page_wait();
