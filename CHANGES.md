@@ -9,6 +9,7 @@
   theirs more often. Wrong ones that were kept go by themselves.
 - Download needs nothing to be fetched first any more: before, it only said that yt-dlp is missing, on every handheld that had not got it.
 - A word of which the card only has the letters, in the middle of another one, is looked for in the net at once.
+- What a radio station tells its machines about advertisements is not shown as a song.
 - Going far back in something that lasts hours does not hold it up any more.
 - Fewer pages between you and a song. X on the first page looks for one, and what is offered while you type are songs themselves: choose one and it plays.
 - A few letters will do. Words written together, first letters alone or a wrong letter are understood, and songs you have heard before come first.
