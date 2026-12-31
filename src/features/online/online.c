@@ -340,7 +340,12 @@ static void read_recent(void) {
 }
 
 int Online_recent(const OnlineItem** items) {
+	char id[ONLINE_SONG_ID];
 	read_recent();
+	/* one that was offered while somebody typed comes without its length: known since it was played */
+	for (int i = 0; i < recent_count; i++)
+		if (recent[i].seconds < 1 && OnlineSong_id(recent[i].path, id) && (recent[i].seconds = Cloud_secondsOf(id)) > 0)
+			recent_changed = true;
 	*items = recent;
 	return recent_count;
 }

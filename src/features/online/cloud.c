@@ -119,6 +119,14 @@ void Cloud_lasts(const char* id, int seconds) {
 	pthread_mutex_unlock(&lock);
 }
 
+int Cloud_secondsOf(const char* id) {
+	pthread_mutex_lock(&lock);
+	const Known* k = find(id);
+	const int seconds = k ? k->seconds : 0;
+	pthread_mutex_unlock(&lock);
+	return seconds;
+}
+
 bool Cloud_missed(const char* id, NetFileFound why) {
 	pthread_mutex_lock(&lock);
 	Known* k = find(id);
