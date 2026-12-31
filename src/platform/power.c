@@ -53,7 +53,7 @@ bool Power_tick(bool* dirty, void (*before)(void), void (*after)(void)) {
 	bool sleeps = false;
 	if (!power.begun) {
 		power.begun = true;
-		Power_restart();
+		power.touched_at = now; /* and not what the clock says by now: it would be after `now`, and so an eternity ago */
 	}
 	if (Keys_anyDown())
 		power.touched_at = now;
