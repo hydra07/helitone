@@ -17,6 +17,7 @@
 #include "thumbs.h"
 #include "typing_page.h"
 #include "ui_app_theme.h"
+#include "nxapi/suggest.h"
 #include "nxui/app/ui_kit.h"
 #include "nxui/app/ui_language.h"
 #include "nxui/app/ui_media_rows.h"
@@ -24,7 +25,10 @@
 #include "nxui/app/ui_typing.h"
 
 #define MUSIC CARD_PATH "/Music"
-#define CARD_OFFERS 3 /* the rest of the lines are YouTube's */
+#define CARD_OFFERS 3
+#define HEARD_OFFERS 2
+#define NET_OFFERS 4 /* the rest of the lines are words */
+#define FAR_ENOUGH 6 /* UITyping_far, of one that was heard: not only somewhere inside of two words */
 
 static const char* const tabs[SEARCH_GROUPS] = {[SEARCH_CARD] = N_("On the Card"), [SEARCH_ONLINE] = N_("Online"), [SEARCH_CLOUD] = "SoundCloud"};
 
@@ -62,20 +66,121 @@ static void say(const char* text) {
 
 /* ------------------------------------------------------------- the words */
 
-static int card_offers;
+/* What is offered while they are typed: songs on the card, songs heard from the net before, and what YouTube Music has for them. A song that is
+ * taken is played, and nobody has to look for it a second time on the next page. */
+static struct {
+	char line[300];
+	bool card;		 /* its path is a file */
+	OnlineItem song; /* path "": they are words to look for */
+} offered[UI_TYPING_OFFERS];
+static int offered_count;
 
-static int offers_of_card(void) {
-	return card_offers;
+static void fold_line(const char* line, char* plain, size_t size) {
+	UITyping_fold(line, plain, size);
+}
+
+static void line_of(const OnlineItem* item, char* line, size_t size) {
+	snprintf(line, size, "%s%s%s", item->title, item->singer[0] ? UIKit_META_SEP : "", item->singer);
+}
+
+/* False: it is there already, or it is what was typed. */
+static bool offer_one(const char* line, const char* typed, const OnlineItem* song, bool card) {
+	char plain[300], other[300];
+	fold_line(line, plain, sizeof(plain));
+	if (offered_count >= UI_TYPING_OFFERS || (!song && strcmp(plain, typed) == 0))
+		return false;
+	for (int i = 0; i < offered_count; i++) {
+		fold_line(offered[i].line, other, sizeof(other));
+		if (!offered[i].song.path[0] == !song && strcmp(plain, other) == 0)
+			return false;
+	}
+	snprintf(offered[offered_count].line, sizeof(offered[0].line), "%s", line);
+	offered[offered_count].card = card;
+	offered[offered_count].song = song ? *song : (OnlineItem){0};
+	offered_count++;
+	return true;
+}
+
+static void offer_heard(const char* typed) {
+	const OnlineItem* items;
+	const int count = Online_recent(&items);
+	char line[340], plain[340];
+	for (int far = 0, found = 0; far <= FAR_ENOUGH && found < HEARD_OFFERS; far++)
+		for (int i = 0; i < count && found < HEARD_OFFERS; i++) {
+			line_of(&items[i], line, sizeof(line));
+			fold_line(line, plain, sizeof(plain));
+			if (UITyping_far(plain, typed, false) == far)
+				found += offer_one(line, typed, &items[i], false);
+		}
+}
+
+static void offer_net(const char* typed) {
+	const YtOffer* offers;
+	const int count = NxSuggest_offers(&offers);
+	int songs = 0;
+	for (int i = 0; i < count; i++) {
+		OnlineItem song = {0};
+		char line[300];
+		if (offers[i].id[0] && (songs == NET_OFFERS || !OnlineSong_path(song.path, sizeof(song.path), offers[i].id, offers[i].name, offers[i].singer, true)))
+			continue;
+		snprintf(song.title, sizeof(song.title), "%s", offers[i].name);
+		snprintf(song.singer, sizeof(song.singer), "%s", offers[i].singer);
+		line_of(&song, line, sizeof(line));
+		songs += offer_one(line, typed, offers[i].id[0] ? &song : NULL, false) && offers[i].id[0];
+	}
 }
 
 static int offer(const char* words, const char** lines, int most) {
-	const int card = card_offers = SongSearch_offer(words, lines, most < CARD_OFFERS ? most : CARD_OFFERS);
-	return card + TypingPage_youtube.lines(words, lines + card, most - card);
+	const char *card_lines[CARD_OFFERS], *paths[CARD_OFFERS];
+	char typed[UI_TYPING_MOST * 2];
+	const int card = SongSearch_offer(words, card_lines, paths, CARD_OFFERS);
+	fold_line(words, typed, sizeof(typed));
+	offered_count = 0;
+	for (int i = 0; i < card; i++) {
+		OnlineItem song = {0};
+		snprintf(song.path, sizeof(song.path), "%s", paths[i]);
+		(void)offer_one(card_lines[i], typed, &song, true);
+	}
+	offer_heard(typed);
+	offer_net(typed);
+	for (int i = 0; i < offered_count && i < most; i++)
+		lines[i] = offered[i].line;
+	return offered_count < most ? offered_count : most;
+}
+
+static unsigned offered_songs(void) {
+	unsigned songs = 0;
+	for (int i = 0; i < offered_count; i++)
+		songs |= (unsigned)(offered[i].song.path[0] != '\0') << i;
+	return songs;
 }
 
 static bool offers_others(void) {
 	const bool card = SongSearch_changed(), net = TypingPage_youtube.changed();
 	return card || net;
+}
+
+/* The song that was taken, from the lines of now or from those of another day, which are kept as they were. False: they are words. */
+static bool taken(const char* typed, OnlineItem* song, bool* card) {
+	const int line = UITyping_taken();
+	const OnlineItem* items;
+	char heard[340];
+	if (line >= 0 && line < offered_count) {
+		*song = offered[line].song;
+		*card = offered[line].card;
+		return song->path[0] != '\0';
+	}
+	const char* path = SongSearch_chosen(typed);
+	*card = path != NULL;
+	*song = (OnlineItem){0};
+	if (path)
+		snprintf(song->path, sizeof(song->path), "%s", path);
+	for (int i = 0, count = Online_recent(&items); i < count && !song->path[0]; i++) {
+		line_of(&items[i], heard, sizeof(heard));
+		if (items[i].singer[0] && strncmp(heard, typed, UI_TYPING_MOST - 4) == 0)
+			*song = items[i];
+	}
+	return song->path[0] != '\0';
 }
 
 static void forget_net(Net* net) {
@@ -93,17 +198,24 @@ static void forget_answers(void) {
 	at.card_known = false;
 }
 
-/* False: left without any. */
-static bool ask_words(SDL_Surface* screen) {
-	static const TypingOffers offers = {offer, offers_others, offers_of_card};
-	char* typed = TypingPage_run(screen, &(TypingWish){N_("Search"), at.words, "searches-music", &offers});
+typedef enum { TYPED_NOTHING, /* it was left */
+			   TYPED_WORDS,
+			   TYPED_SONG } Typed;
+
+static Typed ask_words(SDL_Surface* screen, OnlineItem* song, bool* card) {
+	static const TypingOffers offers = {offer, offers_others, offered_songs};
+	char* typed = TypingPage_run(screen, &(TypingWish){.title = N_("Search"), .words = at.words, .keep = "searches-music", .offers = &offers, .music = true});
 	at.dirty = true;
 	if (!typed)
-		return false;
+		return TYPED_NOTHING;
+	if (taken(typed, song, card)) { /* what was found before stays as it is */
+		free(typed);
+		return TYPED_SONG;
+	}
 	free(at.words);
 	at.words = typed;
 	forget_answers();
-	return true;
+	return TYPED_WORDS;
 }
 
 /* ------------------------------------------------------------- what was found */
@@ -243,11 +355,13 @@ static PageEnd run(SDL_Surface* screen, SearchGroup first) {
 	forget_answers();
 	at.show_setting = STATUS_NONE;
 	at.toast[0] = '\0';
-	if (!ask_words(screen))
-		return PAGE_BACK;
-	const char* song = SongSearch_chosen(at.words);
-	if (song) /* a line that was offered is that song */
-		return play(screen, song, NULL);
+	OnlineItem song;
+	bool card;
+	free(at.words); /* those of the last time are offered, and need not be deleted */
+	at.words = NULL;
+	const Typed typed = ask_words(screen, &song, &card);
+	if (typed != TYPED_WORDS)
+		return typed == TYPED_SONG ? play(screen, card ? song.path : NULL, &song) : PAGE_BACK;
 	go_to(first);
 
 	while (1) {
@@ -294,13 +408,12 @@ static PageEnd run(SDL_Surface* screen, SearchGroup first) {
 		} else if (Keys_wentDown(KEYS_B)) {
 			return PAGE_BACK;
 		} else if (Keys_wentDown(KEYS_Y)) {
-			if (ask_words(screen)) {
-				song = SongSearch_chosen(at.words);
+			const Typed now = ask_words(screen, &song, &card);
+			if (now == TYPED_WORDS) {
 				chosen = false;
 				go_to(at.group == SEARCH_CARD ? first : at.group);
-				if (song && play(screen, song, NULL) == PAGE_QUIT)
-					return PAGE_QUIT;
-			}
+			} else if (now == TYPED_SONG && play(screen, card ? song.path : NULL, &song) == PAGE_QUIT)
+				return PAGE_QUIT;
 		} else if (Keys_wentDown(KEYS_X) && (item = online_item())) {
 			news = OnlineRows_keep(item->path);
 			if (news)

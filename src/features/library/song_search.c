@@ -132,27 +132,30 @@ static bool take_all(void) {
 
 /* ------------------------------------------------------------- which of them */
 
-/* 0: its name begins with the words, 1: they are in the name, 2: a folder's name helps; -1: no */
-static int worth(const Song* song, const char* wanted) {
+#define WORTH_MOST (UI_TYPING_FAREST * 2 + 1)
+
+/* 0 is best, -1: not at all. A name that goes with the words is better than one that a folder has to help. */
+static int worth(const Song* song, const char* wanted, bool nearly) {
 	char name[600];
-	if (!UITyping_hasFolded(song->plain, wanted))
-		return -1;
-	if (strncmp(song->plain, wanted, strlen(wanted)) == 0)
-		return 0;
 	/* the separator has no accents, so it is where the name ends in both */
 	const char* end = strstr(song->plain, UIKit_META_SEP);
 	snprintf(name, sizeof(name), "%.*s", end ? (int)(end - song->plain) : (int)strlen(song->plain), song->plain);
-	return UITyping_hasFolded(name, wanted) ? 1 : 2;
+	const int far = UITyping_far(name, wanted, nearly), whole = far < 0 && end ? UITyping_far(song->plain, wanted, nearly) : -1;
+	return far >= 0 ? far : whole >= 0 ? UI_TYPING_FAREST + whole
+									   : -1;
 }
 
-/* The best first; how many there are, whatever fits into the list */
+/* The best first; how many there are, whatever fits into the list. Where nothing goes with the words, what nearly does. */
 static int find(const char* words, int* list, int most) {
 	char wanted[UI_TYPING_MOST * 2];
-	int count = 0;
+	int count = 0, best = WORTH_MOST;
 	UITyping_fold(words, wanted, sizeof(wanted));
-	for (int i = 0; all && i < all->count; i++)
-		all->songs[i].worth = worth(&all->songs[i], wanted);
-	for (int round = 0; round < 3 && all; round++)
+	for (int nearly = 0; nearly < 2 && all && best == WORTH_MOST; nearly++)
+		for (int i = 0; i < all->count; i++) {
+			const int now = all->songs[i].worth = worth(&all->songs[i], wanted, nearly);
+			best = now >= 0 && now < best ? now : best;
+		}
+	for (int round = best; round < WORTH_MOST && all; round++)
 		for (int i = 0; i < all->count; i++)
 			if (all->songs[i].worth == round) {
 				if (count < most)
@@ -162,11 +165,13 @@ static int find(const char* words, int* list, int most) {
 	return count;
 }
 
-static int offer_songs(const char* words, const char** lines, int most) {
+static int offer_songs(const char* words, const char** lines, const char** paths, int most) {
 	int list[UI_TYPING_OFFERS];
 	const int count = find(words, list, most < UI_TYPING_OFFERS ? most : UI_TYPING_OFFERS);
-	for (int i = 0; i < count && i < most; i++)
+	for (int i = 0; i < count && i < most; i++) {
 		lines[i] = all->songs[list[i]].line;
+		paths[i] = all->songs[list[i]].path;
+	}
 	return count < most ? count : most;
 }
 
@@ -207,8 +212,8 @@ bool SongSearch_isLooking(void) {
 	return looking != NULL;
 }
 
-int SongSearch_offer(const char* words, const char** lines, int most) {
-	return offer_songs(words, lines, most);
+int SongSearch_offer(const char* words, const char** lines, const char** paths, int most) {
+	return offer_songs(words, lines, paths, most);
 }
 
 const char* SongSearch_chosen(const char* words) {
