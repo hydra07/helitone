@@ -13,6 +13,7 @@ The first one that was gone through page by page on a TrimUI Brick.
 - Home says in full what each section has, and their names stay in one place as you go along.
 - The songs of an album stand as close as those of a folder, so more of them fit, and the one that plays has a sign.
 - A song without a cover has the same picture everywhere, made of its folder.
+- Arrows on the device are arrows on the screen, in the hints and in the help, whatever the language.
 - Opening a song from the net, or skipping through them, does not hold up the page any more.
 - On the Brick your songs reach speaker and headphones as they are, up to 24 bits and 192 kHz, instead of being made
   16 bits and 48 kHz of. It takes a third of the work for the processor, too. Settings, Sample Rate turns it off.
