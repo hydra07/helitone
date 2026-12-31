@@ -6,7 +6,7 @@ The first one that was gone through page by page on a TrimUI Brick.
 
 - Everything moves evenly: all pages keep up with the screen now, and what moves is where it belongs at the very moment you see it. Turn round
   in the middle of a movement and it swings round, without a jerk.
-- Menus, questions and the sleep timer are of frosted glass: the page behind them shines through. With Player Effects off they are plain, as before.
+- Menus, questions, notices and the sleep timer are of frosted glass: the page behind them shines through. With Player Effects off they are plain, as before.
 - The page you leave sinks back, lifts off or makes way to the side while the next one comes in. Reduced Motion, in Settings, leaves that out.
 - Covers, menus and what is selected have the same corners everywhere, and all that moves on a page comes to rest at the same time.
 - What changes in a list changes softly: a setting's value, a cover that has just come in.
