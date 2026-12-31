@@ -102,10 +102,20 @@ static bool write_song(Source* source, const M4aNames* names) {
 	return fine;
 }
 
+/* As SoundCloud has it, which is in parts */
+static bool write_parts(const SaveSong* job, const char* name, const char* singer, uint8_t* cover, size_t size) {
+	Source source = {.job = job, .counts = true, .file = Online_openToKeep(job->id, job->should_stop)};
+	if (!source.file)
+		return false;
+	source.size = Online_sizeOfId(job->id);
+	const bool fine = write_song(&source, &(M4aNames){name, singer, cover, size});
+	fclose(source.file);
+	return fine;
+}
+
 static bool run_cloud(const SaveSong* job) {
 	char path[512], name[260], singer[160], picture[72], url[200];
 	ScSong song;
-	Source source = {.job = job, .counts = true};
 	/* as the list has called it; else as it is called there */
 	const bool known = Online_pathOf(job->id, path, sizeof(path));
 	if (known) {
@@ -117,22 +127,29 @@ static bool run_cloud(const SaveSong* job) {
 		snprintf(picture, sizeof(picture), "%s", song.picture);
 	} else
 		return false;
-	source.file = Online_openToKeep(job->id, job->should_stop);
-	bool fine = source.file != NULL;
-	if (fine) {
-		size_t size = 0;
-		uint8_t* cover = NULL;
-		if (picture[0]) {
-			Sc_picture(picture, true, url, sizeof(url));
-			cover = picture_at(job, url, &size);
-		}
-		source.size = Online_sizeOfId(job->id);
-		fine = write_song(&source, &(M4aNames){name, singer, cover, size});
-		free(cover);
-		fclose(source.file);
+	size_t size = 0;
+	uint8_t* cover = NULL;
+	if (picture[0]) {
+		Sc_picture(picture, true, url, sizeof(url));
+		cover = picture_at(job, url, &size);
 	}
+	const bool fine = write_parts(job, name, singer, cover, size);
+	free(cover);
 	if (!fine && !stopped(job))
 		Log_error("%s could not be saved: it broke off, or is of another kind\n", job->id);
+	return fine;
+}
+
+/* One of YouTube's that it does not give: the same from SoundCloud, if it is there */
+static bool run_instead(const SaveSong* job) {
+	char path[512], name[260], singer[160];
+	if (stopped(job) || !Online_pathOf(job->id, path, sizeof(path)))
+		return false;
+	OnlineSong_names(path, name, sizeof(name), singer, sizeof(singer));
+	size_t size = 0;
+	uint8_t* cover = picture_of(job, &size);
+	const bool fine = write_parts(job, name, singer, cover, size);
+	free(cover);
 	return fine;
 }
 
@@ -144,7 +161,8 @@ bool SaveSong_run(const SaveSong* job) {
 	YtFilm* film = Yt_film(job->id, job->should_stop);
 	const YtStream* sound = film ? Yt_sound(film) : NULL;
 	snprintf(raw, sizeof(raw), "%s.raw", job->path);
-	bool fine = sound && open_source(&source, sound, raw);
+	const bool given = sound && open_source(&source, sound, raw);
+	bool fine = given;
 	if (fine) {
 		size_t size = 0;
 		uint8_t* cover = picture_of(job, &size);
@@ -157,6 +175,8 @@ bool SaveSong_run(const SaveSong* job) {
 	if (source.file)
 		fclose(source.file);
 	NetReader_close(source.net);
+	if (!given)
+		fine = run_instead(job);
 	if (fine)
 		unlink(raw);
 	else if (!stopped(job))
