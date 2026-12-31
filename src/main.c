@@ -31,6 +31,7 @@
 #include "radio.h"
 #include "module_podcast.h"
 #include "shows.h"
+#include "module_search.h"
 #include "module_settings.h"
 #include "update.h"
 #include "downloader.h"
@@ -215,6 +216,8 @@ static PageEnd open_section(SDL_Surface* screen, HomeChoice choice) {
 		return PodcastModule_run(screen, false);
 	case HOME_SETTINGS:
 		return SettingsModule_run(screen);
+	case HOME_SEARCH:
+		return SearchModule_run(screen, SEARCH_CARD);
 	default:
 		return PAGE_QUIT;
 	}
